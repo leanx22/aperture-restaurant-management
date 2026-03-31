@@ -1,0 +1,34 @@
+import { Injectable } from '@angular/core';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { environment } from '../../../environments/environment.development'; //Ojo que estoy importando las de dev
+
+@Injectable({
+  providedIn: 'root',
+})
+export class SupaAuthService {
+  private supabase: SupabaseClient;
+
+  constructor(){
+    this.supabase = createClient(
+      environment.SUPABASE_URL,
+      environment.SUPABASE_ANON_KEY
+    );
+  }
+
+  async login(email: string, pass: string){
+    return await this.supabase.auth.signInWithPassword({
+      email:email,
+      password:pass
+    });
+  }
+
+  async logOut(){
+    return await this.supabase.auth.signOut();
+  }
+
+  async getSession(){
+    const {data, error} = await this.supabase.auth.getSession();
+    return data.session;
+  }
+
+}

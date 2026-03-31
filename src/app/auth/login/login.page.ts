@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonIcon, IonList, IonItem, IonInput, IonButton, IonAvatar, IonGrid, IonRow, IonCol } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonList, IonItem, IonInput, IonButton, IonAvatar, IonGrid, IonRow, IonCol } from '@ionic/angular/standalone';
+import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 
 @Component({
   selector: 'app-login',
@@ -20,25 +21,35 @@ import { IonContent, IonHeader, IonTitle, IonToolbar, IonIcon, IonList, IonItem,
     IonAvatar,
     IonGrid,
     IonRow,
-    IonCol
+    IonCol,
+
 ]
 })
 export class LoginPage implements OnInit {
 
-  preProfiles = [ //Hardcodeado de una, puede ir a un service si molesta acá
-    { 
+  private supabaseService = inject(SupaAuthService);
+
+  inputEmail: string = "";
+  inputPassword: string = "";
+
+  //Hardcodeado de una xd, después tiremoslo en un service o lo importamos como json si es que molesta acá, ni idea.
+  preProfiles = [
+    {
+      email:"admin1@email.com",
       name: 'Admin01', 
       username: 'admin01', 
       pass: '123', 
       imagePath: 'https://ionicframework.com/docs/img/demos/avatar.svg' 
     },
     { 
+      email:"admin2@email.com",
       name: 'Admin02', 
       username: 'admin2', 
       pass: '123', 
       imagePath: 'https://ionicframework.com/docs/img/demos/avatar.svg' 
     },
     { 
+      email:"admin3@email.com",
       name: 'Admin03', 
       username: 'admin3', 
       pass: '123', 
@@ -49,6 +60,22 @@ export class LoginPage implements OnInit {
   constructor() { }
 
   ngOnInit() {
+  }
+
+  autoFillLogin(profile: any){
+    this.inputEmail = profile.email;
+    this.inputPassword = profile.pass;
+  }
+
+  async login(){
+    //Aca podemos activar una barra de carga o loader
+    const {data, error} = await this.supabaseService.login(this.inputEmail, this.inputPassword);
+    if(error){
+      console.error("Error de inicio de sesión: ", error.message);
+    }else{
+      console.log("LogIn correcto: ", data)
+    }
+    //Aca la desactivamos
   }
 
 }
