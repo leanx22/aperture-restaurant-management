@@ -7,5 +7,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <p>Proyecto limpio</p>
+  <ion-button expand="block" (click)="logOut()">Cerrar sesión</ion-button>
+  <p>Bienvenido! Tu correo es: {{userEmail}}</p>
 </ion-content>

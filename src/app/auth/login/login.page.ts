@@ -1,8 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonIcon, IonList, IonItem, IonInput, IonButton, IonAvatar, IonGrid, IonRow, IonCol } from '@ionic/angular/standalone';
+import { IonContent, IonList, IonItem, IonInput, IonButton, IonAvatar, IonGrid, IonRow, IonCol } from '@ionic/angular/standalone';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -13,7 +14,6 @@ import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
     IonContent,
     CommonModule,
     FormsModule,
-    IonIcon,
     IonList,
     IonItem,
     IonInput,
@@ -28,6 +28,7 @@ import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 export class LoginPage implements OnInit {
 
   private supabaseService = inject(SupaAuthService);
+  private router = inject(Router);
 
   inputEmail: string = "";
   inputPassword: string = "";
@@ -59,8 +60,7 @@ export class LoginPage implements OnInit {
 
   constructor() { }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   autoFillLogin(profile: any){
     this.inputEmail = profile.email;
@@ -74,6 +74,7 @@ export class LoginPage implements OnInit {
       console.error("Error de inicio de sesión: ", error.message);
     }else{
       console.log("LogIn correcto: ", data)
+      this.router.navigate(["/home"]);
     }
     //Aca la desactivamos
   }
