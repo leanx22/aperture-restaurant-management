@@ -7,9 +7,9 @@ export const authenticationGuard: CanActivateFn = async (route, state) => {
   const supaAuthService = inject(SupaAuthService);  
   const loginPath = router.parseUrl("/login");
   
-  const user = await supaAuthService.getUser()
+  const session = await supaAuthService.getSession()
 
-  if(user != null){
+  if(session?.user != null){
     return true;
   }
 
