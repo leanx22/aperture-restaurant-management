@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'temp',
+  appId: 'com.aperture.tfi2026',
+  appName: 'Aperture 2026',
   webDir: 'www'
 };
 
