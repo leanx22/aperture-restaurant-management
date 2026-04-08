@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.login-stage {
+  isolation: isolate;
+}
+
+.login-stage::before,
+.login-stage::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.login-stage::before {
+  left: -10rem;
+  bottom: -2rem;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(52, 176, 255, 0.34) 0%, rgba(52, 176, 255, 0.14) 34%, rgba(52, 176, 255, 0.04) 58%, transparent 80%);
+  filter: blur(54px);
+  opacity: 0.72;
+}
+
+.login-stage::after {
+  right: -9rem;
+  top: 8rem;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(157, 147, 255, 0.36) 0%, rgba(157, 147, 255, 0.14) 36%, rgba(157, 147, 255, 0.04) 60%, transparent 81%);
+  filter: blur(58px);
+  opacity: 0.7;
+}
+
+@media (min-width: 640px) {
+  .login-stage::before {
+    left: -15rem;
+    bottom: -6rem;
+    width: 36rem;
+    height: 36rem;
+    filter: blur(72px);
+    opacity: 0.58;
+  }
+
+  .login-stage::after {
+    right: -16rem;
+    top: 14%;
+    width: 38rem;
+    height: 38rem;
+    filter: blur(78px);
+    opacity: 0.56;
+  }
+}

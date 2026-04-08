@@ -1,0 +1,23 @@
+<div class="login-scene relative flex min-h-full justify-center overflow-hidden">
+  <div class="pointer-events-none absolute -left-24 -bottom-20 h-[16rem] w-[16rem] rounded-full bg-[radial-gradient(circle,rgba(45,169,255,0.95)_0%,rgba(45,169,255,0.58)_34%,rgba(45,169,255,0.18)_60%,transparent_76%)] opacity-95 blur-sm sm:-left-40 sm:-bottom-44 sm:h-[32rem] sm:w-[32rem] sm:bg-[radial-gradient(circle,rgba(81,174,245,0.98)_0%,rgba(81,174,245,0.5)_34%,rgba(81,174,245,0.12)_64%,transparent_74%)] sm:blur-md"></div>
+  <div class="pointer-events-none absolute -right-16 top-[18%] h-[18rem] w-[18rem] rounded-full bg-[radial-gradient(circle,rgba(154,144,255,0.92)_0%,rgba(154,144,255,0.42)_38%,rgba(154,144,255,0.14)_64%,transparent_78%)] opacity-95 blur-sm sm:-right-44 sm:top-[22%] sm:h-[38rem] sm:w-[38rem] sm:bg-[radial-gradient(circle,rgba(152,160,255,0.72)_0%,rgba(152,160,255,0.34)_42%,rgba(152,160,255,0.1)_70%,transparent_78%)] sm:blur-md"></div>
+  <div class="pointer-events-none absolute right-6 top-[44%] h-[10rem] w-[10rem] rounded-full bg-[radial-gradient(circle,rgba(203,214,255,0.82)_0%,rgba(203,214,255,0.22)_50%,transparent_76%)] blur-md sm:hidden"></div>
+  <div class="pointer-events-none absolute left-1/2 top-[9.5rem] h-[7rem] w-[7rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0)_72%)] blur-md sm:hidden"></div>
+
+  <div class="login-stage relative z-10 flex min-h-screen w-full max-w-[50rem] flex-col bg-[linear-gradient(180deg,rgba(249,252,255,0.985)_0%,rgba(241,246,253,0.97)_100%)] px-4 py-6 sm:px-8 sm:py-12 md:px-12 md:py-14">
+    <div class="flex items-center justify-start">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <img [src]="brandLogoSrc" [alt]="brandLogoAlt" class="h-12 w-12 object-contain sm:h-[4.6rem] sm:w-[4.6rem]" />
+        <p class="m-0 text-[1.55rem] font-extrabold tracking-[-0.04em] text-[#1470ab] sm:text-[2.15rem]">{{ brandName }}</p>
+      </div>
+    </div>
+
+    <div class="mt-4 text-center sm:mt-16 md:mt-28">
+      <h1 class="m-0 text-[3.55rem] leading-[0.92] font-extrabold tracking-[-0.07em] text-[var(--app-text)] sm:text-[4.8rem]">{{ title }}</h1>
+      <p class="mt-5 text-[1rem] text-[var(--app-text-muted)] sm:text-[1.08rem]">{{ subtitle }}</p>
+    </div>
+
+    <ng-content select="[auth-profiles]"></ng-content>
+    <ng-content></ng-content>
+  </div>
+</div>
