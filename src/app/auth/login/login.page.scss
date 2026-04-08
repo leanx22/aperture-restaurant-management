@@ -1,0 +1,29 @@
+:host {
+    display: block;
+}
+
+.field-feedback,
+.auth-feedback {
+    margin: -1.1rem 0 1.35rem 0.35rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+}
+
+.field-feedback--error,
+.auth-feedback--error {
+    color: #b14f5f;
+}
+
+.auth-feedback {
+    margin-top: 0;
+}
+
+.password-toggle {
+    border-radius: 999px;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: var(--app-primary);
+    outline: none;
+}

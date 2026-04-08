@@ -1,50 +1,71 @@
-<ion-content class="ion-padding"> 
-  <div>
-    <div>
-      <h1>Título</h1>
-      <p>Ingresá tus credenciales</p>
+<ion-content>
+  <app-auth-shell title="Bienvenido de nuevo" subtitle="Seleccioná tu perfil para continuar">
+    <div auth-profiles class="mt-8 flex justify-center gap-3 sm:mt-[3.6rem] sm:gap-7">
+      @for (profile of preProfiles; track profile.username) {
+      <app-profile-picker-card
+        [displayName]="profile.displayName"
+        [imagePath]="profile.imagePath"
+        [variant]="profile.variant"
+        [selected]="selectedProfileUsername === profile.username"
+        (pressed)="autoFillLogin(profile)"
+      />
+      }
     </div>
 
-    <div>
-      <ion-list lines="none" style="background-color: rgba(1, 1, 1, 0);">
-        <ion-item style="margin-bottom: 5px; border-radius: 48px;">
-          <ion-input 
-            [(ngModel)]="inputEmail"
-            aria-label="email"
-            placeholder="Correo electrónico">
-          </ion-input>
-        </ion-item>
-        <ion-item style="border-radius: 48px;">
-          <ion-input 
-            [(ngModel)]="inputPassword"
-            aria-label="password"
-            placeholder="Clave"
-            type="password">
-          </ion-input>
-        </ion-item>
-      </ion-list>
+      <div class="mx-auto mt-14 w-full max-w-[42rem] sm:mt-20">
+        <app-text-field
+          inputId="login-email"
+          label="Correo electrónico"
+          placeholder="Ingresá tu correo"
+          type="email"
+          [value]="inputEmail"
+          (valueChange)="onEmailChange($event)"
+        />
+        @if (shouldShowEmailError) {
+        <p class="field-feedback field-feedback--error">{{ emailError }}</p>
+        }
 
-      <ion-button expand="block" (click)="login()">
-        Iniciar Sesión
-      </ion-button>
-    </div>
-  </div>
-  
-  <div>
-    <p style="opacity: 0.25;">O iniciá sesión de forma rápida:</p>  
-      <ion-grid>
-        <ion-row class="ion-justify-content-center">
-          @for(profile of preProfiles; track profile.username ){      
-            <ion-col size="auto">
-              <div>
-                <ion-avatar (click)="autoFillLogin(profile)" >
-                  <img src="https://ionicframework.com/docs/img/demos/avatar.svg" alt="Foto de usuario" />
-                </ion-avatar>
-                <span>{{profile.name}}</span>
-              </div>
-            </ion-col>
-          }
-    </ion-row>
-    </ion-grid>
-  </div>
+        <app-text-field
+          inputId="login-password"
+          label="Clave"
+          placeholder="Ingresá tu clave"
+          [type]="passwordVisible ? 'text' : 'password'"
+          [value]="inputPassword"
+          [hasTrailingSlot]="true"
+          (valueChange)="onPasswordChange($event)"
+        >
+          <button
+            field-trailing
+            class="password-toggle inline-flex h-11 w-11 items-center justify-center border-0 bg-transparent text-[var(--app-text-muted)] transition-colors"
+            type="button"
+            [attr.aria-label]="passwordVisible ? 'Ocultar clave' : 'Mostrar clave'"
+            (click)="togglePasswordVisibility()"
+          >
+            @if (passwordVisible) {
+            <ion-icon name="eye-off-outline" aria-hidden="true" class="h-6 w-6"></ion-icon>
+            } @else {
+            <ion-icon name="eye-outline" aria-hidden="true" class="h-6 w-6"></ion-icon>
+            }
+          </button>
+        </app-text-field>
+        @if (shouldShowPasswordError) {
+        <p class="field-feedback field-feedback--error">{{ passwordError }}</p>
+        }
+
+        <div class="my-5 flex justify-end sm:mb-8 sm:mt-6">
+          <button type="button" class="border-0 bg-transparent text-[0.95rem] font-bold text-[var(--app-primary)]">¿Olvidaste tus credenciales?</button>
+        </div>
+
+        @if (authErrorMessage) {
+        <p class="auth-feedback auth-feedback--error">{{ authErrorMessage }}</p>
+        }
+
+        <app-primary-button (click)="login()">Ingresar</app-primary-button>
+      </div>
+
+      <p class="mt-12 text-center text-[0.98rem] leading-7 font-medium text-[var(--app-text-muted)] sm:mt-18 sm:text-base">
+        ¿Primera vez en Aperture?
+        <button type="button" class="ml-1 border-0 bg-transparent text-base font-extrabold text-[var(--app-primary)]">Crear cuenta</button>
+      </p>
+  </app-auth-shell>
 </ion-content>
