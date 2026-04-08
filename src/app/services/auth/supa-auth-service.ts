@@ -1,45 +1,62 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { environment } from '../../../environments/environment.development'; //Ojo que estoy importando las de dev
+import { processLock } from '@supabase/auth-js';
+import { environment } from '../../../environments/environment';
+
+let supabaseClient: SupabaseClient | null = null;
+
+function getMissingConfigMessage() {
+  return 'Supabase no esta configurado. Revisá src/environments/environment*.ts';
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class SupaAuthService {
-  private supabase: SupabaseClient;
+  constructor() { }
 
-  constructor(){
-    this.supabase = createClient(
-      environment.SUPABASE_URL,
-      environment.SUPABASE_ANON_KEY
-    );
+  private getOrCreateClient() {
+    if (supabaseClient) {
+      return supabaseClient;
+    }
+
+    if (!environment.supabaseUrl || !environment.supabaseAnonKey) {
+      throw new Error(getMissingConfigMessage());
+    }
+
+    // Con esto mantenemos una sola instancia del cliente para evitar duplicidad.
+    supabaseClient = createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
+      auth: {
+        storageKey: 'aperture-auth',
+        lock: processLock
+      }
+    });
+
+    return supabaseClient;
   }
 
-  async login(email: string, pass: string){
-    return await this.supabase.auth.signInWithPassword({
-      email:email,
-      password:pass
+  async login(email: string, pass: string) {
+    return this.getOrCreateClient().auth.signInWithPassword({
+      email,
+      password: pass
     });
   }
 
-  async logOut(){
-    return await this.supabase.auth.signOut();
+  async logOut() {
+    return this.getOrCreateClient().auth.signOut();
   }
 
-  //Método menos seguro, retorna la data del usuario desde el localStorage o cookies,
-  //refrescando la sesión si en necesario.
-  //Es más rápido y liviano que getUser. Usar para obtener data del usuario para mostrar en front por ejemplo.
-  async getSession(){
-    const {data, error} = await this.supabase.auth.getSession();
+  // Metodo menos seguro: retorna la sesion local y refresca si hace falta.
+  async getSession() {
+    const { data } = await this.getOrCreateClient().auth.getSession();
     return data.session;
   }
 
-  //Retorna el usuario desde el servidor
-  //Para confirmar que el usuario está autorizado para hacer algo, valida el JWT local
-  //con el del servidor pero es más "pesado".
-  async getUser(){
-    const {data: {user}} = await this.supabase.auth.getUser();
+  // Retorna el usuario desde el servidor y sirve para validar auth real.
+  async getUser() {
+    const {
+      data: { user },
+    } = await this.getOrCreateClient().auth.getUser();
     return user;
   }
-
 }
