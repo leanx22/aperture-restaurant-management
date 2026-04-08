@@ -6,9 +6,10 @@ const config: CapacitorConfig = {
   webDir: 'www',
   plugins: {
   SplashScreen: {
-    launchShowDuration: 3000,
-    backgroundColor: "#ffffff",
-    androidScaleType: 'CENTER_CROP',
+    launchShowDuration: 2000,
+    backgroundColor: "#F6FAFE",
+    androidScaleType: 'CENTER_CROP', // Solo android 11-
+    launchFadeOutDuration: 500  //Solo android 12+
   }
 }
 };
