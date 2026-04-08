@@ -7,9 +7,7 @@
   <span class="profile-ring inline-flex h-[6.25rem] w-[6.25rem] items-center justify-center rounded-full border-[4px] border-[rgba(217,228,236,0.92)] bg-[rgba(255,255,255,0.8)] shadow-[0_12px_24px_-22px_rgba(42,52,58,0.25)] sm:h-[8.9rem] sm:w-[8.9rem]">
     <span class="inline-flex h-[5.1rem] w-[5.1rem] items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(180deg,#f7fbff_0%,#dce8f4_100%)] text-[var(--app-text-muted)] sm:h-[7.25rem] sm:w-[7.25rem]">
       @if (variant === 'guest') {
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="h-9 w-9 fill-current sm:h-11 sm:w-11">
-        <path d="M12 12a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Zm0 1.875c-3.58 0-6.75 1.838-6.75 4.125 0 .518.42.938.938.938h11.624a.938.938 0 0 0 .938-.938c0-2.287-3.17-4.125-6.75-4.125Z" />
-      </svg>
+      <ion-icon name="person-outline" aria-hidden="true" class="h-9 w-9 sm:h-11 sm:w-11"></ion-icon>
       } @else {
       <img [src]="imagePath" [alt]="displayName" class="h-full w-full object-cover" />
       }
