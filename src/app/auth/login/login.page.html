@@ -1,6 +1,6 @@
 <ion-content>
   <app-auth-shell title="Bienvenido de nuevo" subtitle="Seleccioná tu perfil para continuar">
-    <div auth-profiles class="mt-8 flex justify-center gap-3 sm:mt-[3.6rem] sm:gap-7">
+    <div auth-profiles class="mt-6 flex justify-center gap-3 sm:mt-[3.6rem] sm:gap-7">
       @for (profile of preProfiles; track profile.username) {
       <app-profile-picker-card
         [displayName]="profile.displayName"
@@ -12,7 +12,7 @@
       }
     </div>
 
-      <div class="mx-auto mt-14 w-full max-w-[42rem] sm:mt-20">
+      <div class="mx-auto mt-8 w-full max-w-[42rem] sm:mt-20">
         <app-text-field
           inputId="login-email"
           label="Correo electrónico"
@@ -52,7 +52,7 @@
         <p class="field-feedback field-feedback--error">{{ passwordError }}</p>
         }
 
-        <div class="my-5 flex justify-end sm:mb-8 sm:mt-6">
+        <div class="mb-4 mt-3 flex justify-end sm:mb-8 sm:mt-6">
           <button type="button" class="border-0 bg-transparent text-[0.95rem] font-bold text-[var(--app-primary)]">¿Olvidaste tus credenciales?</button>
         </div>
 
@@ -63,7 +63,7 @@
         <app-primary-button (click)="login()">Ingresar</app-primary-button>
       </div>
 
-      <p class="mt-12 text-center text-[0.98rem] leading-7 font-medium text-[var(--app-text-muted)] sm:mt-18 sm:text-base">
+      <p class="mt-7 pb-2 text-center text-[0.94rem] leading-6 font-medium text-[var(--app-text-muted)] sm:mt-18 sm:pb-0 sm:text-base">
         ¿Primera vez en Aperture?
         <button type="button" class="ml-1 border-0 bg-transparent text-base font-extrabold text-[var(--app-primary)]">Crear cuenta</button>
       </p>
