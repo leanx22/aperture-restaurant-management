@@ -3,7 +3,6 @@ import { authenticationGuard } from './guards/authentication-guard';
 import { publicGuard } from './guards/public-guard';
 
 export const routes: Routes = [
-  //Ojo que esto seguro va a dar conflicto al mergear. - Lean
   {
     path: 'home',
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
@@ -11,7 +10,7 @@ export const routes: Routes = [
   },
   {
      path: '',
-     redirectTo: 'login',
+     redirectTo: 'fake-splash',
      pathMatch: 'full',
    },
   {
