@@ -10,3 +10,6 @@ Repositorio para Trabajo Final Integrador
 - (31/03/26) Jonathan: Creación del repo, inscripción del grupo
 - (31/03/26) Leandro: Creación de proyecto nuevo, funciones login básico (sólo le pega al back y retorna si el inicio de sesión es válido o no), página de login provisional.
 - (02/04/26) Leandro: RouteGuards para las rutas de login y home. Nueva función getUser() para el authService. Boton de cierre de sesión provisional y párrafo que muestra el email del usuario actual en la página del home.
+Al hacer merge esto seguro tira conflicto, al readme más completo pegale la siguiente línea
+
+(07/04/26) Leandro: Funcionalidad de SplashScreen estática y dinámica.

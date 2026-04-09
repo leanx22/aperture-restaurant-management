@@ -1,0 +1,27 @@
+<ion-content class="ion-no-padding splash-bg">
+  
+ <div class="splash-container" [ngClass]="{'animations-active': isLogoImageReady}">
+    
+    <div class="logo-wrapper animate-fade-in-logo">
+      <img src="assets/images/Aperture_Laboratories.png" alt="Logo del Grupo" (load)="onImageLoaded()"/>
+    </div>
+
+    <div class="members-container">
+      <p class="developed-by">Integrado por:</p>
+      
+      <div class="member-name animate-slide-in-left">
+        <span>Leon Gabriel Martinez Aquino</span>
+      </div>
+      
+      <div class="member-name animate-slide-in-right">
+        <span>Guia Leandro Emanuel</span>
+      </div>
+      
+      <div class="member-name animate-fade-in-up">
+        <span>Lubo Jonathan Nahuel</span>
+      </div>
+    </div>
+
+  </div>
+
+</ion-content>
