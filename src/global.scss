@@ -72,12 +72,25 @@ ion-card,
 }
 
 @layer components {
+    .app-text {
+        @apply text-[var(--app-text)];
+    }
+
+    .app-text-muted {
+        @apply text-[var(--app-text-muted)];
+    }
+
+    .app-text-primary {
+        @apply text-[var(--app-primary)];
+    }
+
     .app-eyebrow {
         @apply m-0 font-extrabold uppercase tracking-[0.18em];
     }
 
     .app-link-button {
-        @apply border-0 bg-transparent text-[var(--app-primary)];
+        @apply border-0 bg-transparent;
+        color: var(--app-primary);
     }
 
     .app-link-button--medium {
