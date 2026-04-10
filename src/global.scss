@@ -70,3 +70,29 @@ ion-card,
     border: var(--app-ghost-border);
     box-shadow: var(--app-shadow-ambient);
 }
+
+@layer components {
+    .app-eyebrow {
+        @apply m-0 font-extrabold uppercase tracking-[0.18em];
+    }
+
+    .app-link-button {
+        @apply border-0 bg-transparent text-[var(--app-primary)];
+    }
+
+    .app-link-button--medium {
+        @apply text-[0.95rem] font-bold;
+    }
+
+    .app-link-button--strong {
+        @apply text-base font-extrabold;
+    }
+
+    .app-actions-end {
+        @apply flex justify-end;
+    }
+
+    .app-info-panel {
+        @apply rounded-[1.25rem];
+    }
+}
