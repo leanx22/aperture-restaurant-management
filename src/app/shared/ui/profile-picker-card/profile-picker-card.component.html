@@ -1,0 +1,19 @@
+<button
+  type="button"
+  class="profile-option app-text-muted flex flex-col items-center gap-3 border-0 bg-transparent"
+  [class.profile-option--active]="selected"
+  (click)="pressed.emit()"
+>
+  <span class="profile-ring inline-flex h-[6.25rem] w-[6.25rem] items-center justify-center rounded-full border-[4px]">
+    <span class="profile-ring__inner app-text-muted inline-flex h-[5.1rem] w-[5.1rem] items-center justify-center overflow-hidden rounded-full">
+      @if (variant === 'guest') {
+      <ion-icon name="person-outline" aria-hidden="true" class="h-9 w-9"></ion-icon>
+      } @else if (imagePath) {
+      <img [src]="imagePath" [alt]="displayName" class="h-full w-full object-cover" />
+      } @else {
+      <ion-icon name="person-outline" aria-hidden="true" class="h-9 w-9"></ion-icon>
+      }
+    </span>
+  </span>
+  <span class="text-[0.9rem] font-bold">{{ displayName }}</span>
+</button>

@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.login-stage {
+  isolation: isolate;
+  background: var(--app-gradient-auth-stage);
+}
+
+.auth-shell-glow--left {
+  background: var(--app-glow-auth-left);
+}
+
+.auth-shell-glow--right {
+  background: var(--app-glow-auth-right);
+}
+
+.auth-shell-glow--side {
+  background: var(--app-glow-auth-side);
+}
+
+.auth-shell-glow--top {
+  background: var(--app-glow-auth-top);
+}
+
+.login-stage::before,
+.login-stage::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.login-stage::before {
+  left: -10rem;
+  bottom: -2rem;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(52, 176, 255, 0.34) 0%, rgba(52, 176, 255, 0.14) 34%, rgba(52, 176, 255, 0.04) 58%, transparent 80%);
+  filter: blur(54px);
+  opacity: 0.72;
+}
+
+.login-stage::after {
+  right: -9rem;
+  top: 8rem;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(157, 147, 255, 0.36) 0%, rgba(157, 147, 255, 0.14) 36%, rgba(157, 147, 255, 0.04) 60%, transparent 81%);
+  filter: blur(58px);
+  opacity: 0.7;
+}

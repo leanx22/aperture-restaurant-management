@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.primary-button::part(native) {
+  position: relative;
+  min-height: 5rem;
+  padding-inline: 1.4rem;
+  background: linear-gradient(90deg, #1c78ae 0%, #67b6f8 100%);
+  box-shadow: 0 16px 28px -20px rgba(0, 100, 153, 0.32);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.primary-button__content {
+  position: relative;
+  display: block;
+  width: 100%;
+  line-height: 1;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .primary-button::part(native) {
+    min-height: 4.8rem;
+    padding-inline: 1.15rem;
+  }
+}

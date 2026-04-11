@@ -23,6 +23,20 @@ src/environments/environment.prod.ts
 /.angular-cli.json
 /.ng/
 
+# Capacitor Android local/generated files
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+/android/captures/
+/android/.idea/
+/android/*.iml
+/android/app/src/main/assets/public/
+/android/app/src/main/assets/capacitor.config.json
+/android/app/src/main/assets/capacitor.plugins.json
+/android/app/src/main/res/xml/config.xml
+/android/*.apk
+/android/*.aab
+
 # TypeScript cache
 *.tsbuildinfo
 
@@ -42,3 +56,6 @@ Icon
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+backup
+

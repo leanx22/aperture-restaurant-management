@@ -1,0 +1,71 @@
+<ion-content>
+  <app-auth-shell title="Bienvenido de nuevo" subtitle="Seleccioná tu perfil para continuar">
+    <div auth-profiles class="mt-6 flex justify-center gap-3">
+      @for (profile of preProfiles; track profile.username) {
+      <app-profile-picker-card
+        [displayName]="profile.displayName"
+        [imagePath]="profile.imagePath"
+        [variant]="profile.variant"
+        [selected]="selectedProfileUsername === profile.username"
+        (pressed)="autoFillLogin(profile)"
+      />
+      }
+    </div>
+
+      <div class="mx-auto mt-8 w-full max-w-[42rem]">
+        <app-text-field
+          inputId="login-email"
+          label="Correo electrónico"
+          placeholder="Ingresá tu correo"
+          type="email"
+          [value]="inputEmail"
+          (valueChange)="onEmailChange($event)"
+        />
+        @if (shouldShowEmailError) {
+        <p class="field-feedback field-feedback--error">{{ emailError }}</p>
+        }
+
+        <app-text-field
+          inputId="login-password"
+          label="Clave"
+          placeholder="Ingresá tu clave"
+          [type]="passwordVisible ? 'text' : 'password'"
+          [value]="inputPassword"
+          [hasTrailingSlot]="true"
+          (valueChange)="onPasswordChange($event)"
+        >
+          <button
+            field-trailing
+            class="password-toggle app-text-muted inline-flex h-11 w-11 items-center justify-center border-0 bg-transparent transition-colors"
+            type="button"
+            [attr.aria-label]="passwordVisible ? 'Ocultar clave' : 'Mostrar clave'"
+            (click)="togglePasswordVisibility()"
+          >
+            @if (passwordVisible) {
+            <ion-icon name="eye-off-outline" aria-hidden="true" class="h-6 w-6"></ion-icon>
+            } @else {
+            <ion-icon name="eye-outline" aria-hidden="true" class="h-6 w-6"></ion-icon>
+            }
+          </button>
+        </app-text-field>
+        @if (shouldShowPasswordError) {
+        <p class="field-feedback field-feedback--error">{{ passwordError }}</p>
+        }
+
+        <div class="mb-4 mt-3 flex justify-end">
+          <button type="button" class="app-link-button app-link-button--medium">¿Olvidaste tus credenciales?</button>
+        </div>
+
+        @if (authErrorMessage) {
+        <p class="auth-feedback auth-feedback--error">{{ authErrorMessage }}</p>
+        }
+
+        <app-primary-button (click)="login()">Ingresar</app-primary-button>
+      </div>
+
+      <p class="app-text-muted mt-7 pb-2 text-center text-[0.94rem] leading-6 font-medium">
+        ¿Primera vez en Aperture?
+        <button type="button" class="app-link-button app-link-button--strong ml-1">Crear cuenta</button>
+      </p>
+  </app-auth-shell>
+</ion-content>

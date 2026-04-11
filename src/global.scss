@@ -1,37 +1,115 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
+@use "tailwindcss";
 
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+html,
+body,
+ion-app,
+ion-content {
+    background: var(--app-bg);
+    color: var(--app-text);
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+html {
+    font-family: var(--ion-font-family);
+}
+
+body {
+    min-height: 100%;
+    font-family: var(--ion-font-family);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+ion-content::part(background) {
+    background: var(--app-glow-top-left), var(--app-glow-bottom-right), var(--app-gradient-surface);
+}
+
+::selection {
+    background: rgba(100, 181, 246, 0.28);
+    color: var(--app-text);
+}
+
+ion-button {
+    --border-radius: var(--app-radius-md);
+    --box-shadow: var(--app-shadow-ambient);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+ion-button.button-solid {
+    --background: var(--app-gradient-primary);
+    --background-activated: var(--app-gradient-primary);
+    --background-focused: var(--app-gradient-primary);
+    --background-hover: var(--app-gradient-primary);
+    --color: var(--ion-color-primary-contrast);
+}
+
+ion-card,
+.app-surface {
+    background: var(--app-surface);
+    border: 0;
+    border-radius: var(--app-radius-lg);
+    box-shadow: none;
+    color: var(--app-text);
+}
+
+.app-surface-raised {
+    background: var(--app-surface-raised);
+    border: var(--app-ghost-border);
+    box-shadow: var(--app-shadow-ambient);
+}
+
+@layer components {
+    .app-text {
+        @apply text-[var(--app-text)];
+    }
+
+    .app-text-muted {
+        @apply text-[var(--app-text-muted)];
+    }
+
+    .app-text-primary {
+        @apply text-[var(--app-primary)];
+    }
+
+    .app-safe-top {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 0.9rem);
+    }
+
+    .app-eyebrow {
+        @apply m-0 font-extrabold uppercase tracking-[0.18em];
+    }
+
+    .app-link-button {
+        @apply border-0 bg-transparent;
+        color: var(--app-primary);
+    }
+
+    .app-link-button--medium {
+        @apply text-[0.95rem] font-bold;
+    }
+
+    .app-link-button--strong {
+        @apply text-base font-extrabold;
+    }
+
+    .app-actions-end {
+        @apply flex justify-end;
+    }
+
+    .app-info-panel {
+        @apply rounded-[1.25rem];
+    }
+}
