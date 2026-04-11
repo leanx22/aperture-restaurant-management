@@ -28,16 +28,17 @@
 }
 
 .auth-field {
-  --background: rgba(255, 255, 255, 0.98);
+  --background: rgba(239, 246, 252, 0.96);
   --color: var(--app-text);
-  --border-color: transparent;
+  --border-color: rgba(169, 179, 187, 0.24);
   --highlight-color-focused: transparent;
   --padding-start: 1.3rem;
   --inner-padding-end: 1.3rem;
   --min-height: 6.25rem;
   margin-bottom: 2rem;
   border-radius: 1rem;
-  box-shadow: 0 8px 24px -18px rgba(42, 52, 58, 0.14);
+  box-shadow: 0 14px 28px -24px rgba(42, 52, 58, 0.2);
+  border: 1px solid rgba(169, 179, 187, 0.2);
 }
 
 .auth-field--with-trailing {

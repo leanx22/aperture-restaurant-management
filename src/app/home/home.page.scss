@@ -6,7 +6,7 @@
   background:
     radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
     radial-gradient(circle at right top, rgba(154, 144, 255, 0.18), transparent 30%),
-    linear-gradient(180deg, rgba(246, 250, 254, 1) 0%, rgba(238, 244, 250, 1) 100%);
+    linear-gradient(180deg, rgba(221, 234, 244, 1) 0%, rgba(207, 223, 236, 1) 100%);
 }
 
 .home-shell {
@@ -16,7 +16,7 @@
 .home-card {
   padding: 2rem;
   border-radius: 2rem;
-  background: rgba(249, 252, 255, 0.88);
+  background: rgba(225, 237, 246, 0.92);
   box-shadow: 0 22px 60px -42px rgba(42, 52, 58, 0.28);
 }
 
@@ -27,7 +27,7 @@
   min-height: 2.5rem;
   padding: 0.5rem 0.95rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(217, 229, 239, 0.9);
   color: var(--app-primary);
   font-size: 0.82rem;
   font-weight: 800;

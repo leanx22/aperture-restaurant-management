@@ -5,7 +5,7 @@
 .profile-ring {
   border-color: var(--app-profile-ring-border);
   background: var(--app-profile-ring-surface);
-  box-shadow: var(--app-profile-ring-shadow);
+  box-shadow: var(--app-profile-ring-shadow), 0 0 0 1px rgba(157, 173, 184, 0.12);
 }
 
 .profile-ring__inner {
