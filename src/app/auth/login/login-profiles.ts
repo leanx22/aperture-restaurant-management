@@ -7,36 +7,40 @@ export type QuickProfile = {
   initials: string;
   imagePath?: string;
   variant: 'photo' | 'guest';
+  selected: boolean;
 };
 
 export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
   {
-    email: 'admin1@email.com',
+    email: 'staff@aperture.com',
     name: 'Admin01',
     username: 'admin01',
-    pass: '123',
+    pass: 'Aperture2026!',
     displayName: 'Staff',
     initials: 'ST',
     imagePath: 'assets/avatars/staff_avatar.png',
-    variant: 'photo'
+    variant: 'photo',
+    selected: false
   },
   {
-    email: 'admin2@email.com',
+    email: 'cliente@aperture.com',
     name: 'Admin02',
     username: 'admin2',
-    pass: '123',
+    pass: 'Aperture2026!',
     displayName: 'Cliente',
     initials: 'CL',
     imagePath: 'assets/avatars/client_avatar.png',
-    variant: 'photo'
+    variant: 'photo',
+    selected: false
   },
   {
-    email: 'admin3@email.com',
+    email: 'invitado@aperture.com',
     name: 'Admin03',
     username: 'admin3',
-    pass: '123',
+    pass: 'Aperture2026!',
     displayName: 'Invitado',
     initials: 'IN',
-    variant: 'guest'
+    variant: 'guest',
+    selected: true
   }
 ];

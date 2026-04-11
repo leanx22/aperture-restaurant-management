@@ -39,7 +39,7 @@ export class LoginPage {
 
   inputEmail = '';
   inputPassword = '';
-  selectedProfileUsername = this.preProfiles[1].username;
+  selectedProfileUsername = '';
   passwordVisible = false;
   emailTouched = false;
   passwordTouched = false;
