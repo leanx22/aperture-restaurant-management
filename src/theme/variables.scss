@@ -27,8 +27,17 @@
     --app-radius-lg: 24px;
     --app-gradient-primary: linear-gradient(135deg, #006499 0%, #64b5f6 100%);
     --app-gradient-surface: linear-gradient(180deg, #f9fcff 0%, #f6fafe 100%);
+    --app-gradient-auth-stage: linear-gradient(180deg, rgba(249, 252, 255, 0.985) 0%, rgba(241, 246, 253, 0.97) 100%);
+    --app-gradient-avatar-surface: linear-gradient(180deg, #f7fbff 0%, #dce8f4 100%);
     --app-glow-top-left: radial-gradient(circle at top left, rgba(100, 181, 246, 0.18), transparent 30%);
     --app-glow-bottom-right: radial-gradient(circle at bottom right, rgba(0, 100, 153, 0.12), transparent 34%);
+    --app-glow-auth-left: radial-gradient(circle, rgba(45, 169, 255, 0.95) 0%, rgba(45, 169, 255, 0.58) 34%, rgba(45, 169, 255, 0.18) 60%, transparent 76%);
+    --app-glow-auth-right: radial-gradient(circle, rgba(154, 144, 255, 0.92) 0%, rgba(154, 144, 255, 0.42) 38%, rgba(154, 144, 255, 0.14) 64%, transparent 78%);
+    --app-glow-auth-side: radial-gradient(circle, rgba(203, 214, 255, 0.82) 0%, rgba(203, 214, 255, 0.22) 50%, transparent 76%);
+    --app-glow-auth-top: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 72%);
+    --app-profile-ring-border: rgba(217, 228, 236, 0.92);
+    --app-profile-ring-surface: rgba(255, 255, 255, 0.8);
+    --app-profile-ring-shadow: 0 12px 24px -22px rgba(42, 52, 58, 0.25);
     --app-ghost-border: 1px solid rgba(169, 179, 187, 0.15);
 
     --ion-background-color: var(--app-bg);

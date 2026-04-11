@@ -4,6 +4,23 @@
 
 .login-stage {
   isolation: isolate;
+  background: var(--app-gradient-auth-stage);
+}
+
+.auth-shell-glow--left {
+  background: var(--app-glow-auth-left);
+}
+
+.auth-shell-glow--right {
+  background: var(--app-glow-auth-right);
+}
+
+.auth-shell-glow--side {
+  background: var(--app-glow-auth-side);
+}
+
+.auth-shell-glow--top {
+  background: var(--app-glow-auth-top);
 }
 
 .login-stage::before,
@@ -34,24 +51,4 @@
   background: radial-gradient(circle, rgba(157, 147, 255, 0.36) 0%, rgba(157, 147, 255, 0.14) 36%, rgba(157, 147, 255, 0.04) 60%, transparent 81%);
   filter: blur(58px);
   opacity: 0.7;
-}
-
-@media (min-width: 640px) {
-  .login-stage::before {
-    left: -15rem;
-    bottom: -6rem;
-    width: 36rem;
-    height: 36rem;
-    filter: blur(72px);
-    opacity: 0.58;
-  }
-
-  .login-stage::after {
-    right: -16rem;
-    top: 14%;
-    width: 38rem;
-    height: 38rem;
-    filter: blur(78px);
-    opacity: 0.56;
-  }
 }

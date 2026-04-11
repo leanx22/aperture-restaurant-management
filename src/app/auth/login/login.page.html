@@ -1,6 +1,6 @@
 <ion-content>
   <app-auth-shell title="Bienvenido de nuevo" subtitle="Seleccioná tu perfil para continuar">
-    <div auth-profiles class="mt-6 flex justify-center gap-3 sm:mt-[3.6rem] sm:gap-7">
+    <div auth-profiles class="mt-6 flex justify-center gap-3">
       @for (profile of preProfiles; track profile.username) {
       <app-profile-picker-card
         [displayName]="profile.displayName"
@@ -12,7 +12,7 @@
       }
     </div>
 
-      <div class="mx-auto mt-8 w-full max-w-[42rem] sm:mt-20">
+      <div class="mx-auto mt-8 w-full max-w-[42rem]">
         <app-text-field
           inputId="login-email"
           label="Correo electrónico"
@@ -36,7 +36,7 @@
         >
           <button
             field-trailing
-            class="password-toggle inline-flex h-11 w-11 items-center justify-center border-0 bg-transparent text-[var(--app-text-muted)] transition-colors"
+            class="password-toggle app-text-muted inline-flex h-11 w-11 items-center justify-center border-0 bg-transparent transition-colors"
             type="button"
             [attr.aria-label]="passwordVisible ? 'Ocultar clave' : 'Mostrar clave'"
             (click)="togglePasswordVisibility()"
@@ -52,8 +52,8 @@
         <p class="field-feedback field-feedback--error">{{ passwordError }}</p>
         }
 
-        <div class="mb-4 mt-3 flex justify-end sm:mb-8 sm:mt-6">
-          <button type="button" class="border-0 bg-transparent text-[0.95rem] font-bold text-[var(--app-primary)]">¿Olvidaste tus credenciales?</button>
+        <div class="mb-4 mt-3 flex justify-end">
+          <button type="button" class="app-link-button app-link-button--medium">¿Olvidaste tus credenciales?</button>
         </div>
 
         @if (authErrorMessage) {
@@ -63,9 +63,9 @@
         <app-primary-button (click)="login()">Ingresar</app-primary-button>
       </div>
 
-      <p class="mt-7 pb-2 text-center text-[0.94rem] leading-6 font-medium text-[var(--app-text-muted)] sm:mt-18 sm:pb-0 sm:text-base">
+      <p class="app-text-muted mt-7 pb-2 text-center text-[0.94rem] leading-6 font-medium">
         ¿Primera vez en Aperture?
-        <button type="button" class="ml-1 border-0 bg-transparent text-base font-extrabold text-[var(--app-primary)]">Crear cuenta</button>
+        <button type="button" class="app-link-button app-link-button--strong ml-1">Crear cuenta</button>
       </p>
   </app-auth-shell>
 </ion-content>

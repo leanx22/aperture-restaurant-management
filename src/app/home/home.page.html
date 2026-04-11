@@ -1,28 +1,28 @@
 <ion-content>
-  <div class="home-scene min-h-full px-4 py-6 sm:px-8 sm:py-10">
+  <div class="home-scene min-h-full px-4 py-6">
     <div class="home-shell mx-auto flex min-h-screen w-full max-w-[52rem] flex-col">
       <div class="flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 sm:gap-4">
-          <img src="assets/brand/logo-mark.png" alt="Aperture" class="h-12 w-12 object-contain sm:h-14 sm:w-14" />
+        <div class="flex items-center gap-3">
+          <img src="assets/brand/logo-mark.png" alt="Aperture" class="h-12 w-12 object-contain" />
           <div>
-            <p class="m-0 text-sm font-extrabold uppercase tracking-[0.18em] text-[var(--app-text-muted)]">Pantalla principal</p>
-            <h1 class="m-0 text-[1.7rem] font-extrabold tracking-[-0.05em] text-[var(--app-text)] sm:text-[2.2rem]">Aperture</h1>
+            <p class="app-text-muted m-0 text-sm font-extrabold uppercase tracking-[0.18em]">Pantalla principal</p>
+            <h1 class="app-text m-0 text-[1.7rem] font-extrabold tracking-[-0.05em]">Aperture</h1>
           </div>
         </div>
         <span class="status-chip">{{ sessionStatus }}</span>
       </div>
 
-      <section class="home-card mt-10 sm:mt-14">
-        <p class="eyebrow">Ingreso completado</p>
-        <h2 class="m-0 text-[2.2rem] leading-[0.95] font-extrabold tracking-[-0.06em] text-[var(--app-text)] sm:text-[3rem]">
+      <section class="home-card mt-10">
+        <p class="app-eyebrow app-text-primary mb-4 text-[0.82rem]">Ingreso completado</p>
+        <h2 class="app-text m-0 text-[2.2rem] leading-[0.95] font-extrabold tracking-[-0.06em]">
           Bienvenido, {{ userDisplayName }}
         </h2>
-        <p class="mt-4 max-w-[34rem] text-[1rem] leading-7 text-[var(--app-text-muted)] sm:text-[1.05rem]">
+        <p class="app-text-muted mt-4 max-w-[34rem] text-[1rem] leading-7">
           Esta es la pantalla principal mínima de entrega luego del ingreso autenticado.
           Tu sesión quedó activa y el cierre de sesión está disponible debajo.
         </p>
 
-        <div class="info-panel mt-8">
+        <div class="info-panel app-info-panel mt-8">
           <p class="info-panel__label">Correo autenticado</p>
           <p class="info-panel__value">{{ userEmail }}</p>
         </div>

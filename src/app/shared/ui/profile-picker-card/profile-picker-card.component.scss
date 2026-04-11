@@ -2,6 +2,16 @@
   display: contents;
 }
 
+.profile-ring {
+  border-color: var(--app-profile-ring-border);
+  background: var(--app-profile-ring-surface);
+  box-shadow: var(--app-profile-ring-shadow);
+}
+
+.profile-ring__inner {
+  background: var(--app-gradient-avatar-surface);
+}
+
 .profile-option--active {
   color: var(--app-primary);
 }
