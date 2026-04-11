@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
@@ -17,8 +17,10 @@ import { Router } from '@angular/router';
     FormsModule, 
   ]
 })
-export class FakeSplashPage implements OnInit {
+export class FakeSplashPage implements OnInit, OnDestroy {
   private router = inject(Router);
+  private revealTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private navigationTimeoutId: ReturnType<typeof setTimeout> | null = null;
   public isLogoImageReady = false;
 
   constructor() {
@@ -27,11 +29,21 @@ export class FakeSplashPage implements OnInit {
 
   ngOnInit() {}
 
+  ngOnDestroy() {
+    if (this.revealTimeoutId) {
+      clearTimeout(this.revealTimeoutId);
+    }
+
+    if (this.navigationTimeoutId) {
+      clearTimeout(this.navigationTimeoutId);
+    }
+  }
+
   onImageLoaded() {
-    setTimeout(() => {
+    this.revealTimeoutId = setTimeout(() => {
       this.isLogoImageReady = true;
   
-      setTimeout(()=>{
+      this.navigationTimeoutId = setTimeout(() => {
         this.router.navigate(['/home'], {replaceUrl: true});
       }, 4000); //Tiempo en el que se va a ir a home en este caso
     }, 1000); //Tiempo que espera para comenzar

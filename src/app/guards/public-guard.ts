@@ -6,10 +6,19 @@ export const publicGuard: CanActivateFn = async (route, state) => {
   const router = inject(Router);
   const supaAuthService = inject(SupaAuthService);  
   const homePath = router.parseUrl("/home");
-  
-  const session = await supaAuthService.getSession()
 
-  if(session?.user == null){
+  if (!supaAuthService.isConfigured()) {
+    return true;
+  }
+  
+  try {
+    const session = await supaAuthService.getSession();
+
+    if (session?.user == null) {
+      return true;
+    }
+  } catch (error) {
+    console.error('No se pudo verificar la sesión pública:', error);
     return true;
   }
 

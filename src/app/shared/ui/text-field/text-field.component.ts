@@ -16,8 +16,8 @@ export class TextFieldComponent {
   @Input() hasTrailingSlot = false;
   @Output() valueChange = new EventEmitter<string>();
 
-  onInput(event: Event) {
-    const nextValue = (event.target as HTMLIonInputElement | null)?.value;
+  onInput(event: CustomEvent<{ value?: string | null }>) {
+    const nextValue = event.detail?.value;
     this.valueChange.emit(typeof nextValue === 'string' ? nextValue : '');
   }
 }

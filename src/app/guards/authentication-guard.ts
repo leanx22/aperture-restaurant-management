@@ -6,11 +6,19 @@ export const authenticationGuard: CanActivateFn = async (route, state) => {
   const router = inject(Router);
   const supaAuthService = inject(SupaAuthService);  
   const loginPath = router.parseUrl("/login");
-  
-  const session = await supaAuthService.getSession()
 
-  if(session?.user != null){
-    return true;
+  if (!supaAuthService.isConfigured()) {
+    return new RedirectCommand(loginPath);
+  }
+  
+  try {
+    const session = await supaAuthService.getSession();
+
+    if (session?.user != null) {
+      return true;
+    }
+  } catch (error) {
+    console.error('No se pudo verificar la sesión autenticada:', error);
   }
 
   return new RedirectCommand(loginPath);

@@ -118,6 +118,11 @@ export class LoginPage {
       return;
     }
 
+    if (!this.supabaseService.isConfigured()) {
+      this.authErrorMessage = 'La autenticación no está configurada en esta versión de la app.';
+      return;
+    }
+
     try {
       const { data, error } = await this.supabaseService.login(this.inputEmail, this.inputPassword);
 
@@ -131,6 +136,7 @@ export class LoginPage {
       this.router.navigate(['/home']);
     } catch (error) {
       console.error('No se pudo iniciar sesion:', error);
+      this.authErrorMessage = 'No pudimos iniciar sesión en este momento.';
     }
   }
 

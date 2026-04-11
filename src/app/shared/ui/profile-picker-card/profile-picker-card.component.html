@@ -8,8 +8,10 @@
     <span class="profile-ring__inner app-text-muted inline-flex h-[5.1rem] w-[5.1rem] items-center justify-center overflow-hidden rounded-full">
       @if (variant === 'guest') {
       <ion-icon name="person-outline" aria-hidden="true" class="h-9 w-9"></ion-icon>
-      } @else {
+      } @else if (imagePath) {
       <img [src]="imagePath" [alt]="displayName" class="h-full w-full object-cover" />
+      } @else {
+      <ion-icon name="person-outline" aria-hidden="true" class="h-9 w-9"></ion-icon>
       }
     </span>
   </span>

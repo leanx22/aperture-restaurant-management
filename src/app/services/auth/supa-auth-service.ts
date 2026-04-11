@@ -4,6 +4,16 @@ import { processLock } from '@supabase/auth-js';
 import { environment } from '../../../environments/environment';
 
 let supabaseClient: SupabaseClient | null = null;
+let createSupabaseClient = createClient;
+
+export function resetSupaAuthClientForTests() {
+  supabaseClient = null;
+  createSupabaseClient = createClient;
+}
+
+export function setCreateSupabaseClientForTests(factory: typeof createClient) {
+  createSupabaseClient = factory;
+}
 
 function getMissingConfigMessage() {
   return 'Supabase no esta configurado. Revisá src/environments/environment*.ts';
@@ -15,17 +25,21 @@ function getMissingConfigMessage() {
 export class SupaAuthService {
   constructor() { }
 
+  isConfigured() {
+    return !!environment.supabaseUrl && !!environment.supabaseAnonKey;
+  }
+
   private getOrCreateClient() {
     if (supabaseClient) {
       return supabaseClient;
     }
 
-    if (!environment.supabaseUrl || !environment.supabaseAnonKey) {
+    if (!this.isConfigured()) {
       throw new Error(getMissingConfigMessage());
     }
 
     // Con esto mantenemos una sola instancia del cliente para evitar duplicidad.
-    supabaseClient = createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
+    supabaseClient = createSupabaseClient(environment.supabaseUrl, environment.supabaseAnonKey, {
       auth: {
         storageKey: 'aperture-auth',
         lock: processLock
