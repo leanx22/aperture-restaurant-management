@@ -23,7 +23,7 @@ export class ProductFormComponent {
     price: [0, [Validators.required, Validators.min(1)]],
     description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(250)]],
     prepTime: [0, [Validators.required, Validators.min(1)]], //EN MINUTOS
-    productType: ['dish', [Validators.required]]
+    productType: ['dish', [Validators.required]] //Cambiar valor por defecto dependiendo del rol del usuario! / Podría ser un tipo.
   });
 
   async takePhoto(): Promise<void> {
