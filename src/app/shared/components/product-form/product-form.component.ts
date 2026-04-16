@@ -1,0 +1,66 @@
+import { Component, inject} from '@angular/core';
+import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
+import { ProductData } from 'src/app/forms/new-product/productData';
+import { CameraService } from 'src/app/services/camera-utils/camera-service';
+import { ProductService } from 'src/app/services/products/product-service';
+
+@Component({
+  selector: 'app-product-form',
+  templateUrl: './product-form.component.html',
+  styleUrls: ['./product-form.component.scss'],
+  imports: [
+    ReactiveFormsModule
+]
+})
+export class ProductFormComponent {
+  private fb = inject(NonNullableFormBuilder);
+  private cameraService = inject(CameraService);
+  private productService = inject(ProductService);
+  photos: string[] = [];
+
+  productForm = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(3)]],
+    price: [0, [Validators.required, Validators.min(1)]],
+    description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(250)]],
+    prepTime: [0, [Validators.required, Validators.min(1)]], //EN MINUTOS
+    productType: ['dish', [Validators.required]]
+  });
+
+  async takePhoto(): Promise<void> {
+    const photoDataUrl = await this.cameraService.takePicture();
+    if(photoDataUrl!=null){
+      this.photos.push(photoDataUrl);
+    }else{
+      console.warn("La cámara fue cerrada sin sacar ninguna foto");
+    }
+  }
+
+  async onSubmit(): Promise<void>{
+    if(!this.productForm.valid){
+      this.productForm.markAllAsTouched();
+      return;
+    }
+    
+    const rawData = this.productForm.getRawValue();
+    const newProduct:ProductData = {
+      name: rawData.name,
+      description: rawData.description,
+      price: rawData.price,
+      elaborationTime: rawData.prepTime,
+      type: rawData.productType,
+      photos: this.photos
+    }
+
+    const result = await this.productService.uploadProduct(newProduct);
+    if(result.success){
+      console.log("Nuevo producto: ",newProduct);
+    }else{
+      console.warn("Algo pasó");
+    
+    }
+    
+    this.productForm.reset();
+    this.photos = [];
+  }
+
+}

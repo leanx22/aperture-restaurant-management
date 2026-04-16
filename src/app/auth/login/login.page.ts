@@ -118,11 +118,6 @@ export class LoginPage {
       return;
     }
 
-    if (!this.supabaseService.isConfigured()) {
-      this.authErrorMessage = 'La autenticación no está configurada en esta versión de la app.';
-      return;
-    }
-
     try {
       const { data, error } = await this.supabaseService.login(this.inputEmail, this.inputPassword);
 

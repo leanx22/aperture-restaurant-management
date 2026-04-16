@@ -22,4 +22,8 @@ export const routes: Routes = [
     path: 'fake-splash',
     loadComponent: () => import('./fake-splash/fake-splash.page').then( m => m.FakeSplashPage)
   },
+  {
+    path: 'new-product',
+    loadComponent: () => import('./forms/new-product/new-product.page').then( m => m.NewProductPage)
+  }
 ];

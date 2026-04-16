@@ -12,10 +12,10 @@ export type QuickProfile = {
 
 export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
   {
-    email: 'staff@aperture.com',
+    email: 'admin1@email.com',
     name: 'Admin01',
     username: 'admin01',
-    pass: 'Aperture2026!',
+    pass: '123',
     displayName: 'Staff',
     initials: 'ST',
     imagePath: 'assets/avatars/staff_avatar.png',
@@ -23,10 +23,10 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     selected: false
   },
   {
-    email: 'cliente@aperture.com',
-    name: 'Admin02',
-    username: 'admin2',
-    pass: 'Aperture2026!',
+    email: 'client01@email.com',
+    name: 'Cliente01',
+    username: 'cliente01',
+    pass: 'client123',
     displayName: 'Cliente',
     initials: 'CL',
     imagePath: 'assets/avatars/client_avatar.png',

@@ -1,0 +1,52 @@
+<form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+
+  <fieldset class="mb-3 mt-2">
+    <legend>Selecciona el tipo de producto:</legend>
+        <input type="radio" id="dish" formControlName="productType" value="dish" checked>
+        <label class="me-4" for="dish">Plato</label>
+        
+        <input type="radio" id="drink" formControlName="productType" value="drink">
+        <label for="drink">Bebida</label>
+  </fieldset>
+
+  <div class="">
+    <label class="block" for="name">Nombre del producto:</label>
+    <input id="name" type="text" formControlName="name" class="w-65 outline bg-white rounded p-2" />
+  </div>
+
+  <div class="mt-3">
+    <label class="block" for="description">Descripción:</label>
+    <textarea id="description" formControlName="description" class="w-65 outline bg-white rounded p-2"></textarea>
+  </div>
+
+  <div class="mt-3">
+    <label for="price" class="me-3">Precio:</label>
+    <input id="price" type="number" formControlName="price" class="bg-white rounded outline w-15 text-center"/>
+  </div>
+
+  <div class="mt-3">
+    <label for="prepTime" class="me-3">Tiempo de preparación (minutos):</label>
+    <input id="prepTime" type="number" formControlName="prepTime" class="bg-white rounded outline w-15 text-center" />
+  </div>
+
+  <hr />
+
+  <div class="mt-3">
+    <button type="button" (click)="takePhoto()" class="p-3 rounded bg-indigo-500">Tomar foto</button>
+    
+    <div class="mt-3">
+      <p>Imágenes:</p>
+      
+      @for (photo of photos; track $index) {
+        <img [src]="photo" alt="Captured dish photo" />
+      } @empty {
+        <span>Todavía no sacaste ninguna foto!</span>
+      }
+    </div>
+  </div>
+
+  <hr />
+
+  <button class="mt-4 p-2 bg-lime-100 rounded" type="submit" [disabled]="productForm.invalid">GUARDAR</button>
+
+</form>
