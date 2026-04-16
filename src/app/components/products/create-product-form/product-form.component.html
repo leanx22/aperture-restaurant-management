@@ -36,13 +36,16 @@
 
   <div class="mt-3">
     <button type="button" (click)="takePhoto()" class="p-3 block rounded bg-indigo-500 mb-2 text-white font-semibold">Tomar foto</button>
-    <button type="button" (click)="selectPhoto()" class="p-3 rounded bg-indigo-500 text-white font-semibold">Seleccionar desde galería</button>
+    <button type="button" (click)="selectPhotoFromGallery()" class="p-3 rounded bg-indigo-500 text-white font-semibold">Seleccionar desde galería</button>
     
     <div class="mt-3">
       <p>Imágenes:</p>
       
       @for (photo of photos; track $index) {
-        <img [src]="photo" alt="Captured dish photo" />
+        <div class="mb-2">
+          <img [src]="photo" alt="Captured dish photo" class="border-2 border-solid border-b-purple-500"/>
+          <button type="button" (click)="removePhoto($index)" class="bg-red-400 text-white font-semibold">Eliminar imagen</button>
+        </div>
       } @empty {
         <span>Todavía no sacaste ninguna foto!</span>
       }

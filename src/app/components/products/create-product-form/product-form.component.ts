@@ -28,6 +28,10 @@ export class ProductFormComponent {
   });
 
   async takePhoto(): Promise<void> {
+    if(this.photos.length >= 3){
+      console.warn("Maximo de 3 fotos.");
+      return;
+    }
     const photoDataUrl = await this.cameraService.takePicture(CameraSource.Camera);
     if(photoDataUrl!=null){
       this.photos.push(photoDataUrl);
@@ -36,13 +40,21 @@ export class ProductFormComponent {
     }
   }
 
-  async selectPhoto(): Promise<void> {
+  async selectPhotoFromGallery(): Promise<void> {
+    if(this.photos.length >= 3){
+      console.warn("Maximo de 3 fotos.");
+      return;
+    }
     const photoDataUrl = await this.cameraService.takePicture(CameraSource.Photos);
     if(photoDataUrl!=null){
       this.photos.push(photoDataUrl);
     }else{
       console.warn("La galería fue cerrada sin sacar ninguna foto");
     }
+  }
+
+  removePhoto(index: number): void{
+    this.photos.splice(index, 1);
   }
 
   async onSubmit(): Promise<void>{
