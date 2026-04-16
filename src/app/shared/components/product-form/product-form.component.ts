@@ -1,5 +1,6 @@
 import { Component, inject} from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
+import { CameraSource } from '@capacitor/camera';
 import { ProductData } from 'src/app/forms/new-product/productData';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { ProductService } from 'src/app/services/products/product-service';
@@ -27,11 +28,20 @@ export class ProductFormComponent {
   });
 
   async takePhoto(): Promise<void> {
-    const photoDataUrl = await this.cameraService.takePicture();
+    const photoDataUrl = await this.cameraService.takePicture(CameraSource.Camera);
     if(photoDataUrl!=null){
       this.photos.push(photoDataUrl);
     }else{
       console.warn("La cámara fue cerrada sin sacar ninguna foto");
+    }
+  }
+
+  async selectPhoto(): Promise<void> {
+    const photoDataUrl = await this.cameraService.takePicture(CameraSource.Photos);
+    if(photoDataUrl!=null){
+      this.photos.push(photoDataUrl);
+    }else{
+      console.warn("La galería fue cerrada sin sacar ninguna foto");
     }
   }
 

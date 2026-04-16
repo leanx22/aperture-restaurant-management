@@ -6,14 +6,15 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 })
 export class CameraService {
   
-  //NO guarda las imágenes en la galeria del usuario! En caso de que se necesite hay que poner permisos en el android manifest.
-  async takePicture(): Promise<string | null> {
+  //NO guarda las imágenes en la galeria del usuario!
+  //En caso de que se necesite hay que poner permisos en el android manifest.
+  async takePicture(source: CameraSource): Promise<string | null> {
     try {
       const image = await Camera.getPhoto({
         quality: 90,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
-        source: CameraSource.Prompt //Promt pregunta si sacar la foto en el momento o elegir de la galeria
+        source: source
       });
 
       return image?.dataUrl ?? null;
