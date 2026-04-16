@@ -1,7 +1,7 @@
 import { Component, inject} from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { CameraSource } from '@capacitor/camera';
-import { ProductData } from 'src/app/forms/new-product/productData';
+import { ProductData } from 'src/app/products/new-product/productData';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { ProductService } from 'src/app/services/products/product-service';
 

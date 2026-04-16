@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { ProductData } from 'src/app/forms/new-product/productData';
+import { ProductData } from 'src/app/products/new-product/productData';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { CameraService } from '../camera-utils/camera-service';
 
