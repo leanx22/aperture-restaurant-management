@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
-import { ProductFormComponent } from "src/app/shared/components/product-form/product-form.component";
+import { ProductFormComponent } from "src/app/components/products/create-product-form/product-form.component";
 
 @Component({
   selector: 'app-new-product',
