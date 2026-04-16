@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonBackButton, IonButton } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
 import { ProductFormComponent } from "src/app/shared/components/product-form/product-form.component";
 
 @Component({
@@ -9,7 +9,7 @@ import { ProductFormComponent } from "src/app/shared/components/product-form/pro
   templateUrl: './new-product.page.html',
   styleUrls: ['./new-product.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, ProductFormComponent, IonBackButton, IonButton]
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, ProductFormComponent]
 })
 export class NewProductPage implements OnInit {
 
