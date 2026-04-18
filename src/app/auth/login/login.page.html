@@ -33,7 +33,7 @@
         >
           <button
             field-trailing
-            class="password-toggle app-text-muted inline-flex h-11 w-11 items-center justify-center border-0 bg-transparent transition-colors"
+            class="password-toggle app-text-muted inline-flex h-11 w-11 items-center justify-center rounded-full border-0 bg-transparent transition-colors"
             type="button"
             [attr.aria-label]="passwordVisible ? 'Ocultar clave' : 'Mostrar clave'"
             (click)="togglePasswordVisibility()"
@@ -50,7 +50,7 @@
         }
 
         @if (authErrorMessage) {
-        <p class="auth-feedback auth-feedback--error">{{ authErrorMessage }}</p>
+        <p class="auth-feedback auth-feedback--error mt-0">{{ authErrorMessage }}</p>
         }
 
         <app-primary-button (click)="login()">Ingresar</app-primary-button>
@@ -76,33 +76,33 @@
     @if (quickProfilesOpen) {
     <div id="quick-profiles-panel" class="quick-profiles-panel app-surface-raised">
       <div class="mb-3.5">
-        <p class="quick-profiles-panel__eyebrow">Acceso rápido</p>
-        <p class="quick-profiles-panel__title">Elegí un perfil de ingreso</p>
+        <p class="m-0 text-[0.72rem] font-extrabold tracking-[0.14em] uppercase text-[var(--app-primary)]">Acceso rápido</p>
+        <p class="app-text mt-[0.35rem] mb-0 text-[1rem] font-extrabold tracking-[-0.02em]">Elegí un perfil de ingreso</p>
       </div>
 
       <div class="flex flex-col gap-[0.7rem]">
         @for (profile of preProfiles; track profile.username) {
         <button
           type="button"
-          class="quick-profile-card"
+          class="quick-profile-card flex w-full items-center gap-[0.85rem] rounded-[1.2rem] px-[0.9rem] py-[0.85rem] text-left"
           [class.quick-profile-card--active]="selectedProfileUsername === profile.username"
           [attr.aria-label]="'Ingresar con perfil ' + profile.displayName"
           (click)="autoFillLogin(profile)"
         >
-          <span class="quick-profile-card__avatar">
+          <span class="quick-profile-card__avatar inline-flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full">
             @if (profile.imagePath) {
-            <img [src]="profile.imagePath" [alt]="profile.displayName" class="quick-profile-card__image" />
+            <img [src]="profile.imagePath" [alt]="profile.displayName" class="h-full w-full object-cover" />
             } @else {
-            <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+            <ion-icon name="person-outline" aria-hidden="true" class="text-[1.25rem]"></ion-icon>
             }
           </span>
 
           <span class="flex min-w-0 flex-1 flex-col gap-[0.18rem]">
-            <span class="quick-profile-card__name">{{ profile.displayName }}</span>
-            <span class="quick-profile-card__meta">{{ profile.email }}</span>
+            <span class="text-[0.96rem] font-extrabold tracking-[-0.02em] text-[var(--app-text)]">{{ profile.displayName }}</span>
+            <span class="truncate text-[0.78rem] font-semibold text-[var(--app-text-muted)]">{{ profile.email }}</span>
           </span>
 
-          <ion-icon name="chevron-down-outline" aria-hidden="true" class="quick-profile-card__chevron"></ion-icon>
+          <ion-icon name="chevron-down-outline" aria-hidden="true" class="flex-none rotate-[-90deg] text-[1rem] text-[var(--app-primary)]"></ion-icon>
         </button>
         }
       </div>

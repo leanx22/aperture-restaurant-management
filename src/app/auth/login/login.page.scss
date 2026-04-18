@@ -1,7 +1,3 @@
-:host {
-    display: block;
-}
-
 ion-fab {
     margin-right: 1rem;
     margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem);
@@ -9,10 +5,7 @@ ion-fab {
 
 ion-fab-button {
     --background: var(--app-primary);
-    --background-hover: var(--app-primary);
-    --background-activated: var(--app-primary);
     --color: var(--ion-color-primary-contrast);
-    --box-shadow: 0 24px 34px -22px rgba(0, 100, 153, 0.62);
 }
 
 .quick-access-fab::part(native) {
@@ -21,42 +14,14 @@ ion-fab-button {
 
 .quick-access-fab--selected {
     --background: var(--app-gradient-primary);
-    --background-hover: var(--app-gradient-primary);
-    --background-activated: var(--app-gradient-primary);
 }
 
 .quick-access-fab--selected::part(native) {
-    box-shadow: 0 0 0 4px rgba(var(--app-primary-container-rgb), 0.18), 0 24px 34px -22px rgba(var(--app-primary-rgb), 0.62);
+    box-shadow: 0 0 0 4px rgba(var(--app-primary-container-rgb), 0.18), var(--app-shadow-ambient);
 }
 
 .quick-login-form {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 3rem);
-}
-
-.field-feedback,
-.auth-feedback {
-    margin: -1.1rem 0 1.35rem 0.35rem;
-    font-size: 0.92rem;
-    line-height: 1.4;
-}
-
-.field-feedback--error,
-.auth-feedback--error {
-    color: #b14f5f;
-}
-
-.auth-feedback {
-    margin-top: 0;
-}
-
-.password-toggle {
-    border-radius: 999px;
-}
-
-.password-toggle:hover,
-.password-toggle:focus-visible {
-    color: var(--app-primary);
-    outline: none;
 }
 
 .quick-profiles-backdrop {
@@ -73,7 +38,7 @@ ion-fab-button {
     right: clamp(-0.25rem, -0.5vw, 0rem);
     bottom: calc(100% + 1rem);
     z-index: 999;
-    width: min(100vw - 1.5rem, 100%);
+    width: min(100vw - 1.5rem, 20rem);
     padding: clamp(0.9rem, 2.5vw, 1rem);
     border-radius: 1.5rem;
     border: var(--app-ghost-border);
@@ -81,35 +46,11 @@ ion-fab-button {
     box-shadow: var(--app-shadow-ambient);
 }
 
-.quick-profiles-panel__eyebrow {
-    margin: 0;
-    color: var(--app-primary);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.quick-profiles-panel__title {
-    margin: 0.35rem 0 0;
-    color: var(--app-text);
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-}
-
 .quick-profile-card {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    width: 100%;
-    padding: 0.85rem 0.9rem;
     border: 1px solid rgba(var(--app-primary-rgb), 0.12);
-    border-radius: 1.2rem;
     background: var(--app-surface);
-    color: var(--app-text);
-    text-align: left;
     box-shadow: var(--app-shadow-ambient);
+    color: var(--app-text);
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
@@ -127,48 +68,26 @@ ion-fab-button {
 }
 
 .quick-profile-card__avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 3rem;
-    height: 3rem;
-    overflow: hidden;
     border: 2px solid rgba(var(--app-primary-rgb), 0.16);
-    border-radius: 999px;
     background: var(--app-gradient-avatar-surface);
-    color: var(--app-primary);
     box-shadow: var(--app-shadow-ambient);
-}
-
-.quick-profile-card__avatar ion-icon {
-    font-size: 1.25rem;
-}
-
-.quick-profile-card__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.quick-profile-card__name {
-    font-size: 0.96rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-}
-
-.quick-profile-card__meta {
-    overflow: hidden;
-    color: var(--app-text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.quick-profile-card__chevron {
-    flex: 0 0 auto;
     color: var(--app-primary);
-    font-size: 1rem;
-    transform: rotate(-90deg);
+}
+
+.field-feedback,
+.auth-feedback {
+    margin: -1.1rem 0 1.35rem 0.35rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+}
+
+.field-feedback--error,
+.auth-feedback--error {
+    color: #b14f5f;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: var(--app-primary);
+    outline: none;
 }
