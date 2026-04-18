@@ -41,7 +41,7 @@
     <div class="mt-3">
       <p>Imágenes:</p>
       
-      @for (photo of photos; track $index) {
+      @for (photo of photosPreviews; track $index) {
         <div class="mb-2">
           <img [src]="photo" alt="Captured dish photo" class="border-2 border-solid border-b-purple-500"/>
           <button type="button" (click)="removePhoto($index)" class="bg-red-400 text-white font-semibold">Eliminar imagen</button>
@@ -54,6 +54,6 @@
 
   <hr />
 
-  <button class="mt-4 p-4 bg-lime-100 rounded w-full font-semibold" type="submit" [disabled]="productForm.invalid">GUARDAR</button>
+  <button class="mt-4 p-4 bg-lime-100 rounded w-full font-semibold" type="submit" [disabled]="productForm.invalid || isUploading">GUARDAR</button>
 
 </form>

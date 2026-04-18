@@ -1,6 +1,5 @@
 import { Component, inject} from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { CameraSource } from '@capacitor/camera';
 import { ProductData } from 'src/app/products/new-product/productData';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { ProductService } from 'src/app/services/products/product-service';
@@ -17,44 +16,58 @@ export class ProductFormComponent {
   private fb = inject(NonNullableFormBuilder);
   private cameraService = inject(CameraService);
   private productService = inject(ProductService);
-  photos: string[] = [];
+  
+  isUploading: boolean = false;
+  photos: Blob[] = [];
+  photosPreviews: string[] = [];
 
   productForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     price: [0, [Validators.required, Validators.min(1)]],
     description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(250)]],
     prepTime: [0, [Validators.required, Validators.min(1)]], //EN MINUTOS
-    productType: ['dish', [Validators.required]] //Cambiar valor por defecto dependiendo del rol del usuario! / Podría ser un tipo.
+    productType: ['dish', [Validators.required]] // TODO: Cuando tengamos los usuarios y sus roles esto hay que cambiarlo!
   });
 
-  async takePhoto(): Promise<void> {
+  async takePhoto(){
     if(this.photos.length >= 3){
       console.warn("Maximo de 3 fotos.");
       return;
     }
-    const photoDataUrl = await this.cameraService.takePicture(CameraSource.Camera);
-    if(photoDataUrl!=null){
-      this.photos.push(photoDataUrl);
-    }else{
-      console.warn("La cámara fue cerrada sin sacar ninguna foto");
-    }
+    const photo = await this.cameraService.takePicture();
+    if(photo == null) return;
+    this.photosPreviews.push(URL.createObjectURL(photo.blob));
+    this.photos.push(photo.blob);
   }
 
-  async selectPhotoFromGallery(): Promise<void> {
+  async selectPhotoFromGallery(){
     if(this.photos.length >= 3){
       console.warn("Maximo de 3 fotos.");
       return;
     }
-    const photoDataUrl = await this.cameraService.takePicture(CameraSource.Photos);
-    if(photoDataUrl!=null){
-      this.photos.push(photoDataUrl);
-    }else{
-      console.warn("La galería fue cerrada sin sacar ninguna foto");
-    }
+
+    const photos = await this.cameraService.pickImagesFromGallery();
+    if(photos.length == 0) return;
+    
+    const availableSlots = 3 - this.photos.length;
+    const allowedPhotos = photos.slice(0, availableSlots);
+    
+    allowedPhotos.forEach((p)=>{
+      this.photosPreviews.push(URL.createObjectURL(p.blob));
+      this.photos.push(p.blob);
+    });
   }
 
   removePhoto(index: number): void{
+    URL.revokeObjectURL(this.photosPreviews[index]);
+    this.photosPreviews.splice(index,1);
     this.photos.splice(index, 1);
+  }
+
+  private clearPhotosMemory(): void {
+    this.photosPreviews.forEach(url => URL.revokeObjectURL(url));
+    this.photosPreviews = [];
+    this.photos = [];
   }
 
   async onSubmit(): Promise<void>{
@@ -62,7 +75,14 @@ export class ProductFormComponent {
       this.productForm.markAllAsTouched();
       return;
     }
-    
+    if(this.photos.length < 3){
+      console.warn("Minimo 3 fotos!");
+      return;
+    }
+    if(this.isUploading) return;
+
+    this.isUploading = true;
+
     const rawData = this.productForm.getRawValue();
     const newProduct:ProductData = {
       name: rawData.name,
@@ -74,15 +94,13 @@ export class ProductFormComponent {
     }
 
     const result = await this.productService.uploadProduct(newProduct);
-    if(result.success){
-      console.log("Nuevo producto: ",newProduct);
-    }else{
-      console.warn("Algo pasó");
-    
+    if(result.error){
+      console.error("Ocurrió un error al subir el producto a la db:",result.error);
+    }else if(result.success){
+      console.log("Nuevo producto OK: ",newProduct);
+      this.productForm.reset();
+      this.clearPhotosMemory();
     }
-    
-    this.productForm.reset();
-    this.photos = [];
+    this.isUploading = false;
   }
-
 }

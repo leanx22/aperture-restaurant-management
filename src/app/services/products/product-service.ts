@@ -1,44 +1,66 @@
 import { inject, Injectable } from '@angular/core';
 import { ProductData } from 'src/app/products/new-product/productData';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
-import { CameraService } from '../camera-utils/camera-service';
+import { SupaStorageService } from '../supabase/storage/supa-storage-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductService {
   private supabase = inject(SUPABASE_CLIENT);
-  private cameraService = inject(CameraService);
+  private supaStorage = inject(SupaStorageService);
+  
+  private productImageBucketId = "product-images";
+  private productsTableName = "products"
 
+  /** Da de alta un nuevo producto en supabase
+   *  
+   * @param data Datos del nuevo producto
+   * @returns Resultado de la operación
+   */
   async uploadProduct(data: ProductData){
-    try{
-      const imageUrls = [];
-      for(const [index, photobase64] of data.photos.entries()){
-        const filename = `product_${Date.now()}_${index}.jpg`
-        const blob = this.cameraService.base64ToBlob(photobase64);
-        const {error:storageError} = await this.supabase.storage
-          .from('product-images')
-          .upload(filename, blob);
-        if(storageError) throw storageError;
-        const {data:urlData} = this.supabase.storage.from('product-images').getPublicUrl(filename);
-        imageUrls.push(urlData.publicUrl);
-      }
+    const uploadedImagesPaths: string[] = [];
+    const uploadedImagesUrls: string[] = [];
 
-      const { error: dbError } = await this.supabase
-        .from('products')
+    try{
+      //Subo las fotos
+      for(let i=0; i<data.photos.length; i++){
+        const result = await this.supaStorage.uploadImage(
+          this.productImageBucketId,
+          data.photos[i],
+          `${data.name.toLowerCase().replace(/ /g, "_")}_${Date.now()}_${i}` //Nombre + fecha + indice
+        )
+
+        uploadedImagesPaths.push(result.path);
+        uploadedImagesUrls.push(result.publicUrl);
+      
+      }
+      
+      //Insert a la DB
+      const dbResponse = await this.supabase
+        .from(this.productsTableName)
         .insert({
           name: data.name,
           description: data.description,
-          price: data.price,
           elaboration_time: data.elaborationTime,
+          price: data.price,
           type: data.type,
-          photos: imageUrls
-      });
+          photos: uploadedImagesUrls
+        });
 
-      if(dbError) throw dbError;
-      return {success:true};
-    }catch(error){
-      console.error("No se pudo subir el producto: ",error);
+      if(dbResponse.error){
+        throw dbResponse.error;
+      }
+
+      return {success: true};
+
+    }catch(error){ //Si hay error, elimino las fotos subidas.
+      console.error("Error al intentar crear el producto:", error);
+      if(uploadedImagesPaths.length > 0){
+        console.error("Eliminando las imagenes subidas...");
+        await this.supaStorage.deleteImages(uploadedImagesPaths, this.productImageBucketId);
+        console.warn("Las imagenes huerfanas fueron eliminadas");
+      }
       return {success: false, error};
     }
   }

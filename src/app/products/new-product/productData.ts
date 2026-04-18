@@ -3,6 +3,6 @@ export type ProductData = {
     description: string,
     price: number,
     elaborationTime: number,
-    photos: string[]
+    photos: Blob[]
     type: string
 }

@@ -1,42 +1,62 @@
 import { Injectable } from '@angular/core';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Camera, MediaTypeSelection } from '@capacitor/camera';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CameraService {
   
-  //NO guarda las imágenes en la galeria del usuario!
-  //En caso de que se necesite hay que poner permisos en el android manifest.
-  async takePicture(source: CameraSource): Promise<string | null> {
+  async takePicture(): Promise<{blob: Blob, format: string} | null> {
     try {
-      const image = await Camera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.DataUrl,
-        source: source
+      const result = await Camera.takePhoto({
+        quality: 60,
+        includeMetadata: true
       });
 
-      return image?.dataUrl ?? null;
-
-    } catch (error) {
-      console.error('Error al tomar foto:', error);
+      if(result && result.webPath){
+        const blob = await this.urlToBlob(result.webPath);
+        const format = result.metadata?.format || 'jpeg';
+        return {blob, format};
+      }
+      return null;
+    }catch(e){
+      const error = e as any;
+      const message = error.code ? `[${error.code}] ${error.message}` : error.message;
+      console.error('takePhoto failed:', message);
       return null;
     }
   }
 
-  //Parsea la foto de takePicture a binario para poder ser subida al storage de supabase.
-  //Si molesta acá se puede pasar a alguna ruta de utils.
-  base64ToBlob(base64: string): Blob{
-  const byteString = atob(base64.split(',')[1]);
-    const mimeString = base64.split(',')[0].split(':')[1].split(';')[0];
-    const ab = new ArrayBuffer(byteString.length);
-    const ia = new Uint8Array(ab);
-    
-    for (let i = 0; i < byteString.length; i++) {
-      ia[i] = byteString.charCodeAt(i);
+  async pickImagesFromGallery(limit: number = 3, allowMultipleSelection: boolean = true):Promise<{blob: Blob, format:string}[]>{
+    try{
+      const { results } = await Camera.chooseFromGallery({
+        mediaType: MediaTypeSelection.Photo,
+        allowMultipleSelection: allowMultipleSelection,
+        limit: limit,
+        includeMetadata: true
+      });
+
+      const validImages = results.filter(img => img && img.webPath);
+
+      const imagePromises = validImages.map(async (image)=>{
+        const blob = await this.urlToBlob(image.webPath!);
+        const format = image.metadata?.format || 'jpeg';
+        return {blob, format};
+      });
+
+      const images = await Promise.all(imagePromises);
+      return images;
+    }catch(e){
+      const error = e as any;
+      const message = error.code ? `[${error.code}] ${error.message}` : error.message;
+      console.error('pickImagesFromGallery failed:', message);
+      return [];
     }
-    
-    return new Blob([ab], { type: mimeString });
   }
+
+  private async urlToBlob(webPath: string): Promise<Blob> {
+    const response = await fetch(webPath);
+    return await response.blob();
+  }
+
 }
