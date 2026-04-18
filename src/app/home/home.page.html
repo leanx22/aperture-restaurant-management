@@ -1,34 +1,34 @@
-<ion-content>
-  <div class="home-scene min-h-full px-4 py-6">
-    <div class="home-shell mx-auto flex min-h-screen w-full max-w-[52rem] flex-col">
+<ion-content [scrollY]="false">
+  <div class="home-scene h-full px-4 py-6">
+    <div class="home-shell mx-auto flex h-full min-h-full w-full max-w-[52rem] flex-col gap-6">
       <div class="flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <img src="assets/brand/logo-mark.png" alt="Aperture" class="h-12 w-12 object-contain" />
-          <div>
-            <p class="app-text-muted m-0 text-sm font-extrabold uppercase tracking-[0.18em]">Pantalla principal</p>
-            <h1 class="app-text m-0 text-[1.7rem] font-extrabold tracking-[-0.05em]">Aperture</h1>
-          </div>
-        </div>
-        <span class="status-chip">{{ sessionStatus }}</span>
+        <img
+          src="assets/images/Aperture_Laboratories.png"
+          alt="Aperture Laboratories"
+          class="home-brand-logo"
+        />
+
+        <app-secondary-button (click)="logOut()">Cerrar sesión</app-secondary-button>
       </div>
 
-      <section class="home-card mt-10">
-        <p class="app-eyebrow app-text-primary mb-4 text-[0.82rem]">Ingreso completado</p>
+      <section class="home-card home-card--intro">
         <h2 class="app-text m-0 text-[2.2rem] leading-[0.95] font-extrabold tracking-[-0.06em]">
           Bienvenido, {{ userDisplayName }}
         </h2>
         <p class="app-text-muted mt-4 max-w-[34rem] text-[1rem] leading-7">
-          Esta es la pantalla principal mínima de entrega luego del ingreso autenticado.
-          Tu sesión quedó activa y el cierre de sesión está disponible debajo.
+          Estas son las opciones disponibles para tu perfil en esta etapa. Elegí cualquiera de los botones de abajo para continuar.
         </p>
+      </section>
 
-        <div class="info-panel app-info-panel mt-8">
-          <p class="info-panel__label">Correo autenticado</p>
-          <p class="info-panel__value">{{ userEmail }}</p>
-        </div>
-
-        <div class="mt-8 w-full max-w-[18rem]">
-          <app-primary-button (click)="logOut()">Cerrar sesión</app-primary-button>
+      <section class="home-actions-section">
+        <div class="home-actions-grid" [class]="'home-actions-grid ' + actionGridClass">
+          @for (action of visibleActions; track action.title) {
+          <app-action-tile
+            [title]="action.title"
+            [icon]="action.icon"
+            (pressed)="onActionPress(action)"
+          />
+          }
         </div>
       </section>
     </div>

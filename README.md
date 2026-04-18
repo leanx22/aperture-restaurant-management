@@ -8,14 +8,30 @@ Repositorio para Trabajo Final Integrador
 2. Guia Leandro Emanuel
 3. Lubo Jonathan Nahuel (Líder, dueño del repositorio)
 
-## LOG
+## Responsabilidades del equipo
 
-- (31/03/26) Jonathan: Creación del repo, inscripción del grupo
-- (31/03/26) Leandro: Creación de proyecto nuevo, funciones login básico (sólo le pega al back y retorna si el inicio de sesión es válido o no), página de login provisional.
-- (02/04/26) Leandro: RouteGuards para las rutas de login y home. Nueva función getUser() para el authService. Boton de cierre de sesión provisional y párrafo que muestra el email del usuario actual en la página del home.
-- (07/04/26) Leandro: Funcionalidad de SplashScreen estática y dinámica.
-- (08/04/26) Jonathan: Refactorización de código e implementación front-end del login.
-- [MERGE DE LOGIN Y SPLASH]
+Tabla provisoria con distribución inicial de tareas. Está armada en formato compatible con la consigna del PDF y los datos son mockeados por ahora.
+
+| Apellidos y nombres     | Módulos (objetivos) a desarrollar                                                                                                                                         | Fecha de inicio de la tarea | Fecha de finalización de la tarea | Branch (si posee)            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------- | ---------------------------- |
+| Jonathan N. Lubo        | Creación del repositorio                                                                                                                                                  | 31/03/2026                  | 31/03/2026                        | `master`                     |
+| Leandro E. Guia         | Scaffoldin del proyecto en Angular con funciones básicas de login integrado con Supabase                                                                                  | 31/03/2026                  | 31/03/2026                        | `feature/login`              |
+| Leandro E. Guia         | Implementacion de RouteGuards para las rutas de login y home. Nuevo servicio para autenticacion. UI provisional para manejo de sesión y visualización del usuario actual. | 01/04/2026                  | 02/04/2026                        | `feature/login`              |
+| Leandro E. Guia         | Implementación de SplashScreen estática y dinámica                                                                                                                        | 03/04/2026                  | 07/04/2026                        | `feature/splash-screen`      |
+| Jonathan N. Lubo        | Refactorización de código e implementación front-end del login                                                                                                            | 04/04/2026                  | 08/04/2026                        | `feature/login`              |
+| Leandro E. Guia         | Integración de Login y SplashScreen                                                                                                                                       | 09/04/2026                  | 10/04/2026                        | `integration/login-splash`   |
+| Leandro E. Guia         | Integración de Login y SplashScreen                                                                                                                                       | 09/04/2026                  | 10/04/2026                        | `integration/login-splash`   |
+| Leandro E. Guia         | Corrección de Splash screen estática para que mantenga su color cuando el dispositivo tenga modo oscuro por defecto                                                       | 13/04/2026                  | 13/04/2026                        | `feature/splash-screen`      |
+| Leandro E. Guia         | Corrección en Splash dinámico para mejorar el tamaño de los nombres                                                                                                       | 13/04/2026                  | 13/04/2026                        | `feature/splash-screen`      |
+| Jonathan N. Lubo        | Mejoras en Login page y refactor de botones para inicio de sesión rápido                                                                                                  | 14/04/2026                  | 15/04/2026                        | `feature/login-improvements` |
+| Jonathan N. Lubo        | Refactorización de Home page y creacion de componentes reutilizables para el uso en acciones de los usuarios                                                              | 15/04/2026                  | 16/04/2026                        | `feature/improve-home`       |
+| Leon G. Martinez Aquino | Desarrollo de funcionalidad para agregar nuevo empleado siendo usuario con perfil "dueño" o "supervisor".                                                                 | 13/04/2026                  | 15/04/2026                        | `feature/1-and-5`            |
+| Leon G. Martinez Aquino | Desarrollo de funcionalidad para crear un cliente registrado siendo usuario con perfil "cliente" o "metre".                                                               | 15/04/2026                  | 17/04/2026                        | `feature/1-and-5`            |
+| Leandro E. Guia         | Desarrollo de funcionalidad para agregar un nuevo plato siendo usuario con perfil "cocinero".                                                                             | 14/04/2026                  | -                                 | `feature/1-and-5`            |
+| Leandro E. Guia         | Desarrollo de funcionalidad para agregar un nuevo plato siendo usuario con perfil "cocinero".                                                                             | 14/04/2026                  | -                                 | `feature/dish-drink-creator` |
+| Leandro E. Guia         | Desarrollo de funcionalidad para agregar una nueva bebida siendo usuario con perfil "cantinero".                                                                          | 14/04/2026                  | -                                 | `feature/dish-drink-creator` |
+
+Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 
 ## Convencion de estilos
 
@@ -25,6 +41,29 @@ Repositorio para Trabajo Final Integrador
 - Priorizar esta convención especialmente en `shared/ui`, para que los componentes base marquen el estándar del proyecto.
 - Como la app apunta a mobile nativo, evitar `sm:`, `md:` y breakpoints mayores salvo necesidad real comprobada.
 - Si hace falta usar `@apply`, priorizar una capa global chica en `src/global.scss` para patrones realmente repetidos entre pantallas o componentes.
+
+## Paleta de colores
+
+- Color primario: azul institucional `#006499`
+  - Es el color principal de acciones, botones destacados, íconos importantes y acentos visuales.
+- Color secundario: celeste claro `#64B5F6`
+  - Se usa para acompañar al primario en gradientes, detalles de apoyo y superficies con más luz.
+- Color de fondo general: gris azulado claro `#C9D8E4`
+  - Es la base visual de la app y ayuda a que las pantallas se sientan llenas sin verse pesadas.
+- Color de superficies: gris azulado medio `#BFD0DC`
+  - Se usa en tarjetas, bloques y contenedores que deben separarse del fondo.
+- Color de superficies elevadas: azul grisáceo muy claro `#DCE8F1`
+  - Se reserva para cards principales, formularios o elementos que necesiten más jerarquía.
+- Color de texto principal: gris oscuro `#243038`
+  - Se usa en títulos y contenido principal para asegurar legibilidad.
+- Color de texto secundario: gris medio `#4C5B64`
+  - Se usa en descripciones, textos de apoyo y contenido menos protagónico.
+- Color de éxito: verde apagado `#4F8A68`
+  - Para estados correctos o confirmaciones.
+- Color de advertencia: ocre `#C7923C`
+  - Para avisos o situaciones que requieren atención.
+- Color de error: rojo desaturado `#BF5A67`
+  - Para errores, validaciones y acciones destructivas.
 
 ### Helpers globales actuales
 

@@ -1,0 +1,20 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline } from 'ionicons/icons';
+
+@Component({
+  selector: 'app-action-tile',
+  templateUrl: './action-tile.component.html',
+  styleUrl: './action-tile.component.scss',
+  imports: [IonIcon]
+})
+export class ActionTileComponent {
+  @Input() title = '';
+  @Input() icon = 'menu-outline';
+  @Output() pressed = new EventEmitter<void>();
+
+  constructor() {
+    addIcons({ menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline });
+  }
+}

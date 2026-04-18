@@ -1,0 +1,7 @@
+<button type="button" class="action-tile" (click)="pressed.emit()">
+  <span class="action-tile__icon-wrap">
+    <ion-icon [name]="icon" aria-hidden="true" class="action-tile__icon"></ion-icon>
+  </span>
+
+  <span class="action-tile__title">{{ title }}</span>
+</button>

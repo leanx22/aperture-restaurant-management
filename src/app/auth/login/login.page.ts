@@ -1,15 +1,16 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonFab, IonFabButton, IonIcon } from '@ionic/angular/standalone';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { Router } from '@angular/router';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
-import { ProfilePickerCardComponent } from 'src/app/shared/ui/profile-picker-card/profile-picker-card.component';
 import { TextFieldComponent } from 'src/app/shared/ui/text-field/text-field.component';
 import { LOGIN_QUICK_PROFILES, QuickProfile } from './login-profiles';
 import { addIcons } from 'ionicons';
-import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
+import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutline, personOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-login',
@@ -18,21 +19,25 @@ import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
   standalone: true,
   imports: [
     IonContent,
+    IonFab,
+    IonFabButton,
     IonIcon,
     CommonModule,
     AuthShellComponent,
-    ProfilePickerCardComponent,
     TextFieldComponent,
     PrimaryButtonComponent,
   ]
 })
-export class LoginPage {
+export class LoginPage implements OnInit, OnDestroy {
 
   private supabaseService = inject(SupaAuthService);
   private router = inject(Router);
+  private zone = inject(NgZone);
+  private keyboardShowListener?: Promise<PluginListenerHandle>;
+  private keyboardHideListener?: Promise<PluginListenerHandle>;
 
   constructor() {
-    addIcons({ eyeOutline, eyeOffOutline });
+    addIcons({ eyeOutline, eyeOffOutline, peopleOutline, closeOutline, chevronDownOutline, personOutline });
   }
 
   preProfiles: QuickProfile[] = LOGIN_QUICK_PROFILES;
@@ -45,6 +50,9 @@ export class LoginPage {
   passwordTouched = false;
   submitAttempted = false;
   authErrorMessage = '';
+  quickProfilesOpen = false;
+  isInputFocused = false;
+  isNativeKeyboardOpen = false;
 
   autoFillLogin(profile: QuickProfile) {
     this.inputEmail = profile.email;
@@ -53,6 +61,31 @@ export class LoginPage {
     this.emailTouched = true;
     this.passwordTouched = true;
     this.authErrorMessage = '';
+    this.quickProfilesOpen = false;
+  }
+
+  toggleQuickProfiles() {
+    this.quickProfilesOpen = !this.quickProfilesOpen;
+  }
+
+  closeQuickProfiles() {
+    this.quickProfilesOpen = false;
+  }
+
+  onFieldFocus() {
+    this.isInputFocused = true;
+    this.closeQuickProfiles();
+  }
+
+  onFieldBlur() {
+    setTimeout(() => {
+      const activeTagName = document.activeElement?.tagName;
+      this.isInputFocused =
+        activeTagName === 'INPUT' ||
+        activeTagName === 'TEXTAREA' ||
+        activeTagName === 'ION-INPUT' ||
+        activeTagName === 'ION-TEXTAREA';
+    }, 0);
   }
 
   togglePasswordVisibility() {
@@ -106,6 +139,34 @@ export class LoginPage {
 
   get formIsValid() {
     return !this.emailError && !this.passwordError;
+  }
+
+  get shouldShowQuickAccess() {
+    return !this.isInputFocused && !this.isNativeKeyboardOpen;
+  }
+
+  ngOnInit() {
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    this.keyboardShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      this.zone.run(() => {
+        this.isNativeKeyboardOpen = true;
+        this.closeQuickProfiles();
+      });
+    });
+
+    this.keyboardHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      this.zone.run(() => {
+        this.isNativeKeyboardOpen = false;
+      });
+    });
+  }
+
+  ngOnDestroy() {
+    void this.keyboardShowListener?.then((listener) => listener.remove());
+    void this.keyboardHideListener?.then((listener) => listener.remove());
   }
 
   async login() {
