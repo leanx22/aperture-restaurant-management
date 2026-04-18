@@ -1,8 +1,15 @@
+:host,
+ion-content {
+  --overflow: hidden;
+}
+
 :host {
   display: block;
+  height: 100%;
 }
 
 .home-scene {
+  min-height: 100dvh;
   background:
     radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
     radial-gradient(circle at right top, rgba(154, 144, 255, 0.18), transparent 30%),
@@ -13,6 +20,13 @@
   color: var(--app-text);
 }
 
+.home-brand-logo {
+  width: clamp(11rem, 32vw, 15rem);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
 .home-card {
   padding: 2rem;
   border-radius: 2rem;
@@ -20,37 +34,74 @@
   box-shadow: 0 22px 60px -42px rgba(42, 52, 58, 0.28);
 }
 
-.status-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.5rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 999px;
-  background: rgba(217, 229, 239, 0.9);
-  color: var(--app-primary);
-  font-size: 0.82rem;
-  font-weight: 800;
-  text-align: center;
+.home-card--intro {
+  flex: 0 0 auto;
+  padding-top: 0.95rem;
+  padding-bottom: 1.45rem;
 }
 
-.info-panel {
-  padding: 1.1rem 1.2rem;
-  background: rgba(231, 239, 245, 0.92);
+.home-actions-section {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.35rem);
 }
 
-.info-panel__label {
-  margin: 0 0 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--app-text-muted);
+.home-actions-grid {
+  display: grid;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 1rem;
 }
 
-.info-panel__value {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--app-text);
+.home-actions-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.home-actions-grid--double {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.home-actions-grid--triple,
+.home-actions-grid--quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .home-scene {
+    padding-inline: 0.9rem;
+    padding-block: 1rem;
+  }
+
+  .home-brand-logo {
+    width: clamp(9rem, 48vw, 12rem);
+  }
+
+  .home-card {
+    padding: 1.3rem;
+    border-radius: 1.5rem;
+  }
+
+  .home-card--intro {
+    padding-top: 0.7rem;
+    padding-bottom: 1.05rem;
+  }
+
+  .home-actions-grid {
+    gap: 0.8rem;
+  }
+
+  .home-actions-section {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  }
+
+  .home-actions-grid--double {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
 }
