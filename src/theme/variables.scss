@@ -1,54 +1,54 @@
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
 :root {
-    --app-bg: #ddeaf4;
-    --app-surface: #d5e3ee;
-    --app-surface-strong: #ccdce8;
-    --app-surface-highest: #c1d3e0;
-    --app-surface-raised: #e1edf6;
-    --app-text: #2a343a;
-    --app-text-muted: #566167;
+    --app-bg: #c9d8e4;
+    --app-surface: #bfd0dc;
+    --app-surface-strong: #b4c7d4;
+    --app-surface-highest: #a6bccb;
+    --app-surface-raised: #dce8f1;
+    --app-text: #243038;
+    --app-text-muted: #4c5b64;
     --app-primary: #006499;
     --app-primary-rgb: 0, 100, 153;
     --app-primary-container: #64b5f6;
     --app-primary-container-rgb: 100, 181, 246;
-    --app-secondary: #d9e4ec;
-    --app-secondary-rgb: 217, 228, 236;
+    --app-secondary: #c8d6e0;
+    --app-secondary-rgb: 200, 214, 224;
     --app-accent: #64b5f6;
     --app-success: #4f8a68;
     --app-warning: #c7923c;
     --app-danger: #bf5a67;
-    --app-outline: #a9b3bb;
-    --app-outline-soft: rgba(169, 179, 187, 0.15);
-    --app-shadow-color: rgba(42, 52, 58, 0.06);
-    --app-shadow-ambient: 0 32px 32px -4px rgba(42, 52, 58, 0.06);
+    --app-outline: #91a3b0;
+    --app-outline-soft: rgba(145, 163, 176, 0.22);
+    --app-shadow-color: rgba(25, 38, 48, 0.16);
+    --app-shadow-ambient: 0 24px 34px -14px rgba(25, 38, 48, 0.18);
     --app-radius-sm: 8px;
     --app-radius-md: 16px;
     --app-radius-lg: 24px;
     --app-gradient-primary: linear-gradient(135deg, #006499 0%, #64b5f6 100%);
-    --app-gradient-surface: linear-gradient(180deg, #e4eff8 0%, #ddeaf4 100%);
-    --app-gradient-auth-stage: linear-gradient(180deg, rgba(228, 239, 248, 0.985) 0%, rgba(218, 231, 241, 0.97) 100%);
-    --app-gradient-avatar-surface: linear-gradient(180deg, #e3eef7 0%, #cddcea 100%);
-    --app-glow-top-left: radial-gradient(circle at top left, rgba(100, 181, 246, 0.18), transparent 30%);
-    --app-glow-bottom-right: radial-gradient(circle at bottom right, rgba(0, 100, 153, 0.12), transparent 34%);
+    --app-gradient-surface: linear-gradient(180deg, #d4e2ec 0%, #c9d8e4 100%);
+    --app-gradient-auth-stage: linear-gradient(180deg, rgba(216, 229, 238, 0.985) 0%, rgba(202, 217, 228, 0.97) 100%);
+    --app-gradient-avatar-surface: linear-gradient(180deg, #dde9f2 0%, #bccddb 100%);
+    --app-glow-top-left: radial-gradient(circle at top left, rgba(100, 181, 246, 0.2), transparent 30%);
+    --app-glow-bottom-right: radial-gradient(circle at bottom right, rgba(0, 100, 153, 0.16), transparent 34%);
     --app-glow-auth-left: radial-gradient(circle, rgba(45, 169, 255, 0.95) 0%, rgba(45, 169, 255, 0.58) 34%, rgba(45, 169, 255, 0.18) 60%, transparent 76%);
     --app-glow-auth-right: radial-gradient(circle, rgba(154, 144, 255, 0.92) 0%, rgba(154, 144, 255, 0.42) 38%, rgba(154, 144, 255, 0.14) 64%, transparent 78%);
     --app-glow-auth-side: radial-gradient(circle, rgba(203, 214, 255, 0.82) 0%, rgba(203, 214, 255, 0.22) 50%, transparent 76%);
-    --app-glow-auth-top: radial-gradient(circle, rgba(225, 237, 246, 0.88) 0%, rgba(225, 237, 246, 0) 72%);
-    --app-profile-ring-border: rgba(157, 173, 184, 0.92);
-    --app-profile-ring-surface: rgba(225, 237, 246, 0.86);
-    --app-profile-ring-shadow: 0 12px 24px -22px rgba(42, 52, 58, 0.25);
-    --app-ghost-border: 1px solid rgba(169, 179, 187, 0.15);
+    --app-glow-auth-top: radial-gradient(circle, rgba(214, 228, 238, 0.88) 0%, rgba(214, 228, 238, 0) 72%);
+    --app-profile-ring-border: rgba(127, 148, 161, 0.92);
+    --app-profile-ring-surface: rgba(220, 232, 241, 0.92);
+    --app-profile-ring-shadow: 0 14px 28px -20px rgba(25, 38, 48, 0.24);
+    --app-ghost-border: 1px solid rgba(127, 148, 161, 0.26);
 
     --ion-background-color: var(--app-bg);
-    --ion-background-color-rgb: 221, 234, 244;
+    --ion-background-color-rgb: 201, 216, 228;
     --ion-text-color: var(--app-text);
-    --ion-text-color-rgb: 42, 52, 58;
+    --ion-text-color-rgb: 36, 48, 56;
 
     --ion-color-primary: var(--app-primary);
     --ion-color-primary-rgb: var(--app-primary-rgb);
-    --ion-color-primary-contrast: #ddeaf4;
-    --ion-color-primary-contrast-rgb: 221, 234, 244;
+    --ion-color-primary-contrast: #dce8f1;
+    --ion-color-primary-contrast-rgb: 220, 232, 241;
     --ion-color-primary-shade: #005887;
     --ion-color-primary-tint: #1a74a3;
 
@@ -61,8 +61,8 @@
 
     --ion-color-success: var(--app-success);
     --ion-color-success-rgb: 79, 138, 104;
-    --ion-color-success-contrast: #ddeaf4;
-    --ion-color-success-contrast-rgb: 221, 234, 244;
+    --ion-color-success-contrast: #dce8f1;
+    --ion-color-success-contrast-rgb: 220, 232, 241;
     --ion-color-success-shade: #46795c;
     --ion-color-success-tint: #619577;
 
@@ -81,7 +81,7 @@
     --ion-color-danger-tint: #c56b76;
 
     --ion-color-light: var(--app-surface-raised);
-    --ion-color-light-rgb: 225, 237, 246;
+    --ion-color-light-rgb: 220, 232, 241;
     --ion-color-light-contrast: var(--app-text);
     --ion-color-light-contrast-rgb: 42, 52, 58;
     --ion-color-light-shade: #e0e0e0;
@@ -89,15 +89,15 @@
 
     --ion-color-medium: var(--app-text-muted);
     --ion-color-medium-rgb: 86, 97, 103;
-    --ion-color-medium-contrast: #ddeaf4;
-    --ion-color-medium-contrast-rgb: 221, 234, 244;
+    --ion-color-medium-contrast: #dce8f1;
+    --ion-color-medium-contrast-rgb: 220, 232, 241;
     --ion-color-medium-shade: #4c555b;
     --ion-color-medium-tint: #677277;
 
     --ion-color-dark: var(--app-text);
     --ion-color-dark-rgb: 42, 52, 58;
-    --ion-color-dark-contrast: #ddeaf4;
-    --ion-color-dark-contrast-rgb: 221, 234, 244;
+    --ion-color-dark-contrast: #dce8f1;
+    --ion-color-dark-contrast-rgb: 220, 232, 241;
     --ion-color-dark-shade: #252e33;
     --ion-color-dark-tint: #3f484e;
 

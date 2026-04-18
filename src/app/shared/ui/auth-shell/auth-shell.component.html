@@ -5,19 +5,30 @@
   <div class="auth-shell-glow auth-shell-glow--top pointer-events-none absolute left-1/2 top-[9.5rem] h-[7rem] w-[7rem] -translate-x-1/2 rounded-full blur-md"></div>
 
   <div class="login-stage app-safe-top relative z-10 flex min-h-screen w-full max-w-[50rem] flex-col px-4 pb-4">
-    <div class="flex items-center justify-start">
-      <div class="flex items-center gap-3">
-        <img [src]="brandLogoSrc" [alt]="brandLogoAlt" class="h-12 w-12 object-contain" />
-        <p class="m-0 text-[1.55rem] font-extrabold tracking-[-0.04em] text-[#1470ab]">{{ brandName }}</p>
+    <div class="auth-shell-body flex flex-1 flex-col justify-center pb-[max(4rem,env(safe-area-inset-bottom,0px))]">
+      <div class="mt-3 text-center">
+        @if (brandLogoSrc || brandName) {
+        <div class="mb-6 flex items-center justify-center gap-3">
+          @if (brandLogoSrc) {
+          <img [src]="brandLogoSrc" [alt]="brandLogoAlt || brandName || title" class="mx-0 h-10 w-auto object-contain" />
+          }
+          @if (brandName) {
+          <span class="app-text text-sm font-semibold tracking-[0.08em] uppercase">{{ brandName }}</span>
+          }
+        </div>
+        }
+        @if (heroLogoSrc) {
+        <img [src]="heroLogoSrc" [alt]="heroLogoAlt || brandLogoAlt" class="auth-shell-hero-logo mx-auto h-auto w-full max-w-[18rem] object-contain" />
+        } @else {
+        <h1 class="app-text m-0 text-[3rem] leading-[0.92] font-extrabold tracking-[-0.07em]">{{ title }}</h1>
+        }
+        @if (subtitle) {
+        <p class="app-text-muted mt-3 text-[0.98rem]">{{ subtitle }}</p>
+        }
       </div>
-    </div>
 
-    <div class="mt-3 text-center">
-      <h1 class="app-text m-0 text-[3rem] leading-[0.92] font-extrabold tracking-[-0.07em]">{{ title }}</h1>
-      <p class="app-text-muted mt-3 text-[0.98rem]">{{ subtitle }}</p>
+      <ng-content select="[auth-profiles]"></ng-content>
+      <ng-content></ng-content>
     </div>
-
-    <ng-content select="[auth-profiles]"></ng-content>
-    <ng-content></ng-content>
   </div>
 </div>

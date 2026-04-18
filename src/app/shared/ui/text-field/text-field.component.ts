@@ -15,9 +15,19 @@ export class TextFieldComponent {
   @Input() value = '';
   @Input() hasTrailingSlot = false;
   @Output() valueChange = new EventEmitter<string>();
+  @Output() focused = new EventEmitter<void>();
+  @Output() blurred = new EventEmitter<void>();
 
   onInput(event: CustomEvent<{ value?: string | null }>) {
     const nextValue = event.detail?.value;
     this.valueChange.emit(typeof nextValue === 'string' ? nextValue : '');
+  }
+
+  onFocus() {
+    this.focused.emit();
+  }
+
+  onBlur() {
+    this.blurred.emit();
   }
 }

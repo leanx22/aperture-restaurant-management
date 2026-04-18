@@ -11,4 +11,6 @@ export class AuthShellComponent {
   @Input() brandLogoAlt = 'Aperture';
   @Input() title = '';
   @Input() subtitle = '';
+  @Input() heroLogoSrc = '';
+  @Input() heroLogoAlt = '';
 }

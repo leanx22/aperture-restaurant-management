@@ -16,8 +16,8 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     name: 'Admin01',
     username: 'admin01',
     pass: 'Aperture2026!',
-    displayName: 'Staff',
-    initials: 'ST',
+    displayName: 'Personal',
+    initials: 'PE',
     imagePath: 'assets/avatars/staff_avatar.png',
     variant: 'photo',
     selected: false
@@ -27,8 +27,8 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     name: 'Admin02',
     username: 'admin2',
     pass: 'Aperture2026!',
-    displayName: 'Cliente',
-    initials: 'CL',
+    displayName: 'Cliente registrado',
+    initials: 'CR',
     imagePath: 'assets/avatars/client_avatar.png',
     variant: 'photo',
     selected: false
@@ -38,8 +38,8 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     name: 'Admin03',
     username: 'admin3',
     pass: 'Aperture2026!',
-    displayName: 'Invitado',
-    initials: 'IN',
+    displayName: 'Cliente anónimo',
+    initials: 'CA',
     variant: 'guest',
     selected: true
   }
