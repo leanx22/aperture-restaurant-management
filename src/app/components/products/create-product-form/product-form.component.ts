@@ -26,7 +26,8 @@ export class ProductFormComponent {
     price: [0, [Validators.required, Validators.min(1)]],
     description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(250)]],
     prepTime: [0, [Validators.required, Validators.min(1)]], //EN MINUTOS
-    productType: ['dish', [Validators.required]] // TODO: Cuando tengamos los usuarios y sus roles esto hay que cambiarlo!
+    productType: ['dish', [Validators.required]] // Esto tenemos que cambiarlo dependiendo del rol del usuario!
+    //Si es cocinero puede elegir PLATO y POSTRE. Si es cantinero sólo puede seleccionar BEBIDA.
   });
 
   async takePhoto(){

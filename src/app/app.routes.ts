@@ -24,6 +24,7 @@ export const routes: Routes = [
   },
   {
     path: 'new-product',
-    loadComponent: () => import('./products/new-product/new-product.page').then( m => m.NewProductPage)
+    loadComponent: () => import('./products/new-product/new-product.page').then( m => m.NewProductPage),
+    canActivate:[authenticationGuard]
   }
 ];

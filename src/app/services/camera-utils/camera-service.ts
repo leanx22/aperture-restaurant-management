@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
+import { Device } from '@capacitor/device';
 
 @Injectable({
   providedIn: 'root',
@@ -27,25 +28,42 @@ export class CameraService {
     }
   }
 
+  /** Función que permite seleccionar imágenes desde la galeria del dispositivo.
+   * (Para android 10, se hace uso de una función deprecada [pickImages] para que la app no crashee).
+   * @param limit Cantidad máxima de fotos a seleccionar
+   * @param allowMultipleSelection Si se permite seleccionar más de una foto. Por defecto es true.
+   * @returns Lista de imágenes en formato binario (blob) junto con su formato. Un array vacío en caso de error.
+   */
   async pickImagesFromGallery(limit: number = 3, allowMultipleSelection: boolean = true):Promise<{blob: Blob, format:string}[]>{
     try{
-      const { results } = await Camera.chooseFromGallery({
-        mediaType: MediaTypeSelection.Photo,
-        allowMultipleSelection: allowMultipleSelection,
-        limit: limit,
-        includeMetadata: true
-      });
+      const deviceInfo = await Device.getInfo();
+      let validImages: any[] = [];
 
-      const validImages = results.filter(img => img && img.webPath);
+      if(deviceInfo.platform == 'android' && deviceInfo.osVersion.startsWith('10')){
+        const result = await Camera.pickImages({
+          quality: 60,
+          limit: limit
+        });
+        validImages = result.photos.filter(img => img && img.webPath);
+      }else{
+        const { results } = await Camera.chooseFromGallery({
+          mediaType: MediaTypeSelection.Photo,
+          quality: 60,
+          allowMultipleSelection: allowMultipleSelection,
+          limit: limit,
+          includeMetadata: false
+        });
+        validImages = results.filter(img => img && img.webPath);
+      }
 
       const imagePromises = validImages.map(async (image)=>{
         const blob = await this.urlToBlob(image.webPath!);
-        const format = image.metadata?.format || 'jpeg';
+        const format = image.format || image.metadata?.format || 'jpeg';
         return {blob, format};
       });
+      
+      return await Promise.all(imagePromises);
 
-      const images = await Promise.all(imagePromises);
-      return images;
     }catch(e){
       const error = e as any;
       const message = error.code ? `[${error.code}] ${error.message}` : error.message;
@@ -55,7 +73,9 @@ export class CameraService {
   }
 
   private async urlToBlob(webPath: string): Promise<Blob> {
+    console.log("VOY A HACER UN URLTOBLOB!");
     const response = await fetch(webPath);
+    console.log("TERMINE EL URLTOBLOB!");
     return await response.blob();
   }
 
