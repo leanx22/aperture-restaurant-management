@@ -1,5 +1,77 @@
-:host {
-    display: block;
+ion-fab {
+    margin-right: 1rem;
+    margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem);
+}
+
+ion-fab-button {
+    --background: var(--app-primary);
+    --color: var(--ion-color-primary-contrast);
+}
+
+.quick-access-fab::part(native) {
+    border-radius: 999px;
+}
+
+.quick-access-fab--selected {
+    --background: var(--app-gradient-primary);
+}
+
+.quick-access-fab--selected::part(native) {
+    box-shadow: 0 0 0 4px rgba(var(--app-primary-container-rgb), 0.18), var(--app-shadow-ambient);
+}
+
+.quick-login-form {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 3rem);
+}
+
+.quick-profiles-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    border: 0;
+    background: rgba(var(--app-primary-rgb), 0.16);
+    backdrop-filter: blur(3px);
+}
+
+.quick-profiles-panel {
+    position: absolute;
+    right: clamp(-0.25rem, -0.5vw, 0rem);
+    bottom: calc(100% + 1rem);
+    z-index: 999;
+    width: min(100vw - 1.5rem, 20rem);
+    padding: clamp(0.9rem, 2.5vw, 1rem);
+    border-radius: 1.5rem;
+    border: var(--app-ghost-border);
+    background: var(--app-surface-raised);
+    box-shadow: var(--app-shadow-ambient);
+}
+
+.quick-profile-card {
+    border: 1px solid rgba(var(--app-primary-rgb), 0.12);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-ambient);
+    color: var(--app-text);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.quick-profile-card:focus-visible,
+.quick-profile-card:hover {
+    border-color: rgba(var(--app-primary-rgb), 0.28);
+    box-shadow: 0 18px 30px -24px rgba(var(--app-primary-rgb), 0.32);
+    outline: none;
+    transform: translateY(-1px);
+}
+
+.quick-profile-card--active {
+    border-color: rgba(var(--app-primary-rgb), 0.3);
+    background: var(--app-surface-raised);
+}
+
+.quick-profile-card__avatar {
+    border: 2px solid rgba(var(--app-primary-rgb), 0.16);
+    background: var(--app-gradient-avatar-surface);
+    box-shadow: var(--app-shadow-ambient);
+    color: var(--app-primary);
 }
 
 .field-feedback,
@@ -12,14 +84,6 @@
 .field-feedback--error,
 .auth-feedback--error {
     color: #b14f5f;
-}
-
-.auth-feedback {
-    margin-top: 0;
-}
-
-.password-toggle {
-    border-radius: 999px;
 }
 
 .password-toggle:hover,

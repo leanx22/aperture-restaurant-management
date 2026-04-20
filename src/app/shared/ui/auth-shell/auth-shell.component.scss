@@ -7,6 +7,14 @@
   background: var(--app-gradient-auth-stage);
 }
 
+.auth-shell-body {
+  min-height: 0;
+}
+
+.auth-shell-hero-logo {
+  filter: drop-shadow(0 18px 28px rgba(20, 112, 171, 0.12));
+}
+
 .auth-shell-glow--left {
   background: var(--app-glow-auth-left);
 }
