@@ -22,6 +22,9 @@
               "base": "www",
               "browser": ""
             },
+            "allowedCommonJsDependencies": [
+              "onesignal-cordova-plugin"
+            ],
             "index": "src/index.html",
             "polyfills": [
               "src/polyfills.ts"

@@ -4,6 +4,9 @@ const config: CapacitorConfig = {
   appId: 'com.aperture.tfi2026',
   appName: 'Aperture 2026',
   webDir: 'www',
+  ios:{
+    handleApplicationNotifications: false
+  },
   plugins: {
   SplashScreen: {
     launchShowDuration: 2000,
