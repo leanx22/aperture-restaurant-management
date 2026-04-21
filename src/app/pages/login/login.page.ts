@@ -149,7 +149,7 @@ export class LoginPage implements OnInit, OnDestroy {
     if (!Capacitor.isNativePlatform()) {
       return;
     }
-
+    
     this.keyboardShowListener = Keyboard.addListener('keyboardDidShow', () => {
       this.zone.run(() => {
         this.isNativeKeyboardOpen = true;
@@ -188,12 +188,41 @@ export class LoginPage implements OnInit, OnDestroy {
         return;
       }
 
-      console.log('LogIn correcto: ', data);
-      this.router.navigate(['/home']);
+      const role = data.user?.user_metadata?.['role'];
+      
+      if (!role) {
+        console.warn('Usuario sin rol definido');
+        // this.router.navigate(['/home']);
+        return;
+      }
+
+      // Redirección dinámica basada en el rol
+      const targetRoute = this.getRouteByRole(role);
+      this.router.navigate([targetRoute]);
     } catch (error) {
       console.error('No se pudo iniciar sesion:', error);
       this.authErrorMessage = 'No pudimos iniciar sesión en este momento.';
     }
   }
 
+  private getRouteByRole(role: string): string {
+      switch (role) {
+        case 'dueño':
+        case 'supervisor':
+          return '/admin';
+        case 'metre':
+          return '/metre';
+        case 'mozo':
+          return '/mozo';
+        case 'cocinero':
+          return '/cocinero';
+        case 'cantinero':
+          return '/cantinero';
+        case 'cliente':
+        case 'anonimo':
+          return '/cliente';
+        default:
+          return '/home'; // Ruta de respaldo
+      }
+    }
 }

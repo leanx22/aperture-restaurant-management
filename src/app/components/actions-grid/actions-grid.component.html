@@ -10,27 +10,19 @@
 
         <app-secondary-button (click)="logOut()">Cerrar sesión</app-secondary-button>
       </div>
-
-      <section class="home-card home-card--intro">
-        <h2 class="app-text m-0 text-[2.2rem] leading-[0.95] font-extrabold tracking-[-0.06em]">
-          Bienvenido, {{ userDisplayName }}
-        </h2>
-        <p class="app-text-muted mt-4 max-w-[34rem] text-[1rem] leading-7">
-          Estas son las opciones disponibles para tu perfil en esta etapa. Elegí cualquiera de los botones de abajo para continuar.
-        </p>
-      </section>
-
+      
       <section class="home-actions-section">
         <div class="home-actions-grid" [class]="'home-actions-grid ' + actionGridClass">
           @for (action of visibleActions; track action.title) {
           <app-action-tile
             [title]="action.title"
             [icon]="action.icon"
-            (pressed)="onActionPress(action)"
+            (pressed)="onActionPress(action.urlRedirect)"
           />
           }
         </div>
       </section>
     </div>
   </div>
+  
 </ion-content>

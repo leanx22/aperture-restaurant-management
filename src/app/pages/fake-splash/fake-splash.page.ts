@@ -44,7 +44,8 @@ export class FakeSplashPage implements OnInit, OnDestroy {
       this.isLogoImageReady = true;
   
       this.navigationTimeoutId = setTimeout(() => {
-        this.router.navigate(['/home'], {replaceUrl: true});
+        this.router.navigate(['/login'], {replaceUrl: true});
+        console.log("p")
       }, 4000); //Tiempo en el que se va a ir a home en este caso
     }, 1000); //Tiempo que espera para comenzar
   }
