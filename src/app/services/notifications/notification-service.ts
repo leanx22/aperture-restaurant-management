@@ -16,7 +16,7 @@ export class NotificationService {
    * Tener en cuenta que no va a estar disponible en la plataforma web (ionic serve).
    * @returns Nada
    */
-  async initializeNotifications(){
+  initializeNotifications(){
     if(!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
       console.error("Se detectó que la app NO está corriendo en Android (capacitor). Las notificaciones push sólo funciona en dispositivos móviles!");
       return;
@@ -34,27 +34,29 @@ export class NotificationService {
 
   /**
    * Solicita al usuario los permisos necesarios para enviar notificaciones.
-   * Si el usuario ya negó los permisos con anterioridad, se va a abrir las configuraciones del
-   * dispositivo para que las active de forma manual.
-   * @returns Verdadero si los permisos son concedidos. Falso en caso contrario.
+   * El usuario puede negar los permisos hasta un máximo de 2 veces, luego android BLOQUEA
+   * a la aplicación evitando que vuelva a salir el promt de permisos. Si este es el caso, se deberá conceder el permiso manualmente desde
+   * las configuraciones de android.
+   * @returns Verdadero si los permisos son concedidos o ya fueron aceptados con anterioridad. Falso en caso contrario.
    */
   async requestNotificationPermission():Promise<boolean>{
     if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
       return false;
     }
-
-    const hasPermission = await OneSignal.Notifications.getPermissionAsync();
-    if(hasPermission) return true;
     
-    const canRequestPermission = await OneSignal.Notifications.canRequestPermission();
-    if(!canRequestPermission){
-      console.warn("El usuario ya negó los permisos con anterioridad. Se va a abrir las configuraciones del dispositivo.");
-      const accepted = await OneSignal.Notifications.requestPermission(true);
+    let accepted = await OneSignal.Notifications.getPermissionAsync();
+    if(accepted){
+      console.log("El permiso de notificaciones ya está otorgado.");
       return accepted;
     }
-    
-    console.warn("El usuario no tiene permisos. Se le van a solicitar por primera vez.");
-    const accepted = await OneSignal.Notifications.requestPermission(false);
+
+    const canRequestPermission = await OneSignal.Notifications.canRequestPermission();
+    if(canRequestPermission){
+      accepted = await OneSignal.Notifications.requestPermission(false);
+    }else{
+      console.error("El usuario ya negó muchas veces el permiso. Se debe activar desde configuración del sistema.");
+      accepted = await OneSignal.Notifications.requestPermission(true);
+    }
     return accepted;
   }
 
