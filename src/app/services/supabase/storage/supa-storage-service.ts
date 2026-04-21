@@ -24,7 +24,7 @@ export class SupaStorageService {
     }
     
     const urlResponse = this.supabase.storage
-      .from('product-images')
+      .from(bucket)
       .getPublicUrl(filename);
 
     return {
@@ -54,7 +54,7 @@ export class SupaStorageService {
    * @param bucket BucketID donde se buscan las imagenes a eliminar.
    */
   async deleteImages(imagePaths: string[], bucket: string){
-    await this.supabase.storage
+    return await this.supabase.storage
       .from(bucket)
       .remove(imagePaths);
   }
