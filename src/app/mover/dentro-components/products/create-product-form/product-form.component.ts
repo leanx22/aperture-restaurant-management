@@ -1,6 +1,6 @@
 import { Component, inject} from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { ProductData } from 'src/app/products/new-product/productData';
+import { ProductData } from 'src/app/mover/products/new-product/productData';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { ProductService } from 'src/app/services/products/product-service';
 
@@ -95,12 +95,12 @@ export class ProductFormComponent {
     }
 
     const result = await this.productService.uploadProduct(newProduct);
-    if(result.error){
-      console.error("Ocurrió un error al subir el producto a la db:",result.error);
-    }else if(result.success){
-      console.log("Nuevo producto OK: ",newProduct);
+    if(result.success){
+      console.log("Se dió de alta el nuevo producto: ", newProduct.name);
       this.productForm.reset();
       this.clearPhotosMemory();
+    }else{
+      console.error("No se pudo dar de alta el nuevo producto: "+result.error);
     }
     this.isUploading = false;
   }
