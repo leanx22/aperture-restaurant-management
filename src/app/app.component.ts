@@ -1,7 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import { environment } from 'src/environments/environment';
-import OneSignal from 'onesignal-cordova-plugin';
+import { NotificationService } from './services/notifications/notification-service';
 
 @Component({
   selector: 'app-root',
@@ -9,14 +8,9 @@ import OneSignal from 'onesignal-cordova-plugin';
   imports: [IonApp, IonRouterOutlet],
 })
 export class AppComponent {
+  private notificationService = inject(NotificationService);
   constructor() {
-    
-    //OneSignal.Debug.setLogLevel(6); //Para ver logs y debuguear
-    OneSignal.initialize(environment.oneSignalAppId);
-
-    OneSignal.Notifications.requestPermission(false).then((accepted: boolean)=>{
-      console.log("El usuario aceptó el envío de notificaciones: "+accepted);
-    })
+    this.notificationService.initializeNotifications();
+    this.notificationService.requestNotificationPermission();
   }
-
 }
