@@ -12,12 +12,23 @@ export type QuickProfile = {
 
 export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
   {
-    email: 'admin1@gmail.com',
-    name: 'Admin01',
-    username: 'admin01',
-    pass: '123456',
-    displayName: 'Personal',
-    initials: 'PE',
+    email: 'duenio@gmail.com',
+    name: 'Duenio',
+    username: 'duenio',
+    pass: 'Aperture2026!',
+    displayName: 'Dueño',
+    initials: 'DU',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
+  },
+  {
+    email: 'supervisor@gmail.com',
+    name: 'Supervisor',
+    username: 'supervisor',
+    pass: 'Aperture2026!',
+    displayName: 'Supervisor',
+    initials: 'SU',
     imagePath: 'assets/avatars/staff_avatar.png',
     variant: 'photo',
     selected: false
@@ -30,6 +41,17 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     displayName: 'Cliente anónimo',
     initials: 'CA',
     variant: 'guest',
+    selected: false
+  },
+  {
+    email: 'cliente_registrado@gmail.com',
+    name: 'ClienteRegistrado',
+    username: 'cliente_registrado',
+    pass: 'Aperture2026!',
+    displayName: 'Cliente registrado',
+    initials: 'CR',
+    imagePath: 'assets/avatars/client_avatar.png',
+    variant: 'photo',
     selected: false
   },
   {
@@ -55,45 +77,12 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     selected: false
   },
   {
-    email: 'duenio@gmail.com',
-    name: 'Duenio',
-    username: 'duenio',
-    pass: 'Aperture2026!',
-    displayName: 'Dueño',
-    initials: 'DU',
-    imagePath: 'assets/avatars/staff_avatar.png',
-    variant: 'photo',
-    selected: false
-  },
-  {
     email: 'cantinero@gmail.com',
     name: 'Cantinero',
     username: 'cantinero',
     pass: 'Aperture2026!',
     displayName: 'Cantinero',
     initials: 'CN',
-    imagePath: 'assets/avatars/staff_avatar.png',
-    variant: 'photo',
-    selected: false
-  },
-  {
-    email: 'cliente_registrado@gmail.com',
-    name: 'ClienteRegistrado',
-    username: 'cliente_registrado',
-    pass: 'Aperture2026!',
-    displayName: 'Cliente registrado',
-    initials: 'CR',
-    imagePath: 'assets/avatars/client_avatar.png',
-    variant: 'photo',
-    selected: false
-  },
-  {
-    email: 'supervisor@gmail.com',
-    name: 'Supervisor',
-    username: 'supervisor',
-    pass: 'Aperture2026!',
-    displayName: 'Supervisor',
-    initials: 'SU',
     imagePath: 'assets/avatars/staff_avatar.png',
     variant: 'photo',
     selected: false

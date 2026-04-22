@@ -1,17 +1,17 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular/standalone';
+import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-grid/actions-grid.component';
 
 @Component({
   selector: 'app-cocinero',
   templateUrl: './cocinero.page.html',
   styleUrls: ['./cocinero.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule]
+  imports: [IonContent, ActionsGridComponent]
 })
 export class CocineroPage implements OnInit {
-
+  protected readonly cocineroActions: HomeAction[] = [
+    ];
   constructor() { }
 
   ngOnInit() {

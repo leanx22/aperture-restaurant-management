@@ -1,16 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular/standalone';
 import { ActionsGridComponent, HomeAction } from "src/app/components/actions-grid/actions-grid.component";
-// import { ActionsGridComponent } from 'src/app/components/actions-grid/actions-grid.component';
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   standalone: true,
-  imports: [ActionsGridComponent]
+  imports: [ActionsGridComponent, IonContent]
 })
 export class AdminPage implements OnInit {
   protected readonly adminActions: HomeAction[] = [

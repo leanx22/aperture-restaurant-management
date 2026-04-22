@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authenticationGuard } from './guards/authentication-guard';
+import { publicGuard } from './guards/public-guard';
 
 export const routes: Routes = [
   {
@@ -14,8 +15,7 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login.page').then(m => m.LoginPage),
-    // El login suele usar un "publicGuard" para que si ya estás logueado, te saque de ahí
-    canActivate: [authenticationGuard] 
+    canActivate: [publicGuard] 
   },
   
   // --- SECCIÓN ADMINISTRATIVA ---
