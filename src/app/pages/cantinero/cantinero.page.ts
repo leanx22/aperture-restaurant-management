@@ -14,7 +14,17 @@ import { ActionsGridComponent, HomeAction } from "src/app/components/actions-gri
 export class CantineroPage implements OnInit {
 
   protected readonly cantineroActions: HomeAction[] = [
-    ];
+    { 
+      title: 'Agregar bebida',
+      icon: 'beer-outline', 
+      urlRedirect: '/cantinero/new-product'
+    },
+    {
+      title: 'Ver pedidos',
+      icon: 'pin-outline',
+      urlRedirect: ''
+    }
+  ];
     
   constructor() { }
 

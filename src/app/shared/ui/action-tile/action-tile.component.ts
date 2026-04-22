@@ -5,7 +5,10 @@ import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
   peopleOutline, 
   gridOutline, 
   personAddOutline, 
-  barChartOutline } from 'ionicons/icons';
+  barChartOutline, 
+  pinOutline,
+  beerOutline,
+  pizzaOutline} from 'ionicons/icons';
 
 @Component({
   selector: 'app-action-tile',
@@ -23,7 +26,10 @@ export class ActionTileComponent {
       peopleOutline,     
       gridOutline,       
       personAddOutline,  
-      barChartOutline
+      barChartOutline,
+      pinOutline,
+      beerOutline,
+      pizzaOutline
      });
   }
 }

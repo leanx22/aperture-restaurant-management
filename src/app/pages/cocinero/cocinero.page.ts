@@ -11,7 +11,12 @@ import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-gri
 })
 export class CocineroPage implements OnInit {
   protected readonly cocineroActions: HomeAction[] = [
-    ];
+    {
+      title:"Crear nuevo plato",
+      icon: "pizza-outline",
+      urlRedirect:"/cocinero/new-product"
+    }
+  ];
   constructor() { }
 
   ngOnInit() {
