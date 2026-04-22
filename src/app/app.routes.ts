@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authenticationGuard } from './guards/authentication-guard';
-import { publicGuard } from './guards/public-guard';
 
 export const routes: Routes = [
   {
@@ -15,65 +14,66 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login.page').then(m => m.LoginPage),
-    canActivate: [publicGuard]
+    // El login suele usar un "publicGuard" para que si ya estás logueado, te saque de ahí
+    canActivate: [authenticationGuard] 
   },
   
-  // Dueño y Supervisor (Comparten ruta Admin)
+  // --- SECCIÓN ADMINISTRATIVA ---
   {
     path: 'admin',
     canActivate: [authenticationGuard],
+    data: { roles: ['dueño', 'supervisor'] }, 
     children: [
       {
-        path: '', // Esta es la ruta /admin (el dashboard principal)
+        path: '', 
         loadComponent: () => import('./pages/admin/admin.page').then(m => m.AdminPage)
       },
       {
-        path: 'alta-empleado', // Esta será la ruta /admin/alta-empleado
-        loadComponent: () => import('./components/employee-registration/employee-registration.page').then( m => m.EmployeeRegistrationPage)
+        path: 'alta-empleado',
+        loadComponent: () => import('./features/employee-registration/employee-registration.page').then( m => m.EmployeeRegistrationPage)
       },
       {
-        path: 'aprobar-clientes', // /admin/aprobar-clientes
-        loadComponent: () => import('./components/pending-customers/pending-customers.page').then( m => m.PendingCustomersPage)
+        path: 'aprobar-clientes',
+        loadComponent: () => import('./features/pending-customers/pending-customers.page').then( m => m.PendingCustomersPage)
       },
       {
-        path: 'mesas', // /admin/mesas
-        loadComponent: () => import('./components/table-management/table-management.page').then( m => m.TableManagementPage)
+        path: 'mesas',
+        loadComponent: () => import('./features/table-management/table-management.page').then( m => m.TableManagementPage)
       }
     ]
   },
 
-  // Empleado: Metre (Asignación de mesas)
+  // --- SECCIÓN EMPLEADOS ---
   {
     path: 'metre',
-    loadComponent: () => import('./pages/metre/metre.page').then(m => m.MetrePage),
-    canActivate: [authenticationGuard]
+    canActivate: [authenticationGuard],
+    data: { roles: ['metre'] },
+    loadComponent: () => import('./pages/metre/metre.page').then(m => m.MetrePage)
   },
-
-  // Empleado: Mozo (Confirmación de pedidos y consultas)
   {
     path: 'mozo',
-    loadComponent: () => import('./pages/mozo/mozo.page').then(m => m.MozoPage),
-    canActivate: [authenticationGuard]
+    canActivate: [authenticationGuard],
+    data: { roles: ['mozo'] },
+    loadComponent: () => import('./pages/mozo/mozo.page').then(m => m.MozoPage)
   },
-
-  // Empleado: Cocinero (Gestión de platos)
   {
     path: 'cocinero',
-    loadComponent: () => import('./pages/cocinero/cocinero.page').then(m => m.CocineroPage),
-    canActivate: [authenticationGuard]
+    canActivate: [authenticationGuard],
+    data: { roles: ['cocinero'] },
+    loadComponent: () => import('./pages/cocinero/cocinero.page').then(m => m.CocineroPage)
   },
-
-  // Empleado: Cantinero (Gestión de bebidas)
   {
     path: 'cantinero',
-    loadComponent: () => import('./pages/cantinero/cantinero.page').then(m => m.CantineroPage),
-    canActivate: [authenticationGuard]
+    canActivate: [authenticationGuard],
+    data: { roles: ['cantinero'] },
+    loadComponent: () => import('./pages/cantinero/cantinero.page').then(m => m.CantineroPage)
   },
 
-  // Cliente (Registrado y Anónimo)
+  // --- SECCIÓN CLIENTES ---
   {
     path: 'cliente',
-    loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage),
-    canActivate: [authenticationGuard]
+    canActivate: [authenticationGuard],
+    data: { roles: ['cliente', 'anonimo'] },
+    loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
   }
 ];

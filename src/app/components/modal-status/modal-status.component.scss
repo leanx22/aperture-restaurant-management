@@ -1,0 +1,30 @@
+:host {
+  /** * Aseguramos que el componente se comporte como un bloque 
+   * con dimensiones basadas en su contenido 
+   */
+  display: block;
+  background: var(--ion-background-color);
+  width: 100%;
+}
+
+.modal-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem; 
+  text-align: center;
+
+  .logo {
+    height: 3rem; 
+    width: 3rem;   
+    object-fit: contain;
+    margin-bottom: 1.25rem; 
+  }
+
+  .spinner-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}

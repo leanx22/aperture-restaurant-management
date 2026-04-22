@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonTitle, IonToolbar, IonButton } from '@ionic/angular/standalone';
+import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 
 @Component({
   selector: 'app-employee-registration',
@@ -11,9 +12,9 @@ import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/stan
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule]
 })
 export class EmployeeRegistrationPage implements OnInit {
-
+  private reportService = inject(UiFeedbackProcess); 
+  
   constructor() { }
-
   ngOnInit() {
   }
 

@@ -12,10 +12,10 @@ export type QuickProfile = {
 
 export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
   {
-    email: 'admin1@email.com',
+    email: 'admin1@gmail.com',
     name: 'Admin01',
     username: 'admin01',
-    pass: 'Aperture2026!',
+    pass: '123456',
     displayName: 'Personal',
     initials: 'PE',
     imagePath: 'assets/avatars/staff_avatar.png',
@@ -23,9 +23,63 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     selected: false
   },
   {
-    email: 'cliente@aperture.com',
-    name: 'Admin02',
-    username: 'admin2',
+    email: 'cliente_anonimo@gmail.com',
+    name: 'ClienteAnonimo',
+    username: 'cliente_anonimo',
+    pass: 'Aperture2026!',
+    displayName: 'Cliente anónimo',
+    initials: 'CA',
+    variant: 'guest',
+    selected: false
+  },
+  {
+    email: 'mozo@gmail.com',
+    name: 'Mozo',
+    username: 'mozo',
+    pass: 'Aperture2026!',
+    displayName: 'Mozo',
+    initials: 'MO',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
+  },
+  {
+    email: 'metre@gmail.com',
+    name: 'Metre',
+    username: 'metre',
+    pass: 'Aperture2026!',
+    displayName: 'Metré',
+    initials: 'ME',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
+  },
+  {
+    email: 'duenio@gmail.com',
+    name: 'Duenio',
+    username: 'duenio',
+    pass: 'Aperture2026!',
+    displayName: 'Dueño',
+    initials: 'DU',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
+  },
+  {
+    email: 'cantinero@gmail.com',
+    name: 'Cantinero',
+    username: 'cantinero',
+    pass: 'Aperture2026!',
+    displayName: 'Cantinero',
+    initials: 'CN',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
+  },
+  {
+    email: 'cliente_registrado@gmail.com',
+    name: 'ClienteRegistrado',
+    username: 'cliente_registrado',
     pass: 'Aperture2026!',
     displayName: 'Cliente registrado',
     initials: 'CR',
@@ -34,13 +88,14 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     selected: false
   },
   {
-    email: 'invitado@aperture.com',
-    name: 'Admin03',
-    username: 'admin3',
+    email: 'supervisor@gmail.com',
+    name: 'Supervisor',
+    username: 'supervisor',
     pass: 'Aperture2026!',
-    displayName: 'Cliente anónimo',
-    initials: 'CA',
-    variant: 'guest',
-    selected: true
+    displayName: 'Supervisor',
+    initials: 'SU',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
   }
 ];
