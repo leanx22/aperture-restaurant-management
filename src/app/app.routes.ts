@@ -22,7 +22,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [authenticationGuard],
-    data: { roles: ['dueño', 'supervisor'] }, 
+    data: { roles: ['admin', 'supervisor'] }, 
     children: [
       {
         path: '', 
@@ -60,20 +60,38 @@ export const routes: Routes = [
     path: 'cocinero',
     canActivate: [authenticationGuard],
     data: { roles: ['cocinero'] },
-    loadComponent: () => import('./pages/cocinero/cocinero.page').then(m => m.CocineroPage)
+    children:[
+      {
+        path:'',
+        loadComponent: () => import('./pages/cocinero/cocinero.page').then(m => m.CocineroPage),
+      },
+      {
+        path:'new-product',
+        loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
+      }
+    ]
   },
   {
     path: 'cantinero',
     canActivate: [authenticationGuard],
     data: { roles: ['cantinero'] },
-    loadComponent: () => import('./pages/cantinero/cantinero.page').then(m => m.CantineroPage)
+    children:[
+      {
+        path:'',
+        loadComponent: () => import('./pages/cantinero/cantinero.page').then(m => m.CantineroPage)
+      },
+      {
+        path:'new-product',
+        loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
+      }
+    ]
   },
 
   // --- SECCIÓN CLIENTES ---
   {
     path: 'cliente',
     canActivate: [authenticationGuard],
-    data: { roles: ['cliente', 'anonimo'] },
+    data: { roles: ['cliente', 'invitado'] },
     loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
   }
 ];
