@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Haptics, NotificationType } from '@capacitor/haptics';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { ModalController, ToastController } from '@ionic/angular/standalone';
 import { ModalStatusComponent } from 'src/app/components/modal-status/modal-status.component';
 
@@ -30,14 +30,14 @@ constructor(
       return result;
     }
 
-  private async closeModal() {
+  async closeModal() {
       await this.modalCtrl.dismiss();
     }
 
-  private async toastMessage(message: string, color: 'success' | 'danger' | 'warning' = 'success') {
+  async toastMessage(message: string, color: 'success' | 'danger' | 'warning' = 'success', timeMs: number) {
     const toast = await this.toastCtrl.create({
       message: message,
-      duration: 6000,
+      duration: timeMs,
       color: color,
       position: 'top', 
       buttons: [
@@ -51,21 +51,24 @@ constructor(
     await toast.present();
   }
 
-  private async triggerErrorHaptic() {
-    await Haptics.notification({
-      type: NotificationType.Error
-    });
+  async triggerErrorHaptic(intensity: 'light' | 'medium' | 'heavy' = 'heavy') {
+
+    const map = {
+      light: ImpactStyle.Light,
+      medium: ImpactStyle.Medium,
+      heavy: ImpactStyle.Heavy
+    };
+    await Haptics.impact({ style: map[intensity] });
   }
 
   async notifyError(message: string) {
-    // color: 'success' | 'danger' | 'warning' = 'success'
     this.closeModal()
-    this.triggerErrorHaptic();
-    this.toastMessage(message, "danger");
+    this.triggerErrorHaptic("medium");
+    this.toastMessage(message, "danger", 6000);
 }  
 
   async notifySucess(message: string){
     this.closeModal()
-    this.toastMessage(message, "success");
+    this.toastMessage(message, "success", 6000);
   }
 }
