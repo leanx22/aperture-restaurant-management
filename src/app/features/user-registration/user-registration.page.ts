@@ -10,8 +10,8 @@ import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { QRManager } from 'src/app/services/qr-manager/qrmanager';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
-import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
-import { UserRegister, UserFormData } from 'src/app/services/supabase/user-register/user-register';
+// import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
+import { UserService, UserFormData } from 'src/app/services/supabase/user-management/user-service';
 import { Router } from '@angular/router';
 
 @Component({
@@ -42,8 +42,8 @@ export class UserRegistrationPage{
   private QRManagerService = inject(QRManager);
   private supaAuthService = inject(SupaAuthService);  
   private reportService = inject(UiFeedbackProcess);
-  private SupaStorageService = inject(SupaStorageService);  
-  private userRegisterService = inject(UserRegister);  
+  // private SupaStorageService = inject(SupaStorageService);  
+  private userRegisterService = inject(UserService);  
   private router = inject(Router);
   formTypeUseCase = "";
   isAutoRegisterClient = false;
@@ -90,23 +90,10 @@ async onSubmit() {
   }
 
   const raw = this.profileForm.getRawValue();
-  // Variable para rastrear el path de la foto y borrarla si algo falla
-  let uploadedFilePath: string | null = null;
 
   try {
     await this.reportService.openModal();
-    let photoUrl = '';
-
-      if (raw.photo) { 
-      const fileName = `${raw.email}`;
-      
-      const uploadResponse = await this.SupaStorageService.uploadImage('profile-photos', raw.photo, fileName);
-      
-      photoUrl = uploadResponse.publicUrl;
-      uploadedFilePath = uploadResponse.path; // Guardamos el path para el catch
-      }
-
-    // 2. Preparar el payload
+    // 1. Preparar el payload
     const payload: UserFormData = {
       firstName: raw.firstName?.trim() || '',
       lastName: raw.lastName?.trim() || '',
@@ -114,11 +101,11 @@ async onSubmit() {
       dni: Number(raw.dni),
       cuil: raw.cuil ? Number(raw.cuil) : undefined,
       password: raw.password || '',
-      photo: uploadedFilePath, 
+      photo: raw.photo as Blob, 
       role: this.formTypeUseCase || 'cliente' 
     };
 
-    await this.userRegisterService.signUp(payload);
+    await this.userRegisterService.signUp(payload, 'profile-photos', payload.email);
 
     this.profileForm.reset();
     this.previewUrl = null;
@@ -131,15 +118,6 @@ async onSubmit() {
     }
 
   } catch (error: any) {
-    // --- LÓGICA DE LIMPIEZA (ROLLBACK) ---
-    if (uploadedFilePath) {
-      try {
-        await this.SupaStorageService.deleteImages([uploadedFilePath], 'profile-photos');
-        console.log('Foto huérfana eliminada correctamente debido a error en registro.');
-      } catch (deleteError) {
-        console.error('No se pudo eliminar la foto huérfana:', deleteError);
-      }
-    }
     this.reportService.notifyError(error.message || 'Error desconocido');
   } 
 }
