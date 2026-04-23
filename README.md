@@ -30,6 +30,7 @@ Tabla provisoria con distribución inicial de tareas. Está armada en formato co
 | Leandro E. Guia         | Desarrollo de funcionalidad para agregar un nuevo plato siendo usuario con perfil "cocinero".                                                                             | 14/04/2026                  | 18/04/2026                        | `feature/dish-drink-creator` |
 | Leandro E. Guia         | Desarrollo de funcionalidad para agregar un nuevo plato siendo usuario con perfil "cocinero".                                                                             | 14/04/2026                  | 18/04/2026                        | `feature/dish-drink-creator` |
 | Leandro E. Guia         | Desarrollo de funcionalidad para agregar una nueva bebida siendo usuario con perfil "cantinero".                                                                          | 14/04/2026                  | 18/04/2026                        | `feature/dish-drink-creator` |
+| Leandro E. Guia         | Integración de OneSignal para notificaciones push. Creación del servicio notificationService.                                                                             | 20/04/2026                  | 21/04/2026                        | `feature/push-oneS` |
 
 Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 
