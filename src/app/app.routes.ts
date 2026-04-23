@@ -17,6 +17,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login.page').then(m => m.LoginPage),
     canActivate: [publicGuard] 
   },
+  {
+    path: 'client-register',
+    loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+  }
+  ,
   
   // --- SECCIÓN ADMINISTRATIVA ---
   {
@@ -30,7 +35,7 @@ export const routes: Routes = [
       },
       {
         path: 'alta-empleado',
-        loadComponent: () => import('./features/employee-registration/employee-registration.page').then( m => m.EmployeeRegistrationPage)
+        loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
       },
       {
         path: 'aprobar-clientes',
@@ -48,7 +53,16 @@ export const routes: Routes = [
     path: 'metre',
     canActivate: [authenticationGuard],
     data: { roles: ['metre'] },
-    loadComponent: () => import('./pages/metre/metre.page').then(m => m.MetrePage)
+      children: [
+        {
+        path: '', 
+        loadComponent: () => import('./pages/metre/metre.page').then(m => m.MetrePage)
+        },
+        {
+        path: 'crear-cliente',
+        loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+        }
+      ]
   },
   {
     path: 'mozo',
@@ -75,5 +89,5 @@ export const routes: Routes = [
     canActivate: [authenticationGuard],
     data: { roles: ['cliente', 'anonimo'] },
     loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
-  }
+  },
 ];

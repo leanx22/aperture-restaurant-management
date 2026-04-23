@@ -1,7 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular/standalone';
 import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-grid/actions-grid.component';
 
 @Component({
@@ -14,11 +12,17 @@ import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-gri
 export class MetrePage implements OnInit {
   
   protected readonly metreActions: HomeAction[] = [
+      { 
+        title: 'Crear cliente', 
+        icon: 'person-add-outline', 
+        urlRedirect: '/metre/crear-cliente' // Requerimiento: Dueño/Supervisor cargan staff
+      }
     ];
 
   constructor() { }
 
   ngOnInit() {
   }
+
 
 }

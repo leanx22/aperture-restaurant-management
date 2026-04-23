@@ -26,8 +26,7 @@ constructor(
       
 
       await modal.present();
-      const { data: result } = await modal.onDidDismiss();
-      return result;
+      return modal;
     }
 
   async closeModal() {
