@@ -12,7 +12,7 @@ import { ActionsGridComponent, HomeAction } from "src/app/components/actions-gri
 export class AdminPage implements OnInit {
   protected readonly adminActions: HomeAction[] = [
       { 
-        title: 'Aprobar Clientes', 
+        title: 'Gestionar Clientes', 
         icon: 'people-outline', 
         urlRedirect: '/admin/aprobar-clientes' // Requerimiento: habilitar clientes registrados
       },
@@ -22,7 +22,7 @@ export class AdminPage implements OnInit {
         urlRedirect: '/admin/mesas' // Requerimiento: alta de mesas con QR
       },
       { 
-        title: 'Alta de Empleados', 
+        title: 'Registrar Cocinero', 
         icon: 'person-add-outline', 
         urlRedirect: '/admin/alta-empleado' // Requerimiento: Dueño/Supervisor cargan staff
       },
@@ -32,6 +32,7 @@ export class AdminPage implements OnInit {
         urlRedirect: '/admin/encuestas' // Requerimiento: Gráficos de torta, barra, etc.
       }
     ];
+    
   constructor() { }
 
   ngOnInit() {

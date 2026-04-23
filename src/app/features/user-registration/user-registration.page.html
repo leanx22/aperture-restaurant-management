@@ -1,0 +1,126 @@
+<ion-content [fullscreen]="true">
+
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+    <ion-grid>
+      <ion-row class="ion-justify-content-center ion-align-items-center ion-margin-bottom">
+        <ion-col size="12" class="ion-text-center">
+          
+        <div class="flex justify-center ion-margin-bottom mt-[10px]">
+            @if(profileForm.get('photo')?.value){
+              <ion-img class="h-[30vh] aspect-square object-cover" [src]="previewUrl"></ion-img>
+            }@else {
+              <ion-img class="h-[30vh] aspect-square object-cover" src="https://ionicframework.com/docs/img/demos/avatar.svg"></ion-img>
+            }
+        </div>
+
+          @if(getFieldError('photo')) {
+            <ion-text color="danger">
+              <p class="error-text ion-no-margin">{{getFieldError('photo')}}</p>
+            </ion-text>
+          }
+        </ion-col>
+
+        <ion-col size="12" size-md="6">
+          <ion-button expand="block" fill="outline" (click)="scanQR()">
+            <ion-icon name="qr-code-outline" slot="start"></ion-icon>
+            Escanear QR DNI
+          </ion-button>
+        </ion-col>
+        <ion-col size="12" size-md="6">
+          <ion-button expand="block" fill="outline" (click)="takePicture()">
+            <ion-icon name="camera-outline" slot="start"></ion-icon>
+            Tomar Foto
+          </ion-button>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col size="12">
+          <ion-item fill="solid" class="ion-margin-bottom">
+            <ion-input
+              label="Nombre"
+              labelPlacement="floating"
+              formControlName="firstName"
+              [errorText]="getFieldError('firstName')"
+            ></ion-input>
+          </ion-item>
+        </ion-col>
+
+        <ion-col size="12">
+          <ion-item fill="solid" class="ion-margin-bottom">
+            <ion-input
+              label="Apellido"
+              labelPlacement="floating"
+              formControlName="lastName"
+              [errorText]="getFieldError('lastName')"
+            ></ion-input>
+          </ion-item>
+        </ion-col>
+
+        <ion-col size="12" size-sm="6">
+          <ion-item fill="solid" class="ion-margin-bottom">
+            <ion-input
+              inputmode="numeric"
+              label="DNI"
+              labelPlacement="floating"
+              formControlName="dni"
+              [errorText]="getFieldError('dni')"
+            ></ion-input>
+          </ion-item>
+        </ion-col>
+
+        @if (this.formTypeUseCase === "cocinero") {
+          <ion-col size="12" size-sm="6">
+            <ion-item fill="solid" class="ion-margin-bottom">
+              <ion-input
+                inputmode="numeric"
+                label="CUIL"
+                labelPlacement="floating"
+                formControlName="cuil"
+                [errorText]="getFieldError('cuil')"
+              ></ion-input>
+            </ion-item>
+          </ion-col>
+        }
+        <ion-col size="12">
+          <ion-item fill="solid" class="ion-margin-bottom">
+            <ion-input
+              type="email"
+              label="Correo electrónico"
+              labelPlacement="floating"
+              formControlName="email"
+              [errorText]="getFieldError('email')"
+            ></ion-input>
+          </ion-item>
+        </ion-col>
+
+        <ion-col size="12">
+          <ion-item fill="solid" class="ion-margin-bottom">
+            <ion-input
+              type="password"
+              label="Contraseña"
+              labelPlacement="floating"
+              formControlName="password"
+              [errorText]="getFieldError('password')"
+            >
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col>
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            [disabled]="!profileForm.valid"
+            class="ion-margin-top"
+          >
+            Enviar Registro
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </form>
+</ion-content>
