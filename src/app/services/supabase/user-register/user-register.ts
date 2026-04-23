@@ -6,7 +6,7 @@ import { environment } from 'src/environments/environment';
 export interface UserFormData {
     firstName: string;
     lastName: string;
-    gmail: string;
+    email: string;
     dni: number;
     cuil?: number;
     password: string;
@@ -25,7 +25,7 @@ export class UserRegister {
 
   async signUp(payload: UserFormData) {
     const { data, error } = await this.supabase.auth.signUp({
-      email: payload.gmail,
+      email: payload.email,
       password: payload.password,
       options: {
         data: {

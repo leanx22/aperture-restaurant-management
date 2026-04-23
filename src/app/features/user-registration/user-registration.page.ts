@@ -46,6 +46,7 @@ export class UserRegistrationPage{
   private userRegisterService = inject(UserRegister);  
   private router = inject(Router);
   formTypeUseCase = "";
+  isAutoRegisterClient = false;
 
   constructor() {
     effect(async () => {
@@ -55,6 +56,7 @@ export class UserRegistrationPage{
       
       if (!user) {
         this.formTypeUseCase = "cliente"
+        this.isAutoRegisterClient = true;
         cuilControl?.disable();
       }else{
         const role = user.user_metadata?.['role'] || null;
@@ -96,7 +98,7 @@ async onSubmit() {
     let photoUrl = '';
 
       if (raw.photo) { 
-      const fileName = `${raw.gmail}.jpg`;
+      const fileName = `${raw.email}`;
       
       const uploadResponse = await this.SupaStorageService.uploadImage('profile-photos', raw.photo, fileName);
       
@@ -108,11 +110,11 @@ async onSubmit() {
     const payload: UserFormData = {
       firstName: raw.firstName?.trim() || '',
       lastName: raw.lastName?.trim() || '',
-      gmail: raw.gmail?.trim() || '',
+      email: raw.email?.trim() || '',
       dni: Number(raw.dni),
       cuil: raw.cuil ? Number(raw.cuil) : undefined,
       password: raw.password || '',
-      photo: photoUrl, 
+      photo: uploadedFilePath, 
       role: this.formTypeUseCase || 'cliente' 
     };
 
@@ -122,7 +124,7 @@ async onSubmit() {
     this.previewUrl = null;
     this.reportService.notifySucess("Usuario creado correctamente");
 
-    if(this.formTypeUseCase === "cliente"){
+    if(this.isAutoRegisterClient){
       setTimeout(() => {
         this.router.navigate(['/login']);
       }, 5000);
@@ -173,7 +175,7 @@ async onSubmit() {
       Validators.pattern('^[0-9]+$'), 
       Validators.minLength(8), 
       Validators.maxLength(30)]),
-    gmail: new FormControl('', [
+    email: new FormControl('', [
       Validators.required, 
       Validators.email,  
       this.noWhitespaceValidator]),
