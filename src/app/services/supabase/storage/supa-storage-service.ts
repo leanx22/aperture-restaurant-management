@@ -58,4 +58,8 @@ export class SupaStorageService {
       .from(bucket)
       .remove(imagePaths);
   }
+  
+  async getUrlFromPath(bucket:string, path:string){
+    return this.supabase.storage.from(bucket).getPublicUrl(path);
+  }
 }
