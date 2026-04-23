@@ -73,9 +73,7 @@ export class CameraService {
   }
 
   private async urlToBlob(webPath: string): Promise<Blob> {
-    console.log("VOY A HACER UN URLTOBLOB!");
     const response = await fetch(webPath);
-    console.log("TERMINE EL URLTOBLOB!");
     return await response.blob();
   }
 

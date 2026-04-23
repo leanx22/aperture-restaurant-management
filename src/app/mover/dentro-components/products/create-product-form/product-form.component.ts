@@ -3,6 +3,7 @@ import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angula
 import { ProductData } from 'src/app/mover/products/new-product/productData';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { ProductService } from 'src/app/services/products/product-service';
+import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
 
 @Component({
   selector: 'app-product-form',
@@ -16,7 +17,7 @@ export class ProductFormComponent {
   private fb = inject(NonNullableFormBuilder);
   private cameraService = inject(CameraService);
   private productService = inject(ProductService);
-  
+
   isUploading: boolean = false;
   photos: Blob[] = [];
   photosPreviews: string[] = [];
@@ -94,7 +95,7 @@ export class ProductFormComponent {
       photos: this.photos
     }
 
-    const result = await this.productService.uploadProduct(newProduct);
+    const result = await this.productService.createProduct(newProduct);
     if(result.success){
       console.log("Se dió de alta el nuevo producto: ", newProduct.name);
       this.productForm.reset();
