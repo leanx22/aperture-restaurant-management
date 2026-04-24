@@ -1,59 +1,135 @@
-<form [formGroup]="productForm" (ngSubmit)="onSubmit()">
-
-  <fieldset class="mb-3 mt-2">
-    <legend>Selecciona el tipo de producto:</legend>
-        <input type="radio" id="dish" formControlName="productType" value="dish" checked>
-        <label class="me-4" for="dish">Plato</label>
-        
-        <input type="radio" id="drink" formControlName="productType" value="drink">
-        <label for="drink" class="me-4">Bebida</label>
-
-        <input type="radio" id="dessert" formControlName="productType" value="dessert">
-        <label for="drink">Postre</label>
-  </fieldset>
-
-  <div class="">
-    <label class="block" for="name">Nombre del producto:</label>
-    <input id="name" type="text" formControlName="name" class="w-65 outline bg-white rounded p-2" />
-  </div>
-
-  <div class="mt-3">
-    <label class="block" for="description">Descripción:</label>
-    <textarea id="description" formControlName="description" class="w-65 outline bg-white rounded p-2"></textarea>
-  </div>
-
-  <div class="mt-3">
-    <label for="price" class="me-3">Precio:</label>
-    <input id="price" type="number" formControlName="price" class="bg-white rounded outline w-15 text-center"/>
-  </div>
-
-  <div class="mt-3">
-    <label for="prepTime" class="me-3">Tiempo de preparación (minutos):</label>
-    <input id="prepTime" type="number" formControlName="prepTime" class="bg-white rounded outline w-15 text-center" />
-  </div>
-
-  <hr />
-
-  <div class="mt-3">
-    <button type="button" (click)="takePhoto()" class="p-3 block rounded bg-indigo-500 mb-2 text-white font-semibold">Tomar foto</button>
-    <button type="button" (click)="selectPhotoFromGallery()" class="p-3 rounded bg-indigo-500 text-white font-semibold">Seleccionar desde galería</button>
-    
-    <div class="mt-3">
-      <p>Imágenes:</p>
-      
-      @for (photo of photosPreviews; track $index) {
-        <div class="mb-2">
-          <img [src]="photo" alt="Captured dish photo" class="border-2 border-solid border-b-purple-500"/>
-          <button type="button" (click)="removePhoto($index)" class="bg-red-400 text-white font-semibold">Eliminar imagen</button>
+<form
+  [formGroup]="productForm"
+  (ngSubmit)="onSubmit()"
+  class="product-form h-[100%]"
+>
+  <div class="flex min-h-0 flex-1 flex-col gap-4">
+    <div class="flex flex-col gap-4">
+      @if (shouldShowTypeSelector) {
+      <fieldset class="flex flex-col gap-2">
+        <legend class="field-label">{{ typeSelectorLabel }}</legend>
+        <div class="product-type-selector__grid">
+          @for (option of typeOptions; track option.value) {
+          <button
+            type="button"
+            class="product-type-chip"
+            [class.product-type-chip--active]="productForm.controls.productType.value === option.value"
+            (click)="selectProductType(option.value)"
+          >
+            {{ option.label }}
+          </button>
+          }
         </div>
-      } @empty {
-        <span>Todavía no sacaste ninguna foto!</span>
+      </fieldset>
       }
+
+      <div class="flex flex-col gap-2">
+        <div>
+          <app-form-field
+            inputId="product-name"
+            [label]="entityNameLabel"
+            [placeholder]="namePlaceholder"
+            [compact]="true"
+            [value]="productForm.controls.name.value"
+            (valueChange)="updateField('name', $event)"
+          />
+          @if (getControlError('name')) {
+          <p class="field-feedback field-feedback--error">{{ getControlError('name') }}</p>
+          }
+        </div>
+
+        <div class="product-form__metrics">
+          <div>
+            <app-form-field
+              inputId="product-price"
+              label="Precio"
+              placeholder="0"
+              type="number"
+              inputmode="decimal"
+              [compact]="true"
+              [min]="1"
+              [step]="1"
+              [value]="productForm.controls.price.value.toString()"
+              (valueChange)="updateField('price', $event)"
+            />
+            @if (getControlError('price')) {
+            <p class="field-feedback field-feedback--error">{{ getControlError('price') }}</p>
+            }
+          </div>
+
+          <div>
+            <app-form-field
+              inputId="product-prep-time"
+              label="Tiempo"
+              placeholder="0"
+              type="number"
+              inputmode="numeric"
+              [compact]="true"
+              [min]="1"
+              [step]="1"
+              [value]="productForm.controls.prepTime.value.toString()"
+              (valueChange)="updateField('prepTime', $event)"
+            />
+            @if (getControlError('prepTime')) {
+            <p class="field-feedback field-feedback--error">{{ getControlError('prepTime') }}</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <app-textarea-field
+          inputId="product-description"
+          label="Descripción"
+          [placeholder]="descriptionPlaceholder"
+          [compact]="true"
+          [rows]="3"
+          [value]="productForm.controls.description.value"
+          (valueChange)="updateField('description', $event)"
+        />
+        @if (getControlError('description')) {
+        <p class="field-feedback field-feedback--error">{{ getControlError('description') }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="product-form__section product-form__section--photos">
+      <app-photo-upload-panel
+        [title]="'Cargá 3 imágenes de ' + entityWithArticle"
+        [photosPreviews]="photosPreviews"
+        [activePhotoIndex]="activePhotoIndex"
+        [remainingPhotosCount]="remainingPhotosCount"
+        [disableAddActions]="photos.length >= 3"
+        [photoError]="shouldShowPhotoError ? 'Necesitás 3 fotos para guardar ' + entityWithArticle + '.' : ''"
+        (takePhoto)="takePhoto()"
+        (selectFromGallery)="selectPhotoFromGallery()"
+        (removePhoto)="removePhoto($event)"
+        (previousPhoto)="showPreviousPhoto()"
+        (nextPhoto)="showNextPhoto()"
+      />
     </div>
   </div>
 
-  <hr />
+  <div class="product-form__actions">
+    @if (formMessage) {
+    <p
+      class="auth-feedback"
+      [class.auth-feedback--error]="formMessageType === 'error'"
+      [class.auth-feedback--success]="formMessageType === 'success'"
+    >
+      {{ formMessage }}
+    </p>
+    }
 
-  <button class="mt-4 p-4 bg-lime-100 rounded w-full font-semibold" type="submit" [disabled]="productForm.invalid || isUploading">GUARDAR</button>
-
+    <app-primary-button
+      type="submit"
+      [disabled]="!canSubmit"
+    >
+      @if (isUploading) {
+      Guardando {{ currentEntityLabel }}...
+      } @else {
+      Guardar {{ currentEntityLabelCapitalized }}
+      }
+    </app-primary-button>
+  </div>
 </form>
