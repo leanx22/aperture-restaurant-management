@@ -1,0 +1,69 @@
+@use '../../../../theme/breakpoints' as breakpoints;
+
+.new-product-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  justify-content: flex-start;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.9rem);
+}
+
+:host ::ng-deep .auth-shell-hero-logo {
+  max-width: 13.25rem !important;
+}
+
+.new-product-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-bottom: 0.35rem;
+}
+
+:host ::ng-deep .auth-shell-body {
+  justify-content: flex-start;
+  min-height: 0;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+.new-product-header .app-eyebrow {
+  letter-spacing: 0.16em;
+}
+
+@media (max-width: breakpoints.$app-mobile-max-width) {
+  :host ::ng-deep .login-stage {
+    padding-inline: 0.8rem;
+  }
+
+  :host ::ng-deep .auth-shell-hero-logo {
+    max-width: 11.25rem !important;
+  }
+
+  .new-product-shell {
+    padding: 0.78rem 0.78rem calc(env(safe-area-inset-bottom, 0px) + 0.58rem);
+    border-radius: 1.15rem;
+  }
+
+  .new-product-header {
+    margin-bottom: 0.42rem;
+  }
+}
+
+@media (max-width: breakpoints.$app-mobile-max-width) and (max-height: breakpoints.$app-low-height-max) {
+  :host ::ng-deep .auth-shell-hero-logo {
+    max-width: 9.75rem !important;
+  }
+
+  :host ::ng-deep .auth-shell-body {
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .new-product-shell {
+    padding: 0.58rem 0.58rem calc(env(safe-area-inset-bottom, 0px) + 0.34rem);
+    border-radius: 1rem;
+  }
+
+  .new-product-header {
+    margin-bottom: 0.22rem;
+  }
+}
