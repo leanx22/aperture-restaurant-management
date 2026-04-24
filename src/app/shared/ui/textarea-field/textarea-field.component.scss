@@ -1,0 +1,61 @@
+@use '../../../../theme/breakpoints' as breakpoints;
+
+:host {
+  display: block;
+}
+
+.auth-field {
+  --background: rgba(239, 246, 252, 0.96);
+  --color: var(--app-text);
+  --border-color: rgba(169, 179, 187, 0.24);
+  --highlight-color-focused: transparent;
+  --padding-start: 1.3rem;
+  --inner-padding-end: 1.3rem;
+  --min-height: 10.75rem;
+  margin-bottom: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 14px 28px -24px rgba(42, 52, 58, 0.2);
+  border: 1px solid rgba(169, 179, 187, 0.2);
+  align-items: flex-start;
+}
+
+.auth-field ion-textarea {
+  --color: var(--app-text);
+  --placeholder-color: #a6afb6;
+  --placeholder-opacity: 1;
+  --padding-top: 1.1rem;
+  --padding-bottom: 1.1rem;
+  font-size: 1.02rem;
+}
+
+.auth-field--compact {
+  --min-height: 7.6rem;
+  margin-bottom: 1rem;
+}
+
+.auth-field--compact ion-textarea {
+  font-size: 1rem;
+}
+
+@media (max-width: breakpoints.$app-mobile-max-width) {
+  .auth-field {
+    --min-height: 8.9rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .auth-field--compact {
+    --min-height: 6.5rem;
+    margin-bottom: 0.8rem;
+  }
+}
+
+@media (max-width: breakpoints.$app-mobile-max-width) and (max-height: breakpoints.$app-low-height-max) {
+  .auth-field--compact {
+    --min-height: 5.35rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .auth-field--compact ion-textarea {
+    font-size: 0.95rem;
+  }
+}
