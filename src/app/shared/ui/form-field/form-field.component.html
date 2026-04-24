@@ -1,13 +1,23 @@
 <label class="field-label" [for]="inputId">{{ label }}</label>
 
 <div class="field-wrap" [class.field-wrap--with-trailing]="hasTrailingSlot">
-  <ion-item class="auth-field" [class.auth-field--with-trailing]="hasTrailingSlot" lines="none">
+  <ion-item
+    class="auth-field"
+    [class.auth-field--with-trailing]="hasTrailingSlot"
+    [class.auth-field--compact]="compact"
+    lines="none"
+  >
     <ion-input
       [id]="inputId"
       [value]="value"
       [ariaLabel]="label"
       [placeholder]="placeholder"
       [type]="type"
+      [inputmode]="inputmode"
+      [min]="min"
+      [max]="max"
+      [step]="step"
+      [disabled]="disabled"
       (ionInput)="onInput($event)"
       (ionFocus)="onFocus()"
       (ionBlur)="onBlur()"
