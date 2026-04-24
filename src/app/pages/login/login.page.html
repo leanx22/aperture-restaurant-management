@@ -6,7 +6,7 @@
           <h2 class="app-text mt-2 mb-0 text-[1.65rem] leading-none font-extrabold tracking-[-0.04em]">Iniciar sesión</h2>
         </header>
 
-        <app-text-field
+        <app-form-field
           inputId="login-email"
           label="Correo electrónico"
           placeholder="Ingresá tu correo"
@@ -20,7 +20,7 @@
         <p class="field-feedback field-feedback--error">{{ emailError }}</p>
         }
 
-        <app-text-field
+        <app-form-field
           inputId="login-password"
           label="Clave"
           placeholder="Ingresá tu clave"
@@ -44,7 +44,7 @@
             <ion-icon name="eye-outline" aria-hidden="true" class="h-6 w-6"></ion-icon>
             }
           </button>
-        </app-text-field>
+        </app-form-field>
         @if (shouldShowPasswordError) {
         <p class="field-feedback field-feedback--error">{{ passwordError }}</p>
         }

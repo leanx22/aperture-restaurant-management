@@ -7,7 +7,7 @@ import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { Router } from '@angular/router';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
-import { TextFieldComponent } from 'src/app/shared/ui/text-field/text-field.component';
+import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { LOGIN_QUICK_PROFILES, QuickProfile } from './login-profiles';
 import { addIcons } from 'ionicons';
 import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutline, personOutline } from 'ionicons/icons';
@@ -24,7 +24,7 @@ import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutl
     IonIcon,
     CommonModule,
     AuthShellComponent,
-    TextFieldComponent,
+    FormFieldComponent,
     PrimaryButtonComponent,
   ]
 })
