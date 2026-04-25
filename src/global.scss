@@ -140,3 +140,28 @@ ion-card,
         color: var(--app-text-muted);
     }
 }
+
+// Loading modal overlay
+ion-modal.loading-modal-overlay {
+    --background: transparent;
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+    --box-shadow: none;
+
+    &::part(backdrop) {
+        background: rgba(25, 38, 48, 0.6);
+        opacity: 1;
+        animation: fadeIn 220ms ease-out;
+    }
+
+    &::part(content) {
+        background: transparent;
+        animation: fadeIn 220ms ease-out;
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
