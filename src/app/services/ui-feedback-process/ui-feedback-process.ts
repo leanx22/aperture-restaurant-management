@@ -9,21 +9,17 @@ import { ModalStatusComponent } from 'src/app/components/modal-status/modal-stat
 export class UiFeedbackProcess {
 constructor(
     private modalCtrl: ModalController,
-    private toastCtrl : ToastController    
+    private toastCtrl : ToastController
   ) {}
 
   async openModal() {
       const modal = await this.modalCtrl.create({
         component: ModalStatusComponent,
-        cssClass: 'custom-modal-fit', 
+        cssClass: 'loading-modal-overlay',
+        backdropDismiss: false,
+        showBackdrop: true,
+        animated: false,
       });
-
-      // Esto le dice al contenedor (fuera de tu componente) que escuche al contenido
-      const modalElement = (modal as any);
-      modalElement.style.setProperty('--height', 'auto');
-      modalElement.style.setProperty('--width', 'auto');
-      modalElement.style.setProperty('--border-radius', '16px');
-      
 
       await modal.present();
       return modal;
@@ -38,7 +34,7 @@ constructor(
       message: message,
       duration: timeMs,
       color: color,
-      position: 'top', 
+      position: 'top',
       buttons: [
         {
           text: 'OK',
@@ -64,7 +60,7 @@ constructor(
     this.closeModal()
     this.triggerErrorHaptic("medium");
     this.toastMessage(message, "danger", 6000);
-}  
+}
 
   async notifySucess(message: string){
     this.closeModal()
