@@ -9,7 +9,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "android-dev": "ng build && npx cap sync android && npx cap open android"
   },
   "private": true,
   "dependencies": {
@@ -23,14 +24,18 @@
     "@angular/router": "^20.0.0",
     "@capacitor/android": "^8.3.0",
     "@capacitor/app": "8.1.0",
+    "@capacitor/camera": "^8.1.0",
     "@capacitor/core": "8.3.0",
+    "@capacitor/device": "^8.0.2",
     "@capacitor/haptics": "8.0.2",
     "@capacitor/keyboard": "8.0.2",
     "@capacitor/splash-screen": "^8.0.1",
     "@capacitor/status-bar": "8.0.2",
     "@ionic/angular": "^8.0.0",
     "@supabase/supabase-js": "^2.101.1",
+    "capacitor-plugin-scanbot-barcode-scanner-sdk": "^8.0.0",
     "ionicons": "^7.0.0",
+    "onesignal-cordova-plugin": "^5.3.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"

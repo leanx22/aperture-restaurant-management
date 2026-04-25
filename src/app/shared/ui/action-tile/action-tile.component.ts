@@ -1,7 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline } from 'ionicons/icons';
+import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline, 
+  peopleOutline, 
+  gridOutline, 
+  personAddOutline, 
+  barChartOutline, 
+  pinOutline,
+  beerOutline,
+  pizzaOutline} from 'ionicons/icons';
 
 @Component({
   selector: 'app-action-tile',
@@ -15,6 +22,14 @@ export class ActionTileComponent {
   @Output() pressed = new EventEmitter<void>();
 
   constructor() {
-    addIcons({ menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline });
+    addIcons({ menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline,
+      peopleOutline,     
+      gridOutline,       
+      personAddOutline,  
+      barChartOutline,
+      pinOutline,
+      beerOutline,
+      pizzaOutline
+     });
   }
 }

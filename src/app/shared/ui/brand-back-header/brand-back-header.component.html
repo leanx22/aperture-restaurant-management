@@ -1,0 +1,11 @@
+<div class="brand-back-header">
+  <ion-button fill="clear" class="brand-back-header__button" [attr.aria-label]="backAriaLabel" (click)="goBack()">
+    <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+  </ion-button>
+
+  <div class="brand-back-header__logo-wrap">
+    <img [src]="logoSrc" [alt]="logoAlt" class="brand-back-header__logo" />
+  </div>
+
+  <div class="brand-back-header__spacer" aria-hidden="true"></div>
+</div>

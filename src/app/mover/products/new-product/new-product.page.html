@@ -1,0 +1,33 @@
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header [backRoute]="backRoute"></app-brand-back-header>
+    </div>
+
+    <section class="new-product-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
+      <header class="new-product-header mb-4 text-center">
+        <p class="app-eyebrow app-text-primary text-[0.7rem]">{{ pageContext.eyebrow }}</p>
+        @if (pageContext.title) {
+        <h2 class="app-text mt-2 mb-0 text-[1.72rem] leading-none font-extrabold tracking-[-0.045em]">
+          {{ pageContext.title }}
+        </h2>
+        }
+        @if (pageContext.subtitle) {
+        <p class="app-text-muted mt-2 mb-0 text-[0.92rem]">{{ pageContext.subtitle }}</p>
+        }
+      </header>
+
+      <app-product-form
+        class="block min-h-0 flex-1"
+        [entityLabel]="pageContext.entityLabel"
+        [typeSelectorLabel]="pageContext.typeSelectorLabel"
+        [typeOptions]="pageContext.typeOptions"
+        [fixedType]="pageContext.fixedType"
+      />
+    </section>
+  </app-auth-shell>
+</ion-content>

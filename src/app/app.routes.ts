@@ -4,22 +4,108 @@ import { publicGuard } from './guards/public-guard';
 
 export const routes: Routes = [
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
-    canActivate:[authenticationGuard]
-  },
-  {
-     path: '',
-     redirectTo: 'fake-splash',
-     pathMatch: 'full',
-   },
-  {
-    path: 'login',
-    loadComponent: () => import('./auth/login/login.page').then( m => m.LoginPage),
-    canActivate:[publicGuard]
+    path: '',
+    redirectTo: 'fake-splash',
+    pathMatch: 'full',
   },
   {
     path: 'fake-splash',
-    loadComponent: () => import('./fake-splash/fake-splash.page').then( m => m.FakeSplashPage)
+    loadComponent: () => import('./pages/fake-splash/fake-splash.page').then(m => m.FakeSplashPage)
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login.page').then(m => m.LoginPage),
+    canActivate: [publicGuard] 
+  },
+  {
+    path: 'client-register',
+    loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+  }
+  ,
+  
+  // --- SECCIÓN ADMINISTRATIVA ---
+  {
+    path: 'admin',
+    canActivate: [authenticationGuard],
+    data: { roles: ['dueño', 'supervisor'] }, 
+    children: [
+      {
+        path: '', 
+        loadComponent: () => import('./pages/admin/admin.page').then(m => m.AdminPage)
+      },
+      {
+        path: 'alta-empleado',
+        loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+      },
+      {
+        path: 'aprobar-clientes',
+        loadComponent: () => import('./features/pending-customers/pending-customers.page').then( m => m.PendingCustomersPage)
+      },
+      {
+        path: 'mesas',
+        loadComponent: () => import('./features/table-management/table-management.page').then( m => m.TableManagementPage)
+      }
+    ]
+  },
+
+  // --- SECCIÓN EMPLEADOS ---
+  {
+    path: 'metre',
+    canActivate: [authenticationGuard],
+    data: { roles: ['metre'] },
+      children: [
+        {
+        path: '', 
+        loadComponent: () => import('./pages/metre/metre.page').then(m => m.MetrePage)
+        },
+        {
+        path: 'crear-cliente',
+        loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+        }
+      ]
+  },
+  {
+    path: 'mozo',
+    canActivate: [authenticationGuard],
+    data: { roles: ['mozo'] },
+    loadComponent: () => import('./pages/mozo/mozo.page').then(m => m.MozoPage)
+  },
+  {
+    path: 'cocinero',
+    canActivate: [authenticationGuard],
+    data: { roles: ['cocinero'] },
+    children:[
+      {
+        path:'',
+        loadComponent: () => import('./pages/cocinero/cocinero.page').then(m => m.CocineroPage),
+      },
+      {
+        path:'new-product',
+        loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
+      }
+    ]
+  },
+  {
+    path: 'cantinero',
+    canActivate: [authenticationGuard],
+    data: { roles: ['cantinero'] },
+    children:[
+      {
+        path:'',
+        loadComponent: () => import('./pages/cantinero/cantinero.page').then(m => m.CantineroPage)
+      },
+      {
+        path:'new-product',
+        loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
+      }
+    ]
+  },
+
+  // --- SECCIÓN CLIENTES ---
+  {
+    path: 'cliente',
+    canActivate: [authenticationGuard],
+    data: { roles: ['cliente', 'invitado'] },
+    loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
   },
 ];

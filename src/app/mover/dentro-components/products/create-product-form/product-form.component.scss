@@ -1,0 +1,61 @@
+@use '../../../../../theme/breakpoints' as bp;
+
+:host { display: block; flex: 1; min-height: 0; }
+
+.product-form { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0.34rem; }
+.product-form__section { min-height: 0; }
+.product-form__actions { display: flex; flex-direction: column; flex-shrink: 0; gap: 0.1rem; margin-top: auto; padding-top: 0.35rem; }
+.product-form__section--photos { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.product-form__metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+
+:host ::ng-deep app-primary-button .primary-button::part(native) { min-height: 3.5rem; }
+
+.product-type-selector { margin: 0 0 0.08rem; padding: 0; border: 0; }
+.product-type-selector__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.25em; padding: 0; border-radius: 1rem; background: rgba(255, 255, 255, 0.2); }
+
+.product-type-chip {
+  min-height: 2.55rem; padding: 0.35rem 0.6rem;
+  border: 1px solid transparent; border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.52); color: var(--app-text);
+  font-size: 0.88rem; font-weight: 800;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+.product-type-chip:hover, .product-type-chip:focus-visible {
+  border-color: rgba(var(--app-primary-rgb), 0.26);
+  box-shadow: 0 12px 24px -20px rgba(var(--app-primary-rgb), 0.28);
+  outline: none; transform: translateY(-1px);
+}
+.product-type-chip--active {
+  border-color: rgba(var(--app-primary-rgb), 0.3);
+  background: var(--app-surface-raised);
+  box-shadow: 0 12px 24px -22px rgba(var(--app-primary-rgb), 0.24);
+  color: var(--app-primary);
+}
+
+.field-feedback, .auth-feedback { margin: -0.22rem 0 0.32rem 0.35rem; font-size: 0.76rem; line-height: 1.4; }
+.field-feedback--error, .auth-feedback--error { color: #b14f5f; }
+.auth-feedback--success { color: #3f7758; }
+.auth-feedback--hint { color: var(--app-text-muted); }
+
+@media (max-width: bp.$app-mobile-max-width) {
+  .product-form { gap: 0.28rem; }
+  .product-form__metrics { gap: 0.42rem; }
+  .product-type-chip { min-height: 2.35rem; font-size: 0.84rem; }
+  :host ::ng-deep app-primary-button .primary-button::part(native) { min-height: 3.2rem; }
+}
+
+@media (max-width: bp.$app-mobile-max-width) and (max-height: bp.$app-low-height-max) {
+  .product-form { gap: 0.15rem; }
+  .product-form > .flex { gap: 0.35rem !important; }
+  .product-form__metrics { gap: 0.32rem; }
+  .product-type-selector { margin-bottom: 0.02rem; }
+  .product-type-chip { min-height: 2.05rem; padding-inline: 0.4rem; border-radius: 0.72rem; font-size: 0.8rem; }
+  .product-form__actions { padding-top: 0.15rem; }
+  .field-feedback, .auth-feedback { margin: -0.14rem 0 0.24rem 0.3rem; font-size: 0.7rem; }
+  :host ::ng-deep .photo-empty-copy { margin-bottom: 0; }
+  :host ::ng-deep app-primary-button .primary-button::part(native) { min-height: 3rem; }
+}
+
+@media (max-width: bp.$app-mobile-max-width) and (max-height: 700px) {
+  :host ::ng-deep .photo-empty-copy { display: none; }
+}

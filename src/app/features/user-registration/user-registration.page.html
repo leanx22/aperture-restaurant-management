@@ -1,0 +1,206 @@
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header [backRoute]="backRoute"></app-brand-back-header>
+    </div>
+
+    <section class="registration-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
+      <header class="registration-header mb-4 text-center">
+        <p class="app-eyebrow app-text-primary text-[0.7rem]">{{ pageEyebrow }}</p>
+      </header>
+
+      <form
+        [formGroup]="profileForm"
+        (ngSubmit)="onSubmit()"
+        class="registration-form"
+      >
+        <div class="registration-form__fields">
+          <!-- Foto de perfil -->
+          <div class="registration-photo">
+            <button
+              type="button"
+              class="registration-photo__avatar"
+              (click)="takePicture()"
+            >
+              @if (profileForm.get('photo')?.value) {
+              <ion-img
+                class="registration-photo__img"
+                [src]="previewUrl"
+              ></ion-img>
+              } @else {
+              <ion-icon
+                name="camera-outline"
+                class="registration-photo__cam-icon"
+              ></ion-icon>
+              }
+            </button>
+            <p class="m-0 text-[0.72rem] font-semibold app-text-muted">
+              @if (profileForm.get('photo')?.value) {
+              Tocá tu foto para cambiarla
+              } @else {
+              Tocá para sacar tu foto de perfil
+              }
+            </p>
+
+            <app-secondary-button
+              class="w-[100%]"
+              expand="block"
+              (click)="scanQR()"
+            >
+              <div class="flex items-center gap-2 justify-center p-2">
+                <ion-icon
+                  name="qr-code-outline"
+                  class="text-[1.5rem]"
+                ></ion-icon>
+                <span>Escanear DNI</span>
+              </div>
+            </app-secondary-button>
+          </div>
+
+          <!-- Campos de texto -->
+          <div class="flex flex-col gap-3">
+            <div>
+              <app-form-field
+                inputId="reg-firstName"
+                label="Nombres"
+                placeholder="Ej. Martín"
+                [compact]="true"
+                [hasError]="!!getFieldError('firstName')"
+                [value]="profileForm.controls.firstName.value ?? ''"
+                (valueChange)="updateField('firstName', $event)"
+              />
+              @if (getFieldError('firstName')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('firstName') }}</p>
+              }
+            </div>
+
+            <div>
+              <app-form-field
+                inputId="reg-lastName"
+                label="Apellidos"
+                placeholder="Ej. García"
+                [compact]="true"
+                [hasError]="!!getFieldError('lastName')"
+                [value]="profileForm.controls.lastName.value ?? ''"
+                (valueChange)="updateField('lastName', $event)"
+              />
+              @if (getFieldError('lastName')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('lastName') }}</p>
+              }
+            </div>
+
+            <div [ngClass]="showCuil ? 'registration-form__id-row' : ''">
+              <div>
+                <app-form-field
+                  inputId="reg-dni"
+                  label="DNI"
+                  placeholder="Ej. 40123456"
+                  inputmode="numeric"
+                  [compact]="true"
+                  [hasError]="!!getFieldError('dni')"
+                  [value]="profileForm.controls.dni.value ?? ''"
+                  (valueChange)="updateField('dni', $event)"
+                />
+                @if (getFieldError('dni')) {
+                <p class="field-feedback field-feedback--error">{{ getFieldError('dni') }}</p>
+                }
+              </div>
+
+              @if (showCuil) {
+              <div>
+                <app-form-field
+                  inputId="reg-cuil"
+                  label="CUIL"
+                  placeholder="Ej. 20401234561"
+                  inputmode="numeric"
+                  [compact]="true"
+                  [hasError]="!!getFieldError('cuil')"
+                  [value]="profileForm.controls.cuil.value ?? ''"
+                  (valueChange)="updateField('cuil', $event)"
+                />
+                @if (getFieldError('cuil')) {
+                <p class="field-feedback field-feedback--error">{{ getFieldError('cuil') }}</p>
+                }
+              </div>
+              }
+            </div>
+
+            <div>
+              <app-form-field
+                inputId="reg-email"
+                label="Correo electrónico"
+                placeholder="Ej. martin@email.com"
+                type="email"
+                inputmode="email"
+                [compact]="true"
+                [hasError]="!!getFieldError('email')"
+                [value]="profileForm.controls.email.value ?? ''"
+                (valueChange)="updateField('email', $event)"
+              />
+              @if (getFieldError('email')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('email') }}</p>
+              }
+            </div>
+
+            <div>
+              <app-form-field
+                inputId="reg-password"
+                label="Contraseña"
+                placeholder="Mínimo 6 caracteres"
+                [type]="showPassword ? 'text' : 'password'"
+                [compact]="true"
+                [hasTrailingSlot]="true"
+                [hasError]="!!getFieldError('password')"
+                [value]="profileForm.controls.password.value ?? ''"
+                (valueChange)="updateField('password', $event)"
+              >
+                <button
+                  type="button"
+                  field-trailing
+                  class="password-toggle"
+                  (click)="showPassword = !showPassword"
+                >
+                  <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                </button>
+              </app-form-field>
+              @if (getFieldError('password')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('password') }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="registration-form__actions">
+          @if (formMessage) {
+          <p
+            class="auth-feedback"
+            [class.auth-feedback--error]="formMessageType === 'error'"
+            [class.auth-feedback--success]="formMessageType === 'success'"
+          >
+            {{ formMessage }}
+          </p>
+          } @else if (completionHint) {
+          <p class="auth-feedback auth-feedback--hint">
+            {{ completionHint }}
+          </p>
+          }
+
+          <app-primary-button
+            type="submit"
+            [disabled]="isUploading"
+          >
+            @if (isUploading) {
+            Registrando...
+            } @else {
+            {{ submitLabel }}
+            }
+          </app-primary-button>
+        </div>
+      </form>
+    </section>
+  </app-auth-shell>
+</ion-content>

@@ -1,0 +1,152 @@
+<section class="photo-block app-info-panel">
+  <div class="photo-block__header">
+    <div>
+      <legend class="field-label">FOTOS</legend>
+    </div>
+
+    <div class="photo-block__counter app-text-muted">{{ photosPreviews.length }}/3</div>
+  </div>
+
+  @if (photoError) {
+  <p class="field-feedback field-feedback--error field-feedback--static">{{ photoError }}</p>
+  }
+
+  @if (hasPhotoPreview) {
+  <article class="photo-card app-surface">
+    <div
+      class="photo-card__media"
+      [class.photo-card__media--portrait]="activePhotoOrientation === 'portrait'"
+      [class.photo-card__media--square]="activePhotoOrientation === 'square'"
+    >
+      <img
+        [src]="activePhotoPreview"
+        [alt]="'Foto ' + (activePhotoIndex + 1)"
+        class="photo-card__image"
+        (load)="onImageLoad($event)"
+      />
+
+      @if (photosPreviews.length > 1) {
+      <div class="photo-card__pager">
+        <button
+          type="button"
+          class="photo-nav-button"
+          aria-label="Imagen anterior"
+          [disabled]="activePhotoIndex === 0"
+          (click)="previousPhoto.emit()"
+        >
+          <ion-icon
+            name="chevron-back-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </button>
+        <button
+          type="button"
+          class="photo-nav-button"
+          aria-label="Imagen siguiente"
+          [disabled]="activePhotoIndex === photosPreviews.length - 1"
+          (click)="nextPhoto.emit()"
+        >
+          <ion-icon
+            name="chevron-forward-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </button>
+      </div>
+      }
+
+      <button
+        type="button"
+        class="photo-card__remove"
+        aria-label="Eliminar imagen"
+        (click)="removePhoto.emit(activePhotoIndex)"
+      >
+        <ion-icon
+          name="trash-outline"
+          aria-hidden="true"
+        ></ion-icon>
+      </button>
+    </div>
+
+    @if (photosPreviews.length > 1) {
+    <div
+      class="photo-card__dots"
+      aria-hidden="true"
+    >
+      @for (photo of photosPreviews; track $index) {
+      <span
+        class="photo-card__dot"
+        [class.photo-card__dot--active]="$index === activePhotoIndex"
+      ></span>
+      }
+    </div>
+    }
+  </article>
+
+  <div class="photo-actions photo-actions--preview mt-3">
+    <button
+      type="button"
+      class="photo-action-tile"
+      [disabled]="disableAddActions"
+      (click)="takePhoto.emit()"
+    >
+      <span class="photo-action-content">
+        <ion-icon
+          name="camera-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        <span>Cámara</span>
+      </span>
+    </button>
+    <button
+      type="button"
+      class="photo-action-tile"
+      [disabled]="disableAddActions"
+      (click)="selectFromGallery.emit()"
+    >
+      <span class="photo-action-content">
+        <ion-icon
+          name="images-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        <span>Galería</span>
+      </span>
+    </button>
+  </div>
+  } @else {
+  <div class="photo-actions photo-actions--empty mt-2">
+    <button
+      type="button"
+      class="photo-action-tile photo-action-tile--empty"
+      [disabled]="disableAddActions"
+      (click)="takePhoto.emit()"
+    >
+      <span class="photo-action-content photo-action-content--stacked">
+        <ion-icon
+          name="camera-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        <span>Cámara</span>
+      </span>
+    </button>
+    <button
+      type="button"
+      class="photo-action-tile photo-action-tile--empty"
+      [disabled]="disableAddActions"
+      (click)="selectFromGallery.emit()"
+    >
+      <span class="photo-action-content photo-action-content--stacked">
+        <ion-icon
+          name="images-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        <span>Galería</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="photo-empty-copy">
+    <p class="app-text mb-1 text-[0.88rem] font-semibold">Tocá para agregar fotos.</p>
+    <p class="app-text-muted m-0 text-[0.82rem]">Máximo 3 imágenes por producto.</p>
+  </div>
+  }
+</section>

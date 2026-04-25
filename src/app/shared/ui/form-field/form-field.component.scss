@@ -1,0 +1,89 @@
+@use '../../../../theme/breakpoints' as breakpoints;
+
+:host {
+  display: block;
+}
+
+.field-wrap {
+  position: relative;
+}
+
+.field-trailing {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+}
+
+.auth-field {
+  --background: rgba(239, 246, 252, 0.96);
+  --color: var(--app-text);
+  --border-color: rgba(169, 179, 187, 0.24);
+  --highlight-color-focused: transparent;
+  --padding-start: 1.3rem;
+  --inner-padding-end: 1.3rem;
+  --min-height: 6.25rem;
+  margin-bottom: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 14px 28px -24px rgba(42, 52, 58, 0.2);
+  border: 1px solid rgba(169, 179, 187, 0.2);
+}
+
+.auth-field--with-trailing {
+  --inner-padding-end: 4.8rem;
+}
+
+.auth-field ion-input {
+  --color: var(--app-text);
+  --placeholder-color: #a6afb6;
+  --placeholder-opacity: 1;
+  font-size: 1.1rem;
+}
+
+.auth-field--compact {
+  --min-height: 3.7rem;
+  margin-bottom: 1rem;
+}
+
+.auth-field--compact ion-input {
+  font-size: 1rem;
+}
+
+.field-label--error { color: var(--app-danger); }
+
+.auth-field--error {
+  border-color: rgba(191, 90, 103, 0.4);
+  box-shadow: 0 0 0 1px rgba(191, 90, 103, 0.1) inset, 0 14px 28px -24px rgba(191, 90, 103, 0.2);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+@media (max-width: breakpoints.$app-mobile-max-width) {
+  .auth-field {
+    --min-height: 4.8rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .field-trailing {
+    right: 0.8rem;
+  }
+
+  .auth-field--compact {
+    --min-height: 3.35rem;
+    margin-bottom: 0.8rem;
+  }
+}
+
+@media (max-width: breakpoints.$app-mobile-max-width) and (max-height: breakpoints.$app-low-height-max) {
+  .auth-field--compact {
+    --min-height: 2.8rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .auth-field--compact ion-input {
+    font-size: 0.95rem;
+  }
+}

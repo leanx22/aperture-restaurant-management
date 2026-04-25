@@ -1,0 +1,34 @@
+<label class="field-label" [class.field-label--error]="hasError" [for]="inputId">{{ label }}</label>
+
+<div class="field-wrap" [class.field-wrap--with-trailing]="hasTrailingSlot">
+  <ion-item
+    class="auth-field"
+    [class.auth-field--with-trailing]="hasTrailingSlot"
+    [class.auth-field--compact]="compact"
+    [class.auth-field--error]="hasError"
+    lines="none"
+  >
+    <ion-input
+      [id]="inputId"
+      [value]="value"
+      [ariaLabel]="label"
+      [placeholder]="placeholder"
+      [type]="type"
+      [inputmode]="inputmode"
+      [min]="min"
+      [max]="max"
+      [step]="step"
+      [disabled]="disabled"
+      (ionInput)="onInput($event)"
+      (ionFocus)="onFocus()"
+      (ionBlur)="onBlur()"
+    >
+    </ion-input>
+  </ion-item>
+
+  @if (hasTrailingSlot) {
+  <div class="field-trailing">
+    <ng-content select="[field-trailing]"></ng-content>
+  </div>
+  }
+</div>

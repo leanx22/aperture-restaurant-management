@@ -5,9 +5,11 @@ import { IonButton } from '@ionic/angular/standalone';
   selector: 'app-primary-button',
   templateUrl: './primary-button.component.html',
   styleUrl: './primary-button.component.scss',
-  imports: [IonButton]
+  imports: [IonButton],
+  standalone: true
 })
 export class PrimaryButtonComponent {
   @Input() type: 'button' | 'submit' = 'button';
   @Input() expand: 'block' | 'full' | undefined = 'block';
+  @Input() disabled = false;
 }
