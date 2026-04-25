@@ -4,6 +4,7 @@ import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angula
 import { ProductData } from 'src/app/mover/products/new-product/productData';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { ProductService } from 'src/app/services/products/product-service';
+import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { PhotoUploadPanelComponent } from 'src/app/shared/ui/photo-upload-panel/photo-upload-panel.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
@@ -27,6 +28,7 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
   private fb = inject(NonNullableFormBuilder);
   private cameraService = inject(CameraService);
   private productService = inject(ProductService);
+  private reportService = inject(UiFeedbackProcess);
 
   @Input() entityLabel = 'producto';
   @Input() typeSelectorLabel = 'Tipo de producto';
@@ -328,17 +330,20 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
     if(!this.productForm.valid){
       this.productForm.markAllAsTouched();
       this.showFormMessage('error', 'Revisá los campos marcados antes de guardar.');
+      this.reportService.triggerErrorHaptic('medium');
       return;
     }
 
     if(this.photos.length < 3){
       this.showFormMessage('error', `Necesitás cargar exactamente 3 fotos para dar de alta ${this.entityWithArticle}.`);
+      this.reportService.triggerErrorHaptic('medium');
       return;
     }
 
     if(this.isUploading) return;
 
     this.isUploading = true;
+    await this.reportService.openModal();
 
     const rawData = this.productForm.getRawValue();
     const newProduct:ProductData = {
@@ -352,11 +357,11 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
 
     const result = await this.productService.createProduct(newProduct);
     if(result.success){
-      this.showFormMessage('success', `Se dio de alta ${this.entityWithArticle} ${newProduct.name}.`);
+      this.reportService.notifySucess(`Se dio de alta ${this.entityWithArticle} ${newProduct.name}.`);
       this.resetForm();
       this.clearPhotosMemory();
     }else{
-      this.showFormMessage('error', `No se pudo dar de alta ${this.entityWithArticle}: ${result.error}`);
+      this.reportService.notifyError(`No se pudo dar de alta ${this.entityWithArticle}: ${result.error}`);
     }
 
     this.isUploading = false;
