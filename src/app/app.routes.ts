@@ -27,7 +27,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [authenticationGuard],
-    data: { roles: ['admin', 'supervisor'] }, 
+    data: { roles: ['dueño', 'supervisor'] }, 
     children: [
       {
         path: '', 

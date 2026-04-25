@@ -18,7 +18,7 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     pass: 'Aperture2026!',
     displayName: 'Dueño',
     initials: 'DU',
-    imagePath: 'assets/avatars/staff_avatar.png',
+    imagePath: 'assets/avatars/staff_dueño.webp',
     variant: 'photo',
     selected: false
   },
@@ -29,7 +29,7 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     pass: 'Aperture2026!',
     displayName: 'Supervisor',
     initials: 'SU',
-    imagePath: 'assets/avatars/staff_avatar.png',
+    imagePath: 'assets/avatars/staff_supervisor.webp',
     variant: 'photo',
     selected: false
   },
@@ -61,7 +61,7 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     pass: 'Aperture2026!',
     displayName: 'Mozo',
     initials: 'MO',
-    imagePath: 'assets/avatars/staff_avatar.png',
+    imagePath: 'assets/avatars/staff_mesero.webp',
     variant: 'photo',
     selected: false
   },
@@ -72,7 +72,7 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     pass: 'Aperture2026!',
     displayName: 'Metré',
     initials: 'ME',
-    imagePath: 'assets/avatars/staff_avatar.png',
+    imagePath: 'assets/avatars/staff_metre.webp',
     variant: 'photo',
     selected: false
   },
@@ -83,7 +83,7 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     pass: 'Aperture2026!',
     displayName: 'Cantinero',
     initials: 'CN',
-    imagePath: 'assets/avatars/staff_avatar.png',
+    imagePath: 'assets/avatars/stapp_cantinero.webp',
     variant: 'photo',
     selected: false
   },
@@ -94,8 +94,10 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     pass: '123456',
     displayName: 'Cocinero',
     initials: 'MG',
-    imagePath: 'assets/avatars/staff_avatar.png',
+    imagePath: 'assets/avatars/staff_cocinero.webp',
     variant: 'photo',
     selected: false
   }
 ];
+
+
