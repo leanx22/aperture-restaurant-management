@@ -55,15 +55,21 @@
   }
 
   :host ::ng-deep .auth-shell-body {
-    padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  :host ::ng-deep .login-stage {
+    height: 100dvh;
+    min-height: 0 !important;
+    padding-bottom: 0.4rem;
   }
 
   .new-product-shell {
-    padding: 0.58rem 0.58rem calc(env(safe-area-inset-bottom, 0px) + 0.34rem);
+    padding: 0.45rem 0.58rem calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
     border-radius: 1rem;
   }
 
   .new-product-header {
-    margin-bottom: 0.22rem;
+    margin-bottom: 0.15rem;
   }
 }

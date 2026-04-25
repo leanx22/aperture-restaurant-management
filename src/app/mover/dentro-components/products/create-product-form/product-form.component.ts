@@ -127,6 +127,20 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
     return this.productForm.valid && this.photos.length === 3 && !this.isUploading;
   }
 
+  get completionHint(): string {
+    const missing: string[] = [];
+    const controls = this.productForm.controls;
+
+    if (!controls.name.value || controls.name.value.length < 3) missing.push('nombre');
+    if (!controls.price.value || controls.price.value < 1) missing.push('precio');
+    if (!controls.prepTime.value || controls.prepTime.value < 1) missing.push('tiempo');
+    if (!controls.description.value || controls.description.value.length < 3) missing.push('descripción');
+    if (this.photos.length < 3) missing.push(`${3 - this.photos.length} foto${this.photos.length === 2 ? '' : 's'}`);
+
+    if (missing.length === 0) return '';
+    return `Falta: ${missing.join(', ')}.`;
+  }
+
   get remainingPhotosCount(): number {
     return Math.max(0, 3 - this.photos.length);
   }

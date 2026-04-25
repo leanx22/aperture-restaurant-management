@@ -42,14 +42,14 @@
           <div>
             <app-form-field
               inputId="product-price"
-              label="Precio"
-              placeholder="0"
+              label="Precio ($)"
+              placeholder="Ej. 1500"
               type="number"
               inputmode="decimal"
               [compact]="true"
               [min]="1"
               [step]="1"
-              [value]="productForm.controls.price.value.toString()"
+              [value]="productForm.controls.price.value ? productForm.controls.price.value.toString() : ''"
               (valueChange)="updateField('price', $event)"
             />
             @if (getControlError('price')) {
@@ -60,14 +60,14 @@
           <div>
             <app-form-field
               inputId="product-prep-time"
-              label="Tiempo"
-              placeholder="0"
+              label="Tiempo (min)"
+              placeholder="Ej. 15"
               type="number"
               inputmode="numeric"
               [compact]="true"
               [min]="1"
               [step]="1"
-              [value]="productForm.controls.prepTime.value.toString()"
+              [value]="productForm.controls.prepTime.value ? productForm.controls.prepTime.value.toString() : ''"
               (valueChange)="updateField('prepTime', $event)"
             />
             @if (getControlError('prepTime')) {
@@ -118,6 +118,10 @@
       [class.auth-feedback--success]="formMessageType === 'success'"
     >
       {{ formMessage }}
+    </p>
+    } @else if (completionHint) {
+    <p class="auth-feedback auth-feedback--hint">
+      {{ completionHint }}
     </p>
     }
 
