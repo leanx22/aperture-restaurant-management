@@ -1,10 +1,11 @@
-<label class="field-label" [for]="inputId">{{ label }}</label>
+<label class="field-label" [class.field-label--error]="hasError" [for]="inputId">{{ label }}</label>
 
 <div class="field-wrap" [class.field-wrap--with-trailing]="hasTrailingSlot">
   <ion-item
     class="auth-field"
     [class.auth-field--with-trailing]="hasTrailingSlot"
     [class.auth-field--compact]="compact"
+    [class.auth-field--error]="hasError"
     lines="none"
   >
     <ion-input
