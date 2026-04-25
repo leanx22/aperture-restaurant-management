@@ -37,6 +37,14 @@
   font-size: 1rem;
 }
 
+.field-label--error { color: var(--app-danger); }
+
+.auth-field--error {
+  border-color: rgba(191, 90, 103, 0.4);
+  box-shadow: 0 0 0 1px rgba(191, 90, 103, 0.1) inset, 0 14px 28px -24px rgba(191, 90, 103, 0.2);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
 @media (max-width: breakpoints.$app-mobile-max-width) {
   .auth-field {
     --min-height: 8.9rem;

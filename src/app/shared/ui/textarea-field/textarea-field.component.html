@@ -1,6 +1,6 @@
-<label class="field-label" [for]="inputId">{{ label }}</label>
+<label class="field-label" [class.field-label--error]="hasError" [for]="inputId">{{ label }}</label>
 
-<ion-item class="auth-field auth-field--multiline" [class.auth-field--compact]="compact" lines="none">
+<ion-item class="auth-field auth-field--multiline" [class.auth-field--compact]="compact" [class.auth-field--error]="hasError" lines="none">
   <ion-textarea
     [id]="inputId"
     [value]="value"

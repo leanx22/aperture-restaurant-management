@@ -16,6 +16,7 @@ export class TextareaFieldComponent {
   @Input() rows = 5;
   @Input() disabled = false;
   @Input() compact = false;
+  @Input() hasError = false;
   @Output() valueChange = new EventEmitter<string>();
   @Output() focused = new EventEmitter<void>();
   @Output() blurred = new EventEmitter<void>();
