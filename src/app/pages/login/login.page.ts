@@ -29,7 +29,7 @@ import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutl
   ]
 })
 export class LoginPage implements OnInit, OnDestroy {
-
+  
   private supabaseService = inject(SupaAuthService);
   private router = inject(Router);
   private zone = inject(NgZone);
@@ -38,6 +38,12 @@ export class LoginPage implements OnInit, OnDestroy {
 
   constructor() {
     addIcons({ eyeOutline, eyeOffOutline, peopleOutline, closeOutline, chevronDownOutline, personOutline });
+  }
+  
+  registerRedirect() {
+    this.zone.run(() => {
+    this.router.navigate(['/client-register']);
+  });
   }
 
   preProfiles: QuickProfile[] = LOGIN_QUICK_PROFILES;
