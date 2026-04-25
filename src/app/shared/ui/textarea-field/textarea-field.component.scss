@@ -51,11 +51,13 @@
 
 @media (max-width: breakpoints.$app-mobile-max-width) and (max-height: breakpoints.$app-low-height-max) {
   .auth-field--compact {
-    --min-height: 5.35rem;
-    margin-bottom: 0.6rem;
+    --min-height: 4.2rem;
+    margin-bottom: 0.45rem;
   }
 
   .auth-field--compact ion-textarea {
+    --padding-top: 0.7rem;
+    --padding-bottom: 0.7rem;
     font-size: 0.95rem;
   }
 }

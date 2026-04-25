@@ -71,8 +71,8 @@
 
 @media (max-width: breakpoints.$app-mobile-max-width) and (max-height: breakpoints.$app-low-height-max) {
   .auth-field--compact {
-    --min-height: 3rem;
-    margin-bottom: 0.6rem;
+    --min-height: 2.8rem;
+    margin-bottom: 0.4rem;
   }
 
   .auth-field--compact ion-input {
