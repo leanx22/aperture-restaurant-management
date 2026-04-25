@@ -2,8 +2,9 @@ import { Component, inject, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonFab, IonFabButton, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonFab, IonFabButton, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { Router } from '@angular/router';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
@@ -28,9 +29,10 @@ import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutl
     PrimaryButtonComponent,
   ]
 })
-export class LoginPage implements OnInit, OnDestroy {
+export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
   
   private supabaseService = inject(SupaAuthService);
+  private reportService = inject(UiFeedbackProcess);
   private router = inject(Router);
   private zone = inject(NgZone);
   private keyboardShowListener?: Promise<PluginListenerHandle>;
@@ -40,6 +42,18 @@ export class LoginPage implements OnInit, OnDestroy {
     addIcons({ eyeOutline, eyeOffOutline, peopleOutline, closeOutline, chevronDownOutline, personOutline });
   }
   
+  ionViewWillEnter() {
+    this.inputEmail = '';
+    this.inputPassword = '';
+    this.selectedProfileUsername = '';
+    this.passwordVisible = false;
+    this.emailTouched = false;
+    this.passwordTouched = false;
+    this.submitAttempted = false;
+    this.authErrorMessage = '';
+    this.quickProfilesOpen = false;
+  }
+
   registerRedirect() {
     this.zone.run(() => {
     this.router.navigate(['/client-register']);
@@ -182,8 +196,11 @@ export class LoginPage implements OnInit, OnDestroy {
     this.authErrorMessage = '';
 
     if (!this.formIsValid) {
+      this.reportService.triggerErrorHaptic('medium');
       return;
     }
+
+    await this.reportService.openModal();
 
     try {
       const { data, error } = await this.supabaseService.login(this.inputEmail, this.inputPassword);
@@ -191,23 +208,27 @@ export class LoginPage implements OnInit, OnDestroy {
       if (error) {
         console.error('Error de inicio de sesion:', error.message);
         this.authErrorMessage = 'No pudimos iniciar sesión con esos datos.';
+        await this.reportService.closeModal();
+        this.reportService.triggerErrorHaptic('medium');
         return;
       }
 
       const role = data.user?.user_metadata?.['role'];
-      
+
       if (!role) {
         console.warn('Usuario sin rol definido');
-        // this.router.navigate(['/home']);
+        await this.reportService.closeModal();
         return;
       }
 
-      // Redirección dinámica basada en el rol
+      await this.reportService.closeModal();
       const targetRoute = this.getRouteByRole(role);
       this.router.navigate([targetRoute]);
     } catch (error) {
       console.error('No se pudo iniciar sesion:', error);
       this.authErrorMessage = 'No pudimos iniciar sesión en este momento.';
+      await this.reportService.closeModal();
+      this.reportService.triggerErrorHaptic('medium');
     }
   }
 
