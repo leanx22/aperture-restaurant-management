@@ -131,7 +131,7 @@
 
     <app-primary-button
       type="submit"
-      [disabled]="!canSubmit"
+      [disabled]="isUploading"
     >
       @if (isUploading) {
       Guardando {{ currentEntityLabel }}...
