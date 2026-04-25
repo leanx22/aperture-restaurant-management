@@ -192,6 +192,7 @@ export class UserRegistrationPage implements OnDestroy {
   async onSubmit() {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
+      this.reportService.triggerErrorHaptic('medium');
       return;
     }
 

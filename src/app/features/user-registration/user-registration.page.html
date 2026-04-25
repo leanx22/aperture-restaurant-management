@@ -66,6 +66,7 @@
                   label="Nombre"
                   placeholder="Ej. Martín"
                   [compact]="true"
+                  [hasError]="!!getFieldError('firstName')"
                   [value]="profileForm.controls.firstName.value ?? ''"
                   (valueChange)="updateField('firstName', $event)"
                 />
@@ -80,6 +81,7 @@
                   label="Apellido"
                   placeholder="Ej. García"
                   [compact]="true"
+                  [hasError]="!!getFieldError('lastName')"
                   [value]="profileForm.controls.lastName.value ?? ''"
                   (valueChange)="updateField('lastName', $event)"
                 />
@@ -97,6 +99,7 @@
                   placeholder="Ej. 40123456"
                   inputmode="numeric"
                   [compact]="true"
+                  [hasError]="!!getFieldError('dni')"
                   [value]="profileForm.controls.dni.value ?? ''"
                   (valueChange)="updateField('dni', $event)"
                 />
@@ -113,6 +116,7 @@
                   placeholder="Ej. 20401234561"
                   inputmode="numeric"
                   [compact]="true"
+                  [hasError]="!!getFieldError('cuil')"
                   [value]="profileForm.controls.cuil.value ?? ''"
                   (valueChange)="updateField('cuil', $event)"
                 />
@@ -131,6 +135,7 @@
                 type="email"
                 inputmode="email"
                 [compact]="true"
+                [hasError]="!!getFieldError('email')"
                 [value]="profileForm.controls.email.value ?? ''"
                 (valueChange)="updateField('email', $event)"
               />
@@ -147,6 +152,7 @@
                 [type]="showPassword ? 'text' : 'password'"
                 [compact]="true"
                 [hasTrailingSlot]="true"
+                [hasError]="!!getFieldError('password')"
                 [value]="profileForm.controls.password.value ?? ''"
                 (valueChange)="updateField('password', $event)"
               >
