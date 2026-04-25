@@ -11,6 +11,7 @@ import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.comp
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
 
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { QRManager } from 'src/app/services/qr-manager/qrmanager';
@@ -32,7 +33,8 @@ import { UserService, UserFormData } from 'src/app/services/supabase/user-manage
     AuthShellComponent,
     BrandBackHeaderComponent,
     FormFieldComponent,
-    PrimaryButtonComponent
+    PrimaryButtonComponent,
+    SecondaryButtonComponent
   ]
 })
 export class UserRegistrationPage implements OnDestroy {
@@ -40,7 +42,7 @@ export class UserRegistrationPage implements OnDestroy {
   formTypeUseCase = '';
   isAutoRegisterClient = false;
   isAuthenticated = false;
-  backRoute = '/home';
+  backRoute = '/login';
   formMessage = '';
   formMessageType: 'error' | 'success' | '' = '';
   showPassword = false;
@@ -91,10 +93,6 @@ export class UserRegistrationPage implements OnDestroy {
   // ==============================
   //     Contexto de página
   // ==============================
-
-  get showBackHeader(): boolean {
-    return this.isAuthenticated;
-  }
 
   get pageEyebrow(): string {
     if (this.formTypeUseCase === 'cocinero') return 'Alta de personal';
