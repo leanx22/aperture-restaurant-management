@@ -5,6 +5,7 @@ import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { personCircleOutline } from 'ionicons/icons';
 import { Router } from '@angular/router';
+import { SoundService } from 'src/app/services/sound/sound-service';
 
 @Component({
   selector: 'app-fake-splash',
@@ -19,6 +20,7 @@ import { Router } from '@angular/router';
 })
 export class FakeSplashPage implements OnInit, OnDestroy {
   private router = inject(Router);
+  private soundService = inject(SoundService);
   private revealTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private navigationTimeoutId: ReturnType<typeof setTimeout> | null = null;
   public isLogoImageReady = false;
@@ -42,6 +44,7 @@ export class FakeSplashPage implements OnInit, OnDestroy {
   onImageLoaded() {
     this.revealTimeoutId = setTimeout(() => {
       this.isLogoImageReady = true;
+      this.soundService.playStartupSound();
   
       this.navigationTimeoutId = setTimeout(() => {
         this.router.navigate(['/login'], {replaceUrl: true});
