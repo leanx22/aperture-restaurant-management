@@ -86,5 +86,16 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     imagePath: 'assets/avatars/staff_avatar.png',
     variant: 'photo',
     selected: false
+  },
+  {
+    email: 'martin.garcia.cocinero@gmail.com',
+    name: 'Martin',
+    username: 'Garcia',
+    pass: '123456',
+    displayName: 'Cocinero',
+    initials: 'MG',
+    imagePath: 'assets/avatars/staff_avatar.png',
+    variant: 'photo',
+    selected: false
   }
 ];
