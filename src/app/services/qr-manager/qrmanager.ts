@@ -30,4 +30,22 @@ export class QRManager {
       return null;
     }
   }
+
+  // Ejemplo practico para generar qr:
+
+  // import { QRCodeComponent } from "angularx-qrcode";
+
+  // public myAngularxQrCode: string = "";
+
+  // Agregar a dependencias -> QRCodeComponent
+
+  // constructor () {
+  //   // assign a value
+  //   this.myAngularxQrCode = 'Your QR code data string';
+  // }
+
+  // <qrcode [qrdata]="myAngularxQrCode" [width]="256" [errorCorrectionLevel]="'M'"></qrcode>
+
+
+
 }
