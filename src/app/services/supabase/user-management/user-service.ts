@@ -43,12 +43,24 @@ export class UserService {
           first_name: payload.firstName,
           last_name: payload.lastName,
           dni: payload.dni,
-          cuil: payload.cuil ?? null,
           photo: uploadedFilePath,
           role: payload.role,
         },
       },
     });
+
+    
+    if(payload.cuil){
+      const result = await this.supabase
+      .from('employees')
+      .insert({
+        user_id:data.user?.id,
+        cuil:payload.cuil
+      });
+
+      if(result.error) throw new Error("No se pudo dar de alta como EMPLEADO!");
+
+    }
 
     // Supabase Auth no lanza excepción por errores de validación, devuelve un objeto error
     if (authError) throw authError;
