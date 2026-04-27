@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { GuestRegistrationPayload } from 'src/app/shared/types/user/GuestTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 
 @Injectable({
@@ -53,5 +54,36 @@ export class SupaAuthService {
       console.error('Error decoding JWT:', err);
       return "no_role_defined";
     }
+  }
+
+  /**
+   * Registra un nuevo usuario anónimo, vinculándole un nombre e imagen mediante un trigger en la DB.
+   * @param payload Información necesaria para iniciar como anónimo.
+   * @returns Data de la sesión.
+   */
+  async signInAsGuest(payload: GuestRegistrationPayload){
+    const authResponse = await this.supabase.auth.signInAnonymously({
+      options:{
+        data:{
+          name:payload.name,
+          image_path:payload.image_path
+        }
+      }
+    });
+    if(authResponse.error) throw new Error("Error al intentar iniciar sesión como anónimo.");
+    return authResponse.data;
+  }
+
+  /**
+   * Permite saber si la sesión actual pertenece a un usuario que accedió de forma anónima.
+   * Si no hay ninguna sesión activa, lanza una exception.
+   * @returns TRUE si el usuario es anónimo, FALSE en caso contrario.
+   */
+  async isGuest(){
+    const session = await this.getSession();
+    if(!session) throw new Error("No hay ninguna sesión activa!");
+    
+    if(session.user.is_anonymous) return true;
+    return false;
   }
 }

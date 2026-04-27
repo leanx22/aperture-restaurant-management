@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { createClient } from '@supabase/supabase-js';
-import { environment } from 'src/environments/environment';
 import { SupaStorageService } from '../storage/supa-storage-service';
+import { GuestRegistrationPayload } from 'src/app/shared/types/user/GuestTypes';
+import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 
 
 export interface UserFormData {
@@ -20,11 +20,7 @@ export interface UserFormData {
 })
 export class UserService {
   private SupaStorageService = inject(SupaStorageService); 
-
-  private supabase = createClient(
-    environment.supabaseUrl,
-    environment.supabaseAnonKey
-  );
+  private supabase = inject(SUPABASE_CLIENT);
 
  async signUp(payload: UserFormData, bucketName: string, photoFileName: string) {
   let uploadedFilePath = "";
@@ -80,5 +76,4 @@ export class UserService {
     throw error; 
   }
 }
-
 }    
