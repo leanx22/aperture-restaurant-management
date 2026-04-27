@@ -214,6 +214,8 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
       }
 
       const role = data.user?.user_metadata?.['role'];
+      const test_role = await this.supabaseService.getUserRole();
+      console.log("getUserRole(): ",test_role);
 
       if (!role) {
         console.warn('Usuario sin rol definido');

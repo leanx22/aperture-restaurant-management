@@ -33,4 +33,25 @@ export class SupaAuthService {
     } = await this.supabase.auth.getUser();
     return user;
   }
+
+  /**
+   * Consulta el rol del negocio del usuario al JWT de la sesión.
+   * @returns El rol de negocio del usuario
+   */
+  async getUserRole(){
+    const session = await this.getSession();
+    const accessToken = session?.access_token;
+
+    if(!accessToken) return "no_role_defined";
+
+    try {
+      const payloadBase64 = accessToken.split('.')[1];
+      const decodedJson = atob(payloadBase64);
+      const decodedPayload = JSON.parse(decodedJson);
+      return decodedPayload.app_metadata?.role;     
+    } catch (err) {
+      console.error('Error decoding JWT:', err);
+      return "no_role_defined";
+    }
+  }
 }
