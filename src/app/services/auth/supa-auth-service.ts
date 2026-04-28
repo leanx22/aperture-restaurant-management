@@ -1,13 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { GuestRegistrationPayload } from 'src/app/shared/types/user/GuestTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
+import { NotificationService } from '../notifications/notification-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SupaAuthService {
   private supabase = inject(SUPABASE_CLIENT);
-  
+  private notification = inject(NotificationService);
+
   constructor() { }
 
   async login(email: string, pass: string) {
@@ -21,6 +23,8 @@ export class SupaAuthService {
     try{
       const session = await this.getSession();
       const user = session?.user;
+
+      this.notification.unbindUser();
 
       if(user?.is_anonymous){
         const {error} = await this.supabase.rpc('delete_current_user');

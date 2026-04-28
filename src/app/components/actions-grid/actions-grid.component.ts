@@ -37,7 +37,6 @@ export class ActionsGridComponent{
     try {
       this.soundService.playShutdownSound();
       await this.reportService.openModal();
-      this.notificationService.unbindUser();
       await this.supaAuthService.logOut();
       await this.reportService.closeModal();
       this.router.navigate(["/login"]);

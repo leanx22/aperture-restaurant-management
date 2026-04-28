@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authenticationGuard } from './guards/authentication-guard';
 import { publicGuard } from './guards/public-guard';
+import { notificationGuard } from './guards/notification-guard';
 
 export const routes: Routes = [
   {
@@ -111,5 +112,10 @@ export const routes: Routes = [
     canActivate: [authenticationGuard],
     data: { roles: ['cliente', 'invitado'] },
     loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
+  },
+  {
+    path: 'notification-permission',
+    canActivate: [notificationGuard],
+    loadComponent: () => import('./pages/notification-permission/notification-permission.page').then( m => m.NotificationPermissionPage)
   }
 ];

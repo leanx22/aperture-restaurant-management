@@ -222,15 +222,8 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         return;
       }
 
-      if(await this.supabaseService.isGuest()){
-        this.router.navigate(['/cliente']);
-        await this.reportService.closeModal();
-        return;
-      }
-
       await this.reportService.closeModal();
-      const targetRoute = this.getRouteByRole(role);
-      this.router.navigate([targetRoute]);
+      this.router.navigate(["/notification-permission"]);
     } catch (error) {
       console.error('No se pudo iniciar sesion:', error);
       this.authErrorMessage = 'No pudimos iniciar sesión en este momento.';
@@ -238,25 +231,4 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
       this.reportService.triggerErrorHaptic('medium');
     }
   }
-
-  private getRouteByRole(role: string): string {
-      switch (role) {
-        case 'admin':
-        case 'supervisor':
-          return '/admin';
-        case 'metre':
-          return '/metre';
-        case 'mozo':
-          return '/mozo';
-        case 'cocinero':
-          return '/cocinero';
-        case 'cantinero':
-          return '/cantinero';
-        case 'cliente':
-          return '/cliente'
-        default:
-          console.warn("No se pudo obtener la ruta según el rol "+role+". Intentando redirigir a un lugar seguro.");  
-          return '/home';
-      }
-    }
 }
