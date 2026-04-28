@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authenticationGuard } from './guards/authentication-guard';
 import { publicGuard } from './guards/public-guard';
+import { notificationGuard } from './guards/notification-guard';
 
 export const routes: Routes = [
   {
@@ -20,14 +21,18 @@ export const routes: Routes = [
   {
     path: 'client-register',
     loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+  },
+  {
+    path: 'anon-login',
+    canActivate:[publicGuard],
+    loadComponent: () => import('./pages/anon-login/anon-login.page').then( m => m.AnonLoginPage)
   }
   ,
-  
   // --- SECCIÓN ADMINISTRATIVA ---
   {
     path: 'admin',
     canActivate: [authenticationGuard],
-    data: { roles: ['dueño', 'supervisor'] }, 
+    data: { roles: ['admin', 'supervisor'] }, 
     children: [
       {
         path: '', 
@@ -108,4 +113,9 @@ export const routes: Routes = [
     data: { roles: ['cliente', 'invitado'] },
     loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
   },
+  {
+    path: 'notification-permission',
+    canActivate: [notificationGuard],
+    loadComponent: () => import('./pages/notification-permission/notification-permission.page').then( m => m.NotificationPermissionPage)
+  }
 ];

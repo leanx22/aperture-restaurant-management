@@ -1,0 +1,227 @@
+:host {
+  --c-primary: #006499;
+  --c-primary-light: #64b5f6;
+  --c-surface: #f6fafe;
+  --c-text: #2a343a;
+  --c-text-soft: #566167;
+  --c-white-glass: rgba(255, 255, 255, 0.55);
+  --c-white-border: rgba(255, 255, 255, 0.7);
+}
+
+ion-content.login-content {
+  --background: linear-gradient(145deg, #cce9fb 0%, #64b5f6 55%, #3d9de0 100%);
+}
+
+.login-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 3rem 1.75rem 2.5rem;
+  gap: 2.25rem;
+}
+
+.login-header {
+  text-align: center;
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c-primary);
+    margin: 0 auto 1.25rem;
+    box-shadow: 0 0 0 5px rgba(0, 100, 153, 0.18);
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--c-primary);
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: rgba(42, 52, 58, 0.7);
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.avatar-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.avatar-ring {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+
+.avatar-placeholder {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: var(--c-white-glass);
+  border: 3px solid var(--c-white-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 3.25rem;
+    color: var(--c-primary);
+  }
+}
+
+.avatar-img {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 3px solid var(--c-white-border);
+}
+
+.camera-btn {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  border: 2.5px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+
+  ion-icon {
+    font-size: 1.05rem;
+    color: white;
+    pointer-events: none;
+  }
+
+  &:active {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+}
+
+.avatar-hint {
+  font-size: 0.78rem;
+  color: rgba(42, 52, 58, 0.6);
+  letter-spacing: 0.01em;
+}
+
+.error-text {
+  font-size: 0.78rem;
+  color: rgba(255, 54, 54, 0.842);
+  letter-spacing: 0.01em;
+  font-weight: bold;
+}
+
+.input-group {
+  width: 100%;
+  max-width: 310px;
+
+  label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--c-primary);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.9rem 1.2rem;
+    border-radius: 16px;
+    border: 2px solid var(--c-white-border);
+    background: var(--c-white-glass);
+    font-size: 1.05rem;
+    color: var(--c-text);
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+
+    &::placeholder {
+      color: rgba(86, 97, 103, 0.55);
+    }
+
+    &:focus {
+      border-color: var(--c-primary);
+      background: rgba(255, 255, 255, 0.82);
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.7rem;
+  width: 100%;
+  max-width: 310px;
+}
+
+.btn-back {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.875rem 1.1rem;
+  border-radius: 16px;
+  border: 2px solid var(--c-white-border);
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--c-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+
+  ion-icon {
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  &:active {
+    background: rgba(255, 255, 255, 0.48);
+  }
+}
+
+.btn-primary {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.875rem 1.1rem;
+  border-radius: 16px;
+  border: none;
+  background: var(--c-primary);
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.12s;
+
+  ion-icon {
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  &:active {
+    opacity: 0.82;
+    transform: scale(0.97);
+  }
+}

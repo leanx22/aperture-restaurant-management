@@ -10,8 +10,5 @@ export class AppComponent {
   private notificationService = inject(NotificationService);
   constructor() {
     this.notificationService.initializeNotifications();
-    this.notificationService.requestNotificationPermission().then((result)=>{
-      console.log("Resultado final de permisos: "+result);
-    });
   }
 }

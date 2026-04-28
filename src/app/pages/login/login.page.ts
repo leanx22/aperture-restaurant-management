@@ -213,8 +213,9 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         return;
       }
 
-      const role = data.user?.user_metadata?.['role'];
-
+      const role = await this.supabaseService.getUserRole();
+      console.warn("EL ROL DEL USUARIO ES: "+role);
+      
       if (!role) {
         console.warn('Usuario sin rol definido');
         await this.reportService.closeModal();
@@ -222,8 +223,7 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
       }
 
       await this.reportService.closeModal();
-      const targetRoute = this.getRouteByRole(role);
-      this.router.navigate([targetRoute]);
+      this.router.navigate(["/notification-permission"]);
     } catch (error) {
       console.error('No se pudo iniciar sesion:', error);
       this.authErrorMessage = 'No pudimos iniciar sesión en este momento.';
@@ -231,25 +231,4 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
       this.reportService.triggerErrorHaptic('medium');
     }
   }
-
-  private getRouteByRole(role: string): string {
-      switch (role) {
-        case 'dueño':
-        case 'supervisor':
-          return '/admin';
-        case 'metre':
-          return '/metre';
-        case 'mozo':
-          return '/mozo';
-        case 'cocinero':
-          return '/cocinero';
-        case 'cantinero':
-          return '/cantinero';
-        case 'cliente':
-        case 'anonimo':
-          return '/cliente';
-        default:
-          return '/home'; // Ruta de respaldo
-      }
-    }
 }

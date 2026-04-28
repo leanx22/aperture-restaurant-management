@@ -1,0 +1,49 @@
+<ion-content [fullscreen]="true" class="notif-content">
+
+  <div class="notif-wrapper">
+
+    <!-- Bloque visual superior -->
+    <div class="notif-visual">
+      <div class="pulse-ring ring-3"></div>
+      <div class="pulse-ring ring-2"></div>
+      <div class="pulse-ring ring-1"></div>
+      <div class="icon-circle">
+        <ion-icon name="notifications-outline"></ion-icon>
+      </div>
+      <!-- Badges flotantes decorativos -->
+      <div class="badge badge-left">
+        <span class="badge-dot"></span>
+        <span>Pedido listo</span>
+      </div>
+      <div class="badge badge-right">
+        <span class="badge-dot"></span>
+        <span>Tu mesa está lista</span>
+      </div>
+    </div>
+
+    <!-- Bloque de texto -->
+    <div class="notif-body">
+      <p class="notif-eyebrow">Mantente al tanto</p>
+      <h1 class="notif-title">Activá las<br>notificaciones</h1>
+      <p class="notif-description">
+        Te avisamos cuando tu pedido esté listo, cuando tu mesa esté disponible
+        o sobre cualquier novedad importante. <strong>Sin notificaciones, las funciones de la aplicación pueden verse afectadas.</strong>
+      </p>
+
+    </div>
+
+    <!-- Bloque de acciones -->
+    <div class="notif-actions">
+      <ion-button
+        expand="block"
+        class="btn-primary"
+        (click)="onRequestPermission()"
+      >
+        Activar notificaciones
+        <ion-icon slot="end" name="chevron-forward"></ion-icon>
+      </ion-button>
+    </div>
+
+  </div>
+
+</ion-content>

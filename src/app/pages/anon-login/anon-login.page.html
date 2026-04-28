@@ -1,0 +1,58 @@
+<ion-content class="login-content">
+  <div class="login-wrapper">
+
+    <div class="login-header">
+      <div class="brand-dot"></div>
+      <h1>¡Bienvenido!</h1>
+      <p>Antes de entrar, te vamos a pedir unos datos.</p>
+    </div>
+
+    <div class="avatar-picker">
+      <div class="avatar-ring">
+        @if (selectedImage) {
+          <img [src]="selectedImage" class="avatar-img" alt="Foto de perfil" />
+        } @else {
+          <div class="avatar-placeholder">
+            <ion-icon name="person-outline"></ion-icon>
+          </div>
+        }
+        <button class="camera-btn" (click)="onPickImage()" aria-label="Cambiar foto">
+          <ion-icon name="camera-outline"></ion-icon>
+        </button>
+      </div>
+      @if(imageErrorMessage){
+        <span class="error-text">{{imageErrorMessage}}</span>
+      }@else{
+        <span class="avatar-hint">Tocá para sacarte una foto</span>
+      }
+    </div>
+
+    <div class="input-group">
+      <label for="nameInput">¿Cómo te llamás?</label>
+      <input
+        id="nameInput"
+        type="text"
+        [(ngModel)]="userName"
+        placeholder="Escribí tu nombre..."
+        autocomplete="given-name"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      @if(nameErrorMessage){
+        <span class="error-text">{{nameErrorMessage}}</span>
+      }
+    </div>
+
+    <div class="actions">
+      <button class="btn-back" (click)="onBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        Volver
+      </button>
+      <button class="btn-primary" (click)="onLogin()">
+        ¡Entrar!
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+      </button>
+    </div>
+
+  </div>
+</ion-content>

@@ -10,35 +10,34 @@ export const publicGuard: CanActivateFn = async (route, state) => {
     const session = await supaAuthService.getSession();
     const user = session?.user;
 
-    // 1. Si NO hay usuario, puede entrar libremente (al Login)
-    if (!user) {
-      return true;
-    }
+    //Si no hay una sesión activa, pasa.
+    if (!user) return true;
 
-    // 2. Si HAY usuario, extraemos su rol para sacarlo del Login
-    const role = user.user_metadata?.['role'] || null;
-
-    // 3. Redirección inteligente según el rol
-    // (Dueño y Supervisor)
-    if (role === 'supervisor' || role === 'dueño') {
-      return new RedirectCommand(router.parseUrl('/admin'));
-    }
-
-    // (Clientes)
-    if (role === 'cliente' || role === 'anonimo') {
+    //Si es invitado
+    if (await supaAuthService.isGuest()) {
+      console.warn("El usuario es un invitado.");
       return new RedirectCommand(router.parseUrl('/cliente'));
     }
 
-    // (Empleados: mozo, metre, cocinero, cantinero)
+    //Redirección dependiendo de cada rol.
+    const role = await supaAuthService.getUserRole();
+
+    if (role === 'supervisor' || role === 'admin') {
+      return new RedirectCommand(router.parseUrl('/admin'));
+    }
+
+    if (role === 'cliente') {
+      return new RedirectCommand(router.parseUrl('/cliente'));
+    }
+
     const rolesEmpleados = ['metre', 'mozo', 'cocinero', 'cantinero'];
     if (rolesEmpleados.includes(role)) {
       return new RedirectCommand(router.parseUrl(`/${role}`));
     }
-
-    return true;
-
+    throw new Error("La sesión no cuenta con ningún rol.");
   } catch (error) {
     console.error('Error en Public Guard:', error);
-    return true;
+    return false;
+    //return new RedirectCommand(router.parseUrl('/error'));
   }
 };

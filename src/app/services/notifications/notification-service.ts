@@ -39,25 +39,35 @@ export class NotificationService {
    * las configuraciones de android.
    * @returns Verdadero si los permisos son concedidos o ya fueron aceptados con anterioridad. Falso en caso contrario.
    */
-  async requestNotificationPermission():Promise<boolean>{
+  async requestNotificationPermission(): Promise<boolean> {
     if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
-      return false;
-    }
-    
-    let accepted = await OneSignal.Notifications.getPermissionAsync();
-    if(accepted){
-      console.log("El permiso de notificaciones ya está otorgado.");
-      return accepted;
+      return true;
     }
 
-    const canRequestPermission = await OneSignal.Notifications.canRequestPermission();
-    if(canRequestPermission){
-      accepted = await OneSignal.Notifications.requestPermission(false);
-    }else{
-      console.error("El usuario ya negó muchas veces el permiso. Se debe activar desde configuración del sistema.");
-      accepted = await OneSignal.Notifications.requestPermission(true);
+    // Verificar si ya tiene permisos
+    const alreadyGranted = await OneSignal.Notifications.getPermissionAsync();
+    if (alreadyGranted) {
+      console.log("El permiso de notificaciones ya está otorgado.");
+      return true;
     }
+
+    // canRequestPermission() en Android siempre devuelve true (bug conocido).
+    // requestPermission(true) se encarga internamente de abrir Settings
+    // si el sistema ya no puede mostrar el prompt nativo.
+    const accepted = await OneSignal.Notifications.requestPermission(true);
+    
+    if (!accepted) {
+      console.warn("El usuario denegó el permiso de notificaciones.");
+    }
+
     return accepted;
+  }
+
+  async hasPermissions(): Promise<boolean> {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
+      return true;
+    }
+    return OneSignal.Notifications.getPermissionAsync();
   }
 
   /**
