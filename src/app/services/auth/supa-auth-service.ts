@@ -18,7 +18,23 @@ export class SupaAuthService {
   }
 
   async logOut() {
-    return this.supabase.auth.signOut();
+    try{
+      const session = await this.getSession();
+      const user = session?.user;
+
+      if(user?.is_anonymous){
+        const {error} = await this.supabase.rpc('delete_current_user');
+        if(error) throw new Error('Error al eliminar usuario invitado: '+error.message);
+      }
+
+      return await this.supabase.auth.signOut().catch(()=>{
+        console.warn("Se intenta cerrar la sesión de un usuario inexistente. No queda ninguna sesión activa.");
+      });
+
+    }catch(error){
+      console.error('Error en logOut: ',error);
+      throw error;
+    }
   }
 
   // Metodo menos seguro: retorna la sesion local y refresca si hace falta.

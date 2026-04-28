@@ -213,12 +213,17 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         return;
       }
 
-      const role = data.user?.user_metadata?.['role'];
-      const test_role = await this.supabaseService.getUserRole();
-      console.log("getUserRole(): ",test_role);
-
+      const role = await this.supabaseService.getUserRole();
+      console.warn("EL ROL DEL USUARIO ES: "+role);
+      
       if (!role) {
         console.warn('Usuario sin rol definido');
+        await this.reportService.closeModal();
+        return;
+      }
+
+      if(await this.supabaseService.isGuest()){
+        this.router.navigate(['/cliente']);
         await this.reportService.closeModal();
         return;
       }
@@ -236,7 +241,7 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
 
   private getRouteByRole(role: string): string {
       switch (role) {
-        case 'dueño':
+        case 'admin':
         case 'supervisor':
           return '/admin';
         case 'metre':
@@ -248,10 +253,10 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         case 'cantinero':
           return '/cantinero';
         case 'cliente':
-        case 'anonimo':
-          return '/cliente';
+          return '/cliente'
         default:
-          return '/home'; // Ruta de respaldo
+          console.warn("No se pudo obtener la ruta según el rol "+role+". Intentando redirigir a un lugar seguro.");  
+          return '/home';
       }
     }
 }
