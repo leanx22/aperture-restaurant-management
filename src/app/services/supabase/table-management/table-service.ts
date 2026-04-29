@@ -1,0 +1,140 @@
+import { Injectable, inject } from '@angular/core';
+import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
+import { SupaStorageService } from '../storage/supa-storage-service';
+
+export type TableType = 'vip' | 'standard' | 'low_movility';
+export type TableStateType = 'occupied' | 'waiting' | 'available';
+
+export interface Table {
+  id: number;
+  capacity: number;
+  table_type: TableType;
+  table_state_type: TableStateType;
+  photo: string; // En la DB siempre es string (la ruta)
+}
+
+export interface TableCreateRequest extends Omit<Table, 'photo'> {
+  photo: Blob; 
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TableService {
+  private supabase = inject(SUPABASE_CLIENT);
+  private supaStorageService = inject(SupaStorageService);
+  private productsTableName = "tables"
+  private uploadedFilePath = "";
+  
+  async createNewTable(request: TableCreateRequest, bucketName: string, photoFileName: string): Promise<{ success: boolean; data: Table | string }> {
+    try {
+
+      const uploadResponse = await this.supaStorageService.uploadImage(bucketName, request.photo, photoFileName);
+      this.uploadedFilePath = uploadResponse.path; 
+    
+    } catch (error) {   
+      try {
+        await this.supaStorageService.deleteImages([this.uploadedFilePath], bucketName);
+        console.log(error)
+        return { success: false, data: "Error al intentar subir la foto" };  
+      } catch (deleteError) {
+        return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };  
+      }
+    }
+
+    const tableToInsert: Table = {
+        ...request,
+        photo: this.uploadedFilePath 
+      };
+
+    
+    const { data, error } = await this.supabase
+      .from(this.productsTableName)
+      .insert([tableToInsert]) // Supabase espera un array de objetos
+      .select()
+      .single();
+  
+    if (error) {
+        return { success: false, data : error.message };
+    }
+
+    return {success: true, data : data }
+  }
+
+
+  //Revisar y alterar dependiendo de la implementación:
+  async getTableInfoById(id: number): Promise<{ success: boolean; data: Table | null }> {
+    const { data, error } = await this.supabase
+      .from(this.productsTableName)
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error getTableInfoById:', error.message);
+      return { success: false, data: null };
+    }
+    return { success: true, data };
+  }
+
+  async getAllTables(): Promise<{ success: boolean; data: Table[] | null }> {
+    const { data, error } = await this.supabase
+      .from(this.productsTableName)
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (error) {
+      console.error('Error getAllTables:', error.message);
+      return { success: false, data: null };
+    }
+    return { success: true, data };
+  }
+
+  async getAllAvailableTables(): Promise<{ success: boolean; data: Table[] | null }> {
+    const { data, error } = await this.supabase
+      .from(this.productsTableName)
+      .select('*')
+      .eq('table_state_type', 'available') // Filtro directo
+      .order('id', { ascending: true });
+
+    if (error) {
+      console.error('Error getAllAvailableTables:', error.message);
+      return { success: false, data: null };
+    }
+    return { success: true, data };
+  }
+
+
+  async setTableState(id: number, newState: TableStateType): Promise<{ success: boolean }> {
+    const { error } = await this.supabase
+      .from(this.productsTableName)
+      .update({ table_state_type: newState }) // Solo actualizamos esta columna
+      .eq('id', id);
+
+    if (error) {
+      console.error('Error setTableState:', error.message);
+      return { success: false };
+    }
+    return { success: true };
+  }
+
+
+  /**
+   * Elimina una mesa (Extra por utilidad)
+   
+  async deleteTable(id: number): Promise<{ success: boolean }> {
+    const { error } = await this.supabase
+      .from(this.productsTableName)
+      .delete()
+      .eq('id', id);
+
+      if (error) {
+      console.error('Error deleteTable:', error.message);
+      return { success: false };
+    }
+    return { success: true };
+  }
+    */
+
+}
+

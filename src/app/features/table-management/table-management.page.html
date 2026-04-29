@@ -1,13 +1,69 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>table-management</ion-title>
-  </ion-toolbar>
-</ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">table-management</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  @if(!generateQr){
+
+  <div class="image-preview-container ion-margin-bottom" (click)="takePicture()">
+    @if(previewUrl){
+        <img [src]="previewUrl" style="border-radius: 8px; max-height: 200px; width: auto;" />
+    }@else {
+        <img src="assets/icons/icon-128.webp" style="border-radius: 8px; max-height: 200px; width: auto;" />
+        <p>Debe agregar una foto </p>
+      }
+
+    </div>
+
+
+  <form [formGroup]="tableForm" (ngSubmit)="onSubmit()">
+    
+    <ion-input
+      type="text"
+      label="ID de la Mesa"
+      labelPlacement="floating"
+      fill="solid"
+      formControlName="id"
+      [errorText]="getFieldError('id')"
+      class="ion-margin-bottom"
+    ></ion-input>
+
+    <ion-input
+      type="number"
+      label="Capacidad (Comensales)"
+      labelPlacement="floating"
+      fill="solid"
+      formControlName="capacity"
+      [errorText]="getFieldError('capacity')"
+      class="ion-margin-bottom"
+    ></ion-input>
+
+    <ion-select
+      label="Tipo de Mesa"
+      labelPlacement="floating"
+      fill="solid"
+      formControlName="table_type"
+      class="ion-margin-bottom"
+    >
+      <ion-select-option value="standard">Estándar</ion-select-option>
+      <ion-select-option value="vip">VIP</ion-select-option>
+      <ion-select-option value="outdoor">Terraza</ion-select-option>
+    </ion-select>
+
+    <div class="photo-section ion-margin-bottom">
+      <ion-button expand="block" fill="outline" (click)="takePicture()">
+        <ion-icon slot="start" name="camera"></ion-icon>
+        Tomar Foto
+      </ion-button>
+    </div>
+
+    <ion-button expand="block" type="submit" [disabled]="tableForm.invalid">
+      Registrar Mesa
+    </ion-button>
+    
+  </form>
+  }@else{
+    <qrcode [qrdata]="generateQr" [width]="256" [errorCorrectionLevel]="'M'"></qrcode>
+  }
+
 </ion-content>
+
+
+
