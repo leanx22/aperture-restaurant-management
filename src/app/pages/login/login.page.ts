@@ -12,6 +12,7 @@ import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.comp
 import { LOGIN_QUICK_PROFILES, QuickProfile } from './login-profiles';
 import { addIcons } from 'ionicons';
 import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutline, personOutline } from 'ionicons/icons';
+import { NotificationService } from 'src/app/services/notifications/notification-service';
 
 @Component({
   selector: 'app-login',
@@ -33,6 +34,7 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
   
   private supabaseService = inject(SupaAuthService);
   private reportService = inject(UiFeedbackProcess);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
   private zone = inject(NgZone);
   private keyboardShowListener?: Promise<PluginListenerHandle>;
@@ -213,15 +215,26 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         return;
       }
 
+      const user = await this.supabaseService.getUser();
+
       const role = await this.supabaseService.getUserRole();
-      console.warn("EL ROL DEL USUARIO ES: "+role);
       
+      if (!user) {
+        console.error('No hay un usuario definido!');
+        await this.reportService.closeModal();
+        return;
+      }
+
       if (!role) {
         console.warn('Usuario sin rol definido');
         await this.reportService.closeModal();
         return;
       }
 
+      console.warn("EL ROL DEL USUARIO ES: "+role);
+
+      this.notificationService.bindUser(user.id, role);
+      
       await this.reportService.closeModal();
       this.router.navigate(["/notification-permission"]);
     } catch (error) {
