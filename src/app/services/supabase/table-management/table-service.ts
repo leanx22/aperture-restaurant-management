@@ -35,7 +35,6 @@ export class TableService {
     } catch (error) {   
       try {
         await this.supaStorageService.deleteImages([this.uploadedFilePath], bucketName);
-        console.log(error)
         return { success: false, data: "Error al intentar subir la foto" };  
       } catch (deleteError) {
         return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };  

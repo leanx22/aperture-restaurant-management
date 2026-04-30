@@ -35,6 +35,7 @@ export class TableManagementPage{
     ]),
     capacity: new FormControl('', [
       Validators.required, 
+      Validators.pattern('^[0-9]+$'),
       Validators.min(1), 
       Validators.max(20)
     ]),
@@ -84,6 +85,7 @@ export class TableManagementPage{
 
       if (existingTable) {
         this.reportService.notifyError('El número de mesa ya se encuentra registrado');
+        return;
       }
 
       // 2. Mapeo al modelo Table
