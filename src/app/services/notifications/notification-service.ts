@@ -8,7 +8,7 @@ import OneSignal from 'onesignal-cordova-plugin';
   providedIn: 'root',
 })
 export class NotificationService {
-  
+
   private platform = inject(Platform);
 
   /**
@@ -16,16 +16,16 @@ export class NotificationService {
    * Tener en cuenta que no va a estar disponible en la plataforma web (ionic serve).
    * @returns Nada
    */
-  initializeNotifications(){
-    if(!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
+  initializeNotifications() {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
       console.error("Se detectó que la app NO está corriendo en Android (capacitor). Las notificaciones push sólo funciona en dispositivos móviles!");
       return;
     }
-    
-    if(environment.oneSignalAppId == null || environment.oneSignalAppId == ""){
+
+    if (environment.oneSignalAppId == null || environment.oneSignalAppId == "") {
       throw new Error("Asegurate que tengas definido el 'oneSignalAppId' en el archivo environment.");
     }
-    
+
     //OneSignal.Debug.setLogLevel(6); //Para ver logs y debuguear
     OneSignal.initialize(environment.oneSignalAppId);
 
@@ -55,7 +55,7 @@ export class NotificationService {
     // requestPermission(true) se encarga internamente de abrir Settings
     // si el sistema ya no puede mostrar el prompt nativo.
     const accepted = await OneSignal.Notifications.requestPermission(true);
-    
+
     if (!accepted) {
       console.warn("El usuario denegó el permiso de notificaciones.");
     }
@@ -78,8 +78,8 @@ export class NotificationService {
    * @param role Rol del usuario. (Deberíamos hacerlo un Type)
    * @returns Nada
    */
-  bindUser(userId: string, role: string){
-    if(!(this.platform.is('capacitor') || this.platform.is('cordova')))return;
+  bindUser(userId: string, role: string) {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) return;
     OneSignal.login(userId);
     OneSignal.User.addTag('role', role);
   }
@@ -89,8 +89,8 @@ export class NotificationService {
    * Siempre debe llamarse cuando el usuario cierre sesión en la aplicación.
    * @returns Nada
    */
-  unbindUser(){
-    if(!(this.platform.is('capacitor') || this.platform.is('cordova')))return;
+  unbindUser() {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) return;
     OneSignal.logout();
     console.log("Sesión de OneSignal cerrada");
   }
