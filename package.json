@@ -36,6 +36,7 @@
     "angularx-qrcode": "^20.0.0",
     "capacitor-plugin-scanbot-barcode-scanner-sdk": "^8.0.0",
     "ionicons": "^7.0.0",
+    "mailtrap": "^4.5.1",
     "onesignal-cordova-plugin": "^5.3.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
@@ -70,6 +71,7 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "postcss": "^8.5.8",
+    "supabase": "^2.98.0",
     "tailwindcss": "^4.2.2",
     "typescript": "~5.9.0"
   },

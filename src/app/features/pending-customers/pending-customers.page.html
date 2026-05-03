@@ -1,13 +1,5 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>pending-customers</ion-title>
-  </ion-toolbar>
-</ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">pending-customers</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-button (click)="sendEmailAcceptClient('cliente@gmail.com', 'Cuenta habilitada', 'Richardson')">Aceptar cliente</ion-button>
+  <ion-button (click)="sendEmailRejectClient('cliente@gmail.com', 'Cuenta Rechazada', 'Richardson', 'Por algo debe ser')">Rechazar cliente</ion-button>
 </ion-content>
