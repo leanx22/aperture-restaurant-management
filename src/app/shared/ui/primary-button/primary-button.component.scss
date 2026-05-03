@@ -20,9 +20,8 @@
   text-align: center;
 }
 
-@media (max-width: 768px) {
-  .primary-button::part(native) {
-    min-height: 4.8rem;
-    padding-inline: 1.15rem;
-  }
+.primary-button--small::part(native) {
+  min-height: 2.4rem;
+  padding-inline: 0.8rem;
+  font-size: 0.875rem;
 }
