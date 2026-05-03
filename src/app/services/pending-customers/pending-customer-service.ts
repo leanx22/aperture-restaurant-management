@@ -45,7 +45,7 @@ export class PendingCustomerService {
   async approveClient(id: string): Promise<void> {
     const { error } = await this.supabase
       .from(this.tableName)
-      .update({ status: 'aprobado' })
+      .update({ status: 'approved' })
       .eq('id', id);
 
     if (error) throw error;
@@ -54,7 +54,7 @@ export class PendingCustomerService {
   async rejectClient(id: string): Promise<void> {
     const { error } = await this.supabase
       .from(this.tableName)
-      .update({ status: 'rechazado' })
+      .update({ status: 'banned' })
       .eq('id', id);
 
     if (error) throw error;

@@ -82,6 +82,8 @@ export class NotificationService {
     if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) return;
     OneSignal.login(userId);
     OneSignal.User.addTag('role', role);
+    console.log("Se hizo LOGIN en oneSignal con el id: "+userId);
+    console.log("Se hizo bind en oneSignal con el rol: "+role);
   }
 
   /**

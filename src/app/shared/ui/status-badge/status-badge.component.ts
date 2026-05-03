@@ -12,7 +12,7 @@ export class StatusBadgeComponent {
         switch (status) {
             case 'approved':
                 return 'bg-emerald-100 border-emerald-700 text-emerald-800';
-            case 'rejected':
+            case 'banned':
                 return 'bg-rose-100 border-rose-700 text-rose-800';
             case 'pending':
                 return 'bg-amber-100 border-amber-700 text-amber-800';
@@ -25,7 +25,7 @@ export class StatusBadgeComponent {
         switch (status) {
             case 'approved':
                 return 'Aprobado';
-            case 'rejected':
+            case 'banned':
                 return 'Rechazado';
             case 'pending':
                 return 'Pendiente';

@@ -1,0 +1,11 @@
+@if(this.status === 'pending'){
+  <h1>No puedes ingresar a la aplicación!</h1>
+  <p>La cuenta esta pendiente de aceptación, en la brevedad recibiras un correo cuando cambie el status</p>
+  <button (click)="closeModal()">Cerrar</button>
+}
+
+@if (this.status === 'banned') {
+  <h1>No puedes ingresar a la aplicación!</h1>
+  <p>El registro de la cuenta fue rechazada, recibiras un correo de notificación</p>
+  <button (click)="closeModal()">Cerrar</button>
+}

@@ -1,10 +1,12 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, RedirectCommand, Router } from '@angular/router';
 import { SupaAuthService } from '../services/auth/supa-auth-service';
+import { SUPABASE_CLIENT } from '../tokens/supabase/supabase.token';
 
 export const publicGuard: CanActivateFn = async (route, state) => {
   const router = inject(Router);
   const supaAuthService = inject(SupaAuthService);
+  const supabase = inject(SUPABASE_CLIENT);
 
   try {
     const session = await supaAuthService.getSession();
@@ -27,6 +29,17 @@ export const publicGuard: CanActivateFn = async (route, state) => {
     }
 
     if (role === 'cliente') {
+      const { data: profile } = await supabase
+      .from('users') 
+      .select('status')
+      .eq('id', user.id)
+      .single();
+
+      if(profile?.status === 'pending' || 'banned'){
+        await supaAuthService.logOut();
+        return new RedirectCommand(router.parseUrl('/login'));
+      }
+
       return new RedirectCommand(router.parseUrl('/cliente'));
     }
 
