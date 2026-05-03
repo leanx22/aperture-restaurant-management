@@ -1,3 +1,4 @@
+import { clientValidStatusGuard } from './guards/client-valid-status-guard';
 import { Routes } from '@angular/router';
 import { authenticationGuard } from './guards/authentication-guard';
 import { publicGuard } from './guards/public-guard';
@@ -109,7 +110,7 @@ export const routes: Routes = [
   // --- SECCIÓN CLIENTES ---
   {
     path: 'cliente',
-    canActivate: [authenticationGuard],
+    canActivate: [clientValidStatusGuard, authenticationGuard],
     data: { roles: ['cliente', 'invitado'] },
     loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
   },
