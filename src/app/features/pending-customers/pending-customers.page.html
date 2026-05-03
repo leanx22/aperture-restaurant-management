@@ -1,5 +1,80 @@
+<ion-content
+  [scrollY]="false"
+  [fullscreen]="true"
+>
+  <div class="pending-scene app-safe-top">
+    <div class="pending-header px-4 pt-6">
+      <app-brand-back-header
+        backRoute="/admin"
+        backAriaLabel="Volver al panel"
+      ></app-brand-back-header>
 
-<ion-content [fullscreen]="true">
-  <ion-button (click)="sendEmailAcceptClient('cliente@gmail.com', 'Cuenta habilitada', 'Richardson')">Aceptar cliente</ion-button>
-  <ion-button (click)="sendEmailRejectClient('cliente@gmail.com', 'Cuenta Rechazada', 'Richardson', 'Por algo debe ser')">Rechazar cliente</ion-button>
+      <header class="text-center mb-3">
+        <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold">
+          Clientes pendientes
+        </p>
+      </header>
+
+      @if (!isLoading && (pendingClients.length > 0 || approvedCount > 0 || rejectedCount > 0)) {
+        <div class="pending-stats">
+          <div class="pending-stats__chip pending-stats__chip--pending">
+            <ion-icon name="people-outline"></ion-icon>
+            <span>{{ pendingClients.length }}</span>
+          </div>
+          <div class="pending-stats__chip pending-stats__chip--approved">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>{{ approvedCount }}</span>
+          </div>
+          <div class="pending-stats__chip pending-stats__chip--rejected">
+            <ion-icon name="close-circle-outline"></ion-icon>
+            <span>{{ rejectedCount }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (isLoading) {
+      <p class="text-center text-[var(--app-text-muted)] mt-8 px-4">Cargando...</p>
+    } @else if (pendingClients.length === 0) {
+      <div class="empty-state">
+        <ion-icon
+          name="people-outline"
+          class="empty-state__icon"
+        ></ion-icon>
+        <p class="empty-state__text">No hay solicitudes para revisar.</p>
+      </div>
+    } @else {
+      <div class="pending-content">
+        <div
+          class="cards-scroll"
+          (scroll)="onScroll($event)"
+        >
+          @for (client of pendingClients; track client.id) {
+            <div class="card-slide">
+              <div class="card-slide__inner">
+                <app-pending-customer-card
+                  [client]="client"
+                  [isProcessing]="processingId === client.id"
+                  (approved)="onCardApproved($event)"
+                  (rejected)="onCardRejected($event)"
+                />
+              </div>
+            </div>
+          }
+        </div>
+
+        <div
+          class="pagination-dots"
+          aria-hidden="true"
+        >
+          @for (client of pendingClients; track client.id; let i = $index) {
+            <span
+              class="pagination-dots__dot"
+              [class.is-active]="i === currentIndex"
+            ></span>
+          }
+        </div>
+      </div>
+    }
+  </div>
 </ion-content>

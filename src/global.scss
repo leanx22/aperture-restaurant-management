@@ -141,6 +141,21 @@ ion-card,
     }
 }
 
+// Status message modal (centered card)
+ion-modal.status-message-modal {
+    --width: min(22rem, 92vw);
+    --height: auto;
+    --max-height: 90vh;
+    --border-radius: 1.25rem;
+    --background: rgba(225, 237, 246, 0.98);
+    --box-shadow: 0 22px 60px -22px rgba(0, 0, 0, 0.25);
+
+    &::part(backdrop) {
+        background: rgba(25, 38, 48, 0.55);
+        opacity: 1;
+    }
+}
+
 // Loading modal overlay
 ion-modal.loading-modal-overlay {
     --background: transparent;
