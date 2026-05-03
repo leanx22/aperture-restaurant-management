@@ -1,0 +1,70 @@
+.status-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(1.5rem, 5vw, 2rem);
+  gap: clamp(0.75rem, 2.5vw, 1rem);
+}
+
+.status-modal__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(4.5rem, 20vw, 6rem);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+
+  &--pending {
+    background: rgba(var(--app-warning-rgb), 0.15);
+    color: var(--app-warning);
+  }
+
+  &--banned {
+    background: rgba(var(--app-danger-rgb), 0.15);
+    color: var(--app-danger);
+  }
+}
+
+.status-modal__icon-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(2.25rem, 10vw, 3rem);
+  height: clamp(2.25rem, 10vw, 3rem);
+
+  ::ng-deep svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    stroke: currentColor;
+  }
+
+  ::ng-deep .ionicon-fill-none {
+    fill: none;
+  }
+
+  ::ng-deep .ionicon-stroke-width {
+    stroke-width: 32px;
+  }
+}
+
+.status-modal__title {
+  margin: 0;
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  font-weight: 800;
+  color: var(--app-text);
+  line-height: 1.25;
+}
+
+.status-modal__body {
+  margin: 0 0 0.5rem;
+  font-size: clamp(0.9rem, 3.4vw, 1rem);
+  color: var(--app-text-muted);
+  line-height: 1.5;
+  max-width: 28ch;
+}
+
+app-primary-button {
+  width: 100%;
+}
