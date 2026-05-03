@@ -13,7 +13,7 @@ constructor(
     async openModalStatusClientMessage(status : string) {
         const modal = await this.modalCtrl.create({
           component: ModalMessageComponent,
-          // cssClass: 'loading-modal-overlay',
+          cssClass: 'status-message-modal',
           componentProps: {
             status: status,
           },
