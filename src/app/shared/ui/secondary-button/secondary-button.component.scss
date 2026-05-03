@@ -29,9 +29,33 @@
   text-align: center;
 }
 
-@media (max-width: 640px) {
-  .secondary-button::part(native) {
-    min-height: 2.7rem;
-    padding-inline: 1rem;
-  }
+.secondary-button--danger::part(native) {
+  border-color: rgba(var(--app-danger-rgb), 1);
+  background: rgba(var(--app-danger-rgb), 0.15);
+  color: var(--app-danger);
+}
+
+.secondary-button--warning::part(native) {
+  border-color: rgba(var(--app-warning-rgb), 1);
+  background: rgba(var(--app-warning-rgb), 0.15);
+  color: var(--app-warning);
+}
+
+.secondary-button--success::part(native) {
+  border-color: rgba(var(--app-success-rgb), 1);
+  background: rgba(var(--app-success-rgb), 0.15);
+  color: var(--app-success);
+}
+
+.secondary-button--small::part(native) {
+  min-height: 2.4rem;
+  padding-inline: 0.8rem;
+  font-size: 0.875rem;
+}
+
+.secondary-button--large::part(native) {
+  min-height: clamp(5.5rem, 17vw, 7rem);
+  padding-block: clamp(0.75rem, 3vw, 1.25rem);
+  padding-inline: clamp(0.75rem, 3vw, 1.25rem);
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
 }
