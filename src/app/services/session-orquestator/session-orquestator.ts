@@ -18,13 +18,16 @@ export class SessionOrquestator {
    * @param newSessionData Datos de la nueva sesión a crear.
    * @returns El ID de la nueva sesión en caso de exito. Throw Error en caso de cualquier error.
    */
-  async startNewSession(newSessionData: NewSessionPayload): Promise<number>{
-    const client_id = newSessionData.client_id;
-    const guest_id = newSessionData.guest_id;
+  async startNewSession(newSessionData: NewSessionPayload): Promise<string>{
+    let client_id = newSessionData.client_id;
+    let guest_id = newSessionData.guest_id;
 
     if(client_id == null && guest_id == null){
       throw new Error("Alguien debe sentarse en la mesa...");
     }
+
+    if(client_id == "") client_id = null;
+    if(guest_id == "") guest_id = null;
 
     if(client_id != null && guest_id != null){
       throw new Error("Se tiene ID de cliente e ID de invitado al mismo tiempo!");
@@ -56,7 +59,13 @@ export class SessionOrquestator {
     throw new Error("No se pudo cambiar el estado de la mesa. La sesión fue eliminada.");
   }
 
-  async endOngoingSession(sessionId: number){
+  /**
+   * Termina la 'dining session' en curso mediante su ID.
+   * Actualiza el estado de la mesa.
+   * @param sessionId Sesión a finalizar
+   * @returns Nada, pero hace throw si se presentan errores.
+   */
+  async endOngoingSession(sessionId: string): Promise<void>{
     const endSessionResult = await this.diningSessionService.endSession(sessionId);
     if(!endSessionResult.success){
       throw new Error("No se pudo terminar la dining session.");

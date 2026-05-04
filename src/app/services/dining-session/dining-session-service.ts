@@ -1,7 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { NewSessionPayload, DiningSession } from './SessionTypes';
-import { TableService } from '../supabase/table-management/table-service';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +9,21 @@ export class DiningSessionService {
   
   private supabase = inject(SUPABASE_CLIENT);
 
-  async createSession(newSessionPayload: NewSessionPayload): Promise<{success: boolean, sessionId:number|null}>{   
+  /**
+   * NO USAR DIRECTAMENTE. HACERLO MEDIANTE EL ORQUESTADOR!
+   * Crea una nueva 'dining session'
+   * @param newSessionPayload Data necesaria para la creación de una nueva sesión.
+   * @returns Retorna success dependiendo del rsultado, y el ID de la nueva sesión creada.
+   */
+  async createSession(newSessionPayload: NewSessionPayload): Promise<{success: boolean, sessionId:string|null}>{   
+    if(newSessionPayload.client_id == ""){
+      newSessionPayload.client_id = null;
+    }
+
+    if(newSessionPayload.guest_id == ""){
+      newSessionPayload.guest_id = null;
+    }
+
     const sessionCreationResult = await this.supabase
     .from('dining_sessions')
     .insert([{
@@ -28,7 +41,12 @@ export class DiningSessionService {
     return {success:true, sessionId: sessionCreationResult.data.id};
   }
 
-  async hardDeleteSession(id: number): Promise<{success: boolean}>{
+  /**
+   * Ojo con este método, elimina la sesión de una sin actualizar dependencias.
+   * @param id ID de la sesión a eliminar.
+   * @returns Success true o false según corresponda.
+   */
+  async hardDeleteSession(id: string): Promise<{success: boolean}>{
     const sessionDeletionResult = await this.supabase
       .from('dining_sessions')
       .delete()
@@ -40,13 +58,21 @@ export class DiningSessionService {
     return {success:true};
   }
 
-  async endSession(id: number): Promise<{success: boolean}>{
+  /**
+   * NO USAR DIRECTAMENTE. UTILIZAR EL ORQUESTADOR!
+   * Finaliza una sesión en curso.
+   * Básicamente coloca el timeStamp en el campo deleted_at de la base de datos.
+   * @param id ID de la sesión a terminar.
+   * @returns Success true o false según corresponda.
+   */
+  async endSession(id: string): Promise<{success: boolean}>{
     const currentTime = new Date().toISOString();
     
     const queryResult = await this.supabase
     .from('dining_sessions')
-    .update({ended_at: currentTime})
-    .match({id:id});
+    .update({ended_at: currentTime.toString()})
+    .eq('id',id);
+
 
     if(queryResult.error){
       return {success: false}
@@ -55,9 +81,14 @@ export class DiningSessionService {
     return {success: true}
   }
 
-  async getSessionById(id: number): Promise<{success: boolean, data: DiningSession|null}>{
+  /**
+   * Obtiene toda la información de una sesión mediante su ID
+   * @param id ID de la sesión
+   * @returns Success TRUE o FALSE según corresponda y datos de la sesión.
+   */
+  async getSessionById(id: string): Promise<{success: boolean, data: DiningSession|null}>{
     const queryResult = await this.supabase
-    .from('dining_session')
+    .from('dining_sessions')
     .select('*')
     .eq('id',id)
     .single();
