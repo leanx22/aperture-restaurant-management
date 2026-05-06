@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   cameraOutline,
@@ -31,7 +31,7 @@ import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary
   templateUrl: './anon-login.page.html',
   styleUrls: ['./anon-login.page.scss'],
 })
-export class AnonLoginPage {
+export class AnonLoginPage implements ViewWillEnter {
   private cameraService = inject(CameraService);
   private storageService = inject(SupaStorageService);
   private router = inject(Router);
@@ -53,6 +53,10 @@ export class AnonLoginPage {
   onNameChange(value: string) {
     this.userName = value;
     this.nameErrorMessage = null;
+  }
+
+  ionViewWillEnter() {
+    this.resetForm();
   }
  
   async onPickImage(){
@@ -109,6 +113,18 @@ export class AnonLoginPage {
   private validateName():boolean{
     const regex = /^(?=.*\p{L})[\p{L} ]{3,}$/u;
     return regex.test(this.userName.trim());
+  }
+
+  private resetForm() {
+    if (this.selectedImage) {
+      URL.revokeObjectURL(this.selectedImage);
+    }
+
+    this.userName = '';
+    this.selectedImage = null;
+    this.imageBlob = null;
+    this.nameErrorMessage = null;
+    this.imageErrorMessage = null;
   }
 
 }
