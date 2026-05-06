@@ -60,7 +60,6 @@ export class TableService {
     return {success: true, data : data }
   }
 
-
   //Revisar y alterar dependiendo de la implementación:
   async getTableInfoById(id: number): Promise<{ success: boolean; data: Table | null }> {
     const { data, error } = await this.supabase
@@ -103,7 +102,6 @@ export class TableService {
     return { success: true, data };
   }
 
-
   async setTableState(id: number, newState: TableStateType): Promise<{ success: boolean }> {
     const { error } = await this.supabase
       .from(this.productsTableName)
@@ -117,6 +115,27 @@ export class TableService {
     return { success: true };
   }
 
+  /**
+   * Busca las mesas que estén libres y cumplan con las características buscadas.
+   * @param party_size Tamaño de mesa mínimo necesario.
+   * @param type Tipo de mesa buscada.
+   * @returns Lista con todas las mesas que cumplan los requisitos, ordenadas por capacidad.
+   */
+  async findAvilableTable(party_size:number, type: TableType): Promise<Table[]>{
+    const { data, error } = await this.supabase
+      .from(this.productsTableName)
+      .select('*')
+      .eq('table_state_type', 'available')
+      .gte('capacity', party_size)
+      .eq('table_type', type)
+      .order('capacity', { ascending: true });
+    
+    if(error){
+      return [];
+    }
+    
+    return data;
+  }
 
   /**
    * Elimina una mesa (Extra por utilidad)
