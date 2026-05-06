@@ -1,25 +1,33 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  personOutline,
   cameraOutline,
-  arrowBackOutline,
-  arrowForwardOutline,
 } from 'ionicons/icons';
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
 import { Router } from '@angular/router';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
+import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
+import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
+import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
 
 
 @Component({
   selector: 'app-anonymous-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon],
+  imports: [
+    CommonModule,
+    IonContent,
+    IonIcon,
+    AuthShellComponent,
+    BrandBackHeaderComponent,
+    FormFieldComponent,
+    PrimaryButtonComponent,
+  ],
   templateUrl: './anon-login.page.html',
   styleUrls: ['./anon-login.page.scss'],
 })
@@ -38,11 +46,13 @@ export class AnonLoginPage {
 
   constructor() {
     addIcons({
-      personOutline,
       cameraOutline,
-      arrowBackOutline,
-      arrowForwardOutline,
     });
+  }
+
+  onNameChange(value: string) {
+    this.userName = value;
+    this.nameErrorMessage = null;
   }
  
   async onPickImage(){
@@ -50,10 +60,6 @@ export class AnonLoginPage {
     if(!cameraResult) return;
     this.selectedImage = URL.createObjectURL(cameraResult.blob);
     this.imageBlob = cameraResult.blob;
-  }
- 
-  async onBack() {
-    this.router.navigate(['/login']);
   }
  
   async onLogin(){

@@ -8,6 +8,7 @@ import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedb
 import { Router } from '@angular/router';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { LOGIN_QUICK_PROFILES, QuickProfile } from './login-profiles';
 import { addIcons } from 'ionicons';
@@ -28,6 +29,7 @@ import { NotificationService } from 'src/app/services/notifications/notification
     AuthShellComponent,
     FormFieldComponent,
     PrimaryButtonComponent,
+    SecondaryButtonComponent,
   ]
 })
 export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
@@ -60,6 +62,12 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
     this.zone.run(() => {
     this.router.navigate(['/client-register']);
   });
+  }
+
+  anonymousRedirect() {
+    this.zone.run(() => {
+      this.router.navigate(['/anon-login']);
+    });
   }
 
   preProfiles: QuickProfile[] = LOGIN_QUICK_PROFILES;

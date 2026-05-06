@@ -1,58 +1,56 @@
-<ion-content class="login-content">
-  <div class="login-wrapper">
-
-    <div class="login-header">
-      <div class="brand-dot"></div>
-      <h1>¡Bienvenido!</h1>
-      <p>Antes de entrar, te vamos a pedir unos datos.</p>
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header backRoute="/login"></app-brand-back-header>
     </div>
 
-    <div class="avatar-picker">
-      <div class="avatar-ring">
-        @if (selectedImage) {
-          <img [src]="selectedImage" class="avatar-img" alt="Foto de perfil" />
-        } @else {
-          <div class="avatar-placeholder">
-            <ion-icon name="person-outline"></ion-icon>
-          </div>
-        }
-        <button class="camera-btn" (click)="onPickImage()" aria-label="Cambiar foto">
-          <ion-icon name="camera-outline"></ion-icon>
-        </button>
+    <section class="anonymous-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
+      <header class="anonymous-header text-center">
+        <p class="app-eyebrow app-text-primary text-[0.7rem]">Cliente anónimo</p>
+        <h1 class="app-text mt-2 mb-0 text-[1.55rem] leading-none font-extrabold tracking-[-0.04em]">Ingresá al local</h1>
+        <p class="app-text-muted mt-2 mb-0 text-[0.9rem] font-medium">Cargá tu nombre y una foto para continuar.</p>
+      </header>
+
+      <div class="anonymous-form">
+        <div class="anonymous-photo">
+          <button type="button" class="anonymous-photo__avatar" (click)="onPickImage()" aria-label="Sacar foto de perfil">
+            @if (selectedImage) {
+            <img [src]="selectedImage" class="anonymous-photo__img" alt="Foto de perfil" />
+            } @else {
+            <ion-icon name="camera-outline" class="anonymous-photo__cam-icon" aria-hidden="true"></ion-icon>
+            }
+          </button>
+
+          @if(imageErrorMessage){
+          <p class="field-feedback field-feedback--error">{{ imageErrorMessage }}</p>
+          } @else {
+          <p class="m-0 text-[0.72rem] font-semibold app-text-muted">Tocá para sacar tu foto</p>
+          }
+        </div>
+
+        <div>
+          <app-form-field
+            inputId="anonymous-name"
+            label="Nombre"
+            placeholder="Ej. Martín"
+            [compact]="true"
+            [hasError]="!!nameErrorMessage"
+            [value]="userName"
+            (valueChange)="onNameChange($event)"
+          />
+          @if(nameErrorMessage){
+          <p class="field-feedback field-feedback--error">{{ nameErrorMessage }}</p>
+          }
+        </div>
+
+        <div class="anonymous-actions">
+          <app-primary-button (click)="onLogin()">Entrar</app-primary-button>
+        </div>
       </div>
-      @if(imageErrorMessage){
-        <span class="error-text">{{imageErrorMessage}}</span>
-      }@else{
-        <span class="avatar-hint">Tocá para sacarte una foto</span>
-      }
-    </div>
-
-    <div class="input-group">
-      <label for="nameInput">¿Cómo te llamás?</label>
-      <input
-        id="nameInput"
-        type="text"
-        [(ngModel)]="userName"
-        placeholder="Escribí tu nombre..."
-        autocomplete="given-name"
-        autocorrect="off"
-        spellcheck="false"
-      />
-      @if(nameErrorMessage){
-        <span class="error-text">{{nameErrorMessage}}</span>
-      }
-    </div>
-
-    <div class="actions">
-      <button class="btn-back" (click)="onBack()">
-        <ion-icon name="arrow-back-outline"></ion-icon>
-        Volver
-      </button>
-      <button class="btn-primary" (click)="onLogin()">
-        ¡Entrar!
-        <ion-icon name="arrow-forward-outline"></ion-icon>
-      </button>
-    </div>
-
-  </div>
+    </section>
+  </app-auth-shell>
 </ion-content>
