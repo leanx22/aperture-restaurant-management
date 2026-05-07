@@ -42,6 +42,7 @@ Tabla provisoria con distribución inicial de tareas. Está armada en formato co
 | Jonathan N. Lubo        | Implementación de sonido para inicio y cierre de app, uso de servicio de feedback en pantallas faltantes y validaciones de formularios.                                   | 22/04/2026                  | 23/04/2026                        | `feature/ui-improvements-and-validations` |
 | Leandro E. Guia         | Envío de notificaciones a administradores y supervisores para aceptación al registrarse un nuevo cliente                                                                  | 28/04/2026                  | 29/04/2026                        | `feat/push-on-registration`               |
 | Leandro E. Guia         | Creación del servicio diningSessionService y creación del orquestador session-orquestator                                                            | 03/05/2026                  | 04/05/2026                        | `feat/dining-session-service`               |
+| Jonathan N. Lubo        | Mejora de UI para ingreso de cliente anónimo y acceso desde login                                                                                     | 06/05/2026                  | 06/05/2026                        | `feat/anonymous-login-ui`                  |
 
 Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 
