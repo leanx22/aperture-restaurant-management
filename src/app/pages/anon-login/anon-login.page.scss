@@ -6,58 +6,51 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
 }
 
+:host ::ng-deep .login-stage {
+  height: 100dvh;
+  min-height: 0;
+}
+
 .anonymous-shell {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-height: 0;
+  margin-block: 0 !important;
+  margin-inline: auto !important;
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
 }
 
 .anonymous-header {
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.9rem;
 }
 
 .anonymous-form {
   display: flex;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.anonymous-photo {
+.anonymous-identity-card {
   display: flex;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0 0.35rem;
-}
-
-.anonymous-photo__avatar {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  width: 9rem;
-  height: 9rem;
-  overflow: hidden;
-  padding: 0;
-  border: 2.5px solid var(--app-profile-ring-border);
-  border-radius: 50%;
-  background: var(--app-gradient-avatar-surface);
-  box-shadow: var(--app-profile-ring-shadow);
+  padding: 0.35rem 0 0.2rem;
 }
 
-.anonymous-photo__avatar:active {
-  transform: scale(0.95);
-}
-
-.anonymous-photo__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.anonymous-photo__cam-icon {
-  font-size: 3.25rem;
-  color: var(--app-text-muted);
+.anonymous-identity-card app-single-photo-upload {
+  --single-photo-avatar-size: clamp(10.5rem, 31vh, 13rem);
+  --single-photo-avatar-border-width: 3.5px;
+  --single-photo-avatar-border-color: rgba(var(--app-primary-rgb), 0.42);
+  --single-photo-avatar-background: linear-gradient(145deg, #e8f2f8, rgba(var(--app-primary-rgb), 0.16));
+  --single-photo-avatar-shadow: 0 1rem 2.4rem rgba(var(--app-primary-rgb), 0.2), 0 0 0 0.45rem rgba(255, 255, 255, 0.34);
+  --single-photo-field-flex: 0 0 auto;
 }
 
 .anonymous-actions {
@@ -86,12 +79,39 @@
     padding-inline: 0.8rem;
   }
 
+  :host ::ng-deep .auth-shell-body {
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+  }
+
   .anonymous-shell {
     padding: 0.95rem 0.9rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
     border-radius: 1.15rem;
   }
 
   .anonymous-header {
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+}
+
+@media (max-width: bp.$app-mobile-max-width) and (max-height: bp.$app-low-height-max) {
+  .anonymous-shell {
+    padding-top: 0.7rem;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.6rem);
+  }
+
+  .anonymous-header {
+    margin-bottom: 0.55rem;
+  }
+
+  .anonymous-form {
+    gap: 0.65rem;
+  }
+
+  .anonymous-identity-card {
+    padding: 0.2rem 0 0.1rem;
+  }
+
+  .anonymous-identity-card app-single-photo-upload {
+    --single-photo-avatar-size: clamp(9.5rem, 27vh, 11.75rem);
   }
 }
