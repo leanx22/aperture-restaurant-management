@@ -3,15 +3,16 @@ import { CommonModule } from '@angular/common';
 import { FormGroup, FormControl, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { IonContent, IonIcon, IonImg } from '@ionic/angular/standalone';
+import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { cameraOutline, qrCodeOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons';
+import { qrCodeOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons';
 
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
+import { SinglePhotoUploadComponent } from 'src/app/shared/ui/single-photo-upload/single-photo-upload.component';
 
 import { CameraService } from 'src/app/services/camera-utils/camera-service';
 import { QRManager } from 'src/app/services/qr-manager/qrmanager';
@@ -29,12 +30,12 @@ import { UserService, UserFormData } from 'src/app/services/supabase/user-manage
     ReactiveFormsModule,
     IonContent,
     IonIcon,
-    IonImg,
     AuthShellComponent,
     BrandBackHeaderComponent,
     FormFieldComponent,
     PrimaryButtonComponent,
-    SecondaryButtonComponent
+    SecondaryButtonComponent,
+    SinglePhotoUploadComponent
   ]
 })
 export class UserRegistrationPage implements OnDestroy {
@@ -55,7 +56,7 @@ export class UserRegistrationPage implements OnDestroy {
   private router = inject(Router);
 
   constructor() {
-    addIcons({ cameraOutline, qrCodeOutline, eyeOutline, eyeOffOutline });
+    addIcons({ qrCodeOutline, eyeOutline, eyeOffOutline });
 
     effect(async () => {
       const session = await this.supaAuthService.getSession();
@@ -241,8 +242,13 @@ export class UserRegistrationPage implements OnDestroy {
   async takePicture() {
     const result = await this.cameraService.takePicture();
     if (result) {
+      if (this.previewUrl) {
+        URL.revokeObjectURL(this.previewUrl);
+      }
       this.previewUrl = URL.createObjectURL(result.blob);
       this.profileForm.patchValue({ photo: result.blob as any });
+      this.profileForm.controls.photo.markAsTouched();
+      this.clearFormMessage();
     }
   }
 

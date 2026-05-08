@@ -26,7 +26,11 @@ constructor(
     }
 
   async closeModal() {
-      await this.modalCtrl.dismiss();
+      try {
+        await this.modalCtrl.dismiss();
+      } catch {
+        // Puede no haber modal abierto si el feedback se usa sólo como toast.
+      }
     }
 
   async toastMessage(message: string, color: 'success' | 'danger' | 'warning' = 'success', timeMs: number) {
@@ -57,13 +61,13 @@ constructor(
   }
 
   async notifyError(message: string) {
-    this.closeModal()
-    this.triggerErrorHaptic("medium");
-    this.toastMessage(message, "danger", 6000);
-}
+    await this.closeModal();
+    await this.triggerErrorHaptic("medium");
+    await this.toastMessage(message, "danger", 6000);
+  }
 
   async notifySucess(message: string){
-    this.closeModal()
-    this.toastMessage(message, "success", 6000);
+    await this.closeModal();
+    await this.toastMessage(message, "success", 6000);
   }
 }

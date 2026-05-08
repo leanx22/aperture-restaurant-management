@@ -11,31 +11,30 @@
     <section class="anonymous-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
       <header class="anonymous-header text-center">
         <p class="app-eyebrow app-text-primary text-[0.7rem]">Cliente anónimo</p>
-        <h1 class="app-text mt-2 mb-0 text-[1.55rem] leading-none font-extrabold tracking-[-0.04em]">Ingresá al local</h1>
+        <h1 class="app-text mt-2 mb-0 text-[1.55rem] leading-none font-extrabold tracking-[-0.04em]">Ingresá al local
+        </h1>
         <p class="app-text-muted mt-2 mb-0 text-[0.9rem] font-medium">Cargá tu nombre y una foto para continuar.</p>
       </header>
 
       <div class="anonymous-form">
-        <div class="anonymous-photo">
-          <button type="button" class="anonymous-photo__avatar" (click)="onPickImage()" aria-label="Sacar foto de perfil">
-            @if (selectedImage) {
-            <img [src]="selectedImage" class="anonymous-photo__img" alt="Foto de perfil" />
-            } @else {
-            <ion-icon name="camera-outline" class="anonymous-photo__cam-icon" aria-hidden="true"></ion-icon>
-            }
-          </button>
-
-          @if(imageErrorMessage){
-          <p class="field-feedback field-feedback--error">{{ imageErrorMessage }}</p>
-          } @else {
-          <p class="m-0 text-[0.72rem] font-semibold app-text-muted">Tocá para sacar tu foto</p>
-          }
+        <div class="anonymous-identity-card">
+          <app-single-photo-upload
+            label="Foto *"
+            variant="avatar"
+            emptyText="Sacar foto"
+            changeText="Cambiar"
+            imageAlt="Foto de perfil"
+            class="!w-full"
+            [previewUrl]="selectedImage"
+            [error]="imageErrorMessage ?? ''"
+            (pickPhoto)="onPickImage()"
+          />
         </div>
 
         <div>
           <app-form-field
             inputId="anonymous-name"
-            label="Nombre"
+            label="Nombre *"
             placeholder="Ej. Martín"
             [compact]="true"
             [hasError]="!!nameErrorMessage"

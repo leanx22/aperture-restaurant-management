@@ -1,0 +1,39 @@
+<div class="single-photo-field">
+  @if (label) {
+  <p
+    class="field-label"
+    [class.field-feedback--error]="!!error"
+  >
+    {{ label }}
+  </p>
+  }
+
+  <button
+    type="button"
+    class="single-photo"
+    [class.single-photo--avatar]="variant === 'avatar'"
+    [class.single-photo--has-image]="previewUrl"
+    [class.single-photo--error]="!!error"
+    (click)="pickPhoto.emit()"
+  >
+    @if (previewUrl) {
+    <img
+      [src]="previewUrl"
+      [alt]="imageAlt"
+      class="single-photo__image"
+    />
+    <span class="single-photo__caption">{{ changeText }}</span>
+    } @else {
+    <span class="single-photo__empty">
+      <ion-icon name="camera-outline"></ion-icon>
+      <span>{{ emptyText }}</span>
+    </span>
+    }
+  </button>
+
+  @if (error) {
+  <p class="field-feedback field-feedback--error !mt-[1rem]">{{ error }}</p>
+  } @else if (helperText && !previewUrl) {
+  <p class="field-feedback field-feedback--helper">{{ helperText }}</p>
+  }
+</div>

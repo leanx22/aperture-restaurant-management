@@ -8,7 +8,10 @@
       <app-brand-back-header [backRoute]="backRoute"></app-brand-back-header>
     </div>
 
-    <section class="registration-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
+    <section
+      class="registration-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised"
+      [class.registration-shell--client]="!showCuil"
+    >
       <header class="registration-header mb-4 text-center">
         <p class="app-eyebrow app-text-primary text-[0.7rem]">{{ pageEyebrow }}</p>
       </header>
@@ -19,50 +22,33 @@
         class="registration-form"
       >
         <div class="registration-form__fields">
-          <!-- Foto de perfil -->
           <div class="registration-photo">
-            <button
-              type="button"
-              class="registration-photo__avatar"
-              (click)="takePicture()"
-            >
-              @if (profileForm.get('photo')?.value) {
-              <ion-img
-                class="registration-photo__img"
-                [src]="previewUrl"
-              ></ion-img>
-              } @else {
-              <ion-icon
-                name="camera-outline"
-                class="registration-photo__cam-icon"
-              ></ion-icon>
-              }
-            </button>
-            <p class="m-0 text-[0.72rem] font-semibold app-text-muted">
-              @if (profileForm.get('photo')?.value) {
-              Tocá tu foto para cambiarla
-              } @else {
-              Tocá para sacar tu foto de perfil
-              }
-            </p>
+            <app-single-photo-upload
+              label="Foto *"
+              variant="avatar"
+              emptyText="Sacar foto"
+              changeText="Cambiar"
+              imageAlt="Foto de perfil"
+              class="!w-full"
+              [previewUrl]="previewUrl"
+              [error]="getFieldError('photo')"
+              (pickPhoto)="takePicture()"
+            />
 
             <app-secondary-button
               class="w-[100%]"
               expand="block"
               (click)="scanQR()"
             >
-              <div class="flex items-center gap-2 justify-center p-2">
-                <ion-icon
-                  name="qr-code-outline"
-                  class="text-[1.5rem]"
-                ></ion-icon>
+              <div class="flex items-center gap-2 justify-center">
+                <ion-icon name="qr-code-outline"></ion-icon>
                 <span>Escanear DNI</span>
               </div>
             </app-secondary-button>
           </div>
 
           <!-- Campos de texto -->
-          <div class="flex flex-col gap-3">
+          <div class="registration-text-fields flex flex-col gap-3">
             <div>
               <app-form-field
                 inputId="reg-firstName"
@@ -182,10 +168,6 @@
             [class.auth-feedback--success]="formMessageType === 'success'"
           >
             {{ formMessage }}
-          </p>
-          } @else if (completionHint) {
-          <p class="auth-feedback auth-feedback--hint">
-            {{ completionHint }}
           </p>
           }
 
