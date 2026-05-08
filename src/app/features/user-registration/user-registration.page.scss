@@ -25,10 +25,6 @@
   margin-bottom: 0.35rem;
 }
 
-.registration-header .app-eyebrow {
-  letter-spacing: 0.16em;
-}
-
 .registration-form {
   display: flex;
   flex-direction: column;
@@ -43,7 +39,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  gap: 1rem;
+  gap: 0.8rem;
 }
 
 .registration-form__actions {
@@ -55,74 +51,27 @@
   padding-top: 0.35rem;
 }
 
-.registration-form__name-row,
 .registration-form__id-row {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.5rem;
 }
 
-// Foto de perfil
 .registration-photo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1.2rem 0 0.6rem;
+  gap: 0.55rem;
+  padding: 0.15rem 0 0.05rem;
 }
 
-.registration-photo__avatar {
-  width: 10rem;
-  height: 10rem;
-  border-radius: 50%;
-  overflow: hidden;
-  padding: 0;
-  border: 2.5px solid var(--app-profile-ring-border);
-  background: var(--app-gradient-avatar-surface);
-  box-shadow: var(--app-profile-ring-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.registration-photo app-single-photo-upload {
+  --single-photo-avatar-size: 8.15rem;
+  --single-photo-field-flex: 0 0 auto;
 }
 
-.registration-photo__avatar:active {
-  transform: scale(0.95);
-}
-
-.registration-photo__img {
+.registration-photo app-secondary-button {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.registration-photo__cam-icon {
-  font-size: 3.5rem;
-  color: var(--app-text-muted);
-}
-
-.photo-qr-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 4.2rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid rgba(var(--app-primary-rgb), 0.18);
-  border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.52);
-  color: var(--app-text);
-  font-size: 1rem;
-  font-weight: 600;
-
-  ion-icon {
-    font-size: 1.6rem;
-    color: var(--app-primary);
-  }
-}
-
-.photo-qr-btn:active {
-  background: var(--app-surface-raised);
 }
 
 .password-toggle {
@@ -136,7 +85,6 @@
   }
 }
 
-// Feedback
 .field-feedback,
 .auth-feedback {
   margin: -0.22rem 0 0.32rem 0.35rem;
@@ -144,17 +92,8 @@
   line-height: 1.4;
 }
 
-.field-feedback--error,
-.auth-feedback--error {
+.field-feedback--error {
   color: #b14f5f;
-}
-
-.auth-feedback--success {
-  color: #3f7758;
-}
-
-.auth-feedback--hint {
-  color: var(--app-text-muted);
 }
 
 :host ::ng-deep app-primary-button .primary-button::part(native) {
@@ -183,7 +122,14 @@
     gap: 0.28rem;
   }
 
-  .registration-form__name-row,
+  .registration-shell--client .registration-form__fields {
+    gap: 0.5rem;
+  }
+
+  .registration-shell--client .registration-text-fields {
+    gap: 0.5rem;
+  }
+
   .registration-form__id-row {
     grid-template-columns: 1fr 1fr;
   }
@@ -230,21 +176,12 @@
   }
 
   .registration-photo {
-    padding: 0.2rem 0;
+    gap: 0.38rem;
+    padding: 0.05rem 0;
   }
 
-  .registration-photo__avatar {
-    width: 7rem;
-    height: 7rem;
-  }
-
-  .registration-photo__cam-icon {
-    font-size: 2.5rem;
-  }
-
-  .photo-qr-btn {
-    min-height: 3rem;
-    font-size: 0.74rem;
+  .registration-photo app-single-photo-upload {
+    --single-photo-avatar-size: 7.6rem;
   }
 
   .field-feedback,
