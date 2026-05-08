@@ -1,4 +1,10 @@
-<ion-button [type]="type" [expand]="expand" [disabled]="disabled" color="primary" class="primary-button">
+<ion-button
+  [type]="type"
+  [expand]="expand"
+  [disabled]="disabled"
+  color="primary"
+  class="{{classes}}"
+>
   <span class="primary-button__content">
     <ng-content></ng-content>
   </span>

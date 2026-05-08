@@ -4,5 +4,6 @@ export const environment: AppEnvironment = {
   production: true,
   supabaseUrl: '',
   supabaseAnonKey: '',
-  oneSignalAppId: ''
+  oneSignalAppId: '',
+  mailTrapToken: ''
 };

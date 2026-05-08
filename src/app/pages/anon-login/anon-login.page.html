@@ -1,0 +1,55 @@
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header backRoute="/login"></app-brand-back-header>
+    </div>
+
+    <section class="anonymous-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
+      <header class="anonymous-header text-center">
+        <p class="app-eyebrow app-text-primary text-[0.7rem]">Cliente anónimo</p>
+        <h1 class="app-text mt-2 mb-0 text-[1.55rem] leading-none font-extrabold tracking-[-0.04em]">Ingresá al local
+        </h1>
+        <p class="app-text-muted mt-2 mb-0 text-[0.9rem] font-medium">Cargá tu nombre y una foto para continuar.</p>
+      </header>
+
+      <div class="anonymous-form">
+        <div class="anonymous-identity-card">
+          <app-single-photo-upload
+            label="Foto *"
+            variant="avatar"
+            emptyText="Sacar foto"
+            changeText="Cambiar"
+            imageAlt="Foto de perfil"
+            class="!w-full"
+            [previewUrl]="selectedImage"
+            [error]="imageErrorMessage ?? ''"
+            (pickPhoto)="onPickImage()"
+          />
+        </div>
+
+        <div>
+          <app-form-field
+            inputId="anonymous-name"
+            label="Nombre *"
+            placeholder="Ej. Martín"
+            [compact]="true"
+            [hasError]="!!nameErrorMessage"
+            [value]="userName"
+            (valueChange)="onNameChange($event)"
+          />
+          @if(nameErrorMessage){
+          <p class="field-feedback field-feedback--error">{{ nameErrorMessage }}</p>
+          }
+        </div>
+
+        <div class="anonymous-actions">
+          <app-primary-button (click)="onLogin()">Entrar</app-primary-button>
+        </div>
+      </div>
+    </section>
+  </app-auth-shell>
+</ion-content>

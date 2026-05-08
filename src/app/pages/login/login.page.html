@@ -57,10 +57,20 @@
 
         <app-primary-button (click)="login()">Ingresar</app-primary-button>
 
-        <p class="app-text-muted mt-5 mb-0 text-center text-[0.94rem] font-medium">
+        <p class="register-copy app-text-muted mt-5 mb-0 text-center text-[0.94rem] font-medium">
           ¿Todavía no tenés cuenta?
           <button (click)="registerRedirect()" type="button" class="app-link-button app-link-button--strong ml-1">Registrarme como cliente</button>
         </p>
+
+        <div class="anonymous-divider mt-5 flex items-center gap-3" aria-hidden="true">
+          <span class="h-px flex-1 bg-[rgba(var(--app-primary-rgb),0.2)]"></span>
+          <span class="app-text-muted text-[0.78rem] font-extrabold tracking-[0.14em] uppercase">O</span>
+          <span class="h-px flex-1 bg-[rgba(var(--app-primary-rgb),0.2)]"></span>
+        </div>
+
+        <app-secondary-button class="anonymous-access mt-4" expand="block" (click)="anonymousRedirect()">
+          Ingresar como cliente anónimo
+        </app-secondary-button>
       </section>
   </app-auth-shell>
 

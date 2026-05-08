@@ -1,13 +1,159 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>table-management</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header backRoute="/admin"></app-brand-back-header>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">table-management</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <section class="table-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 !py-[0.75rem] app-surface-raised">
+      @if (!generateQr) {
+      <header class="table-header text-center">
+        <p class="app-eyebrow app-text-primary text-[0.7rem]">ALTA DE MESA</p>
+      </header>
+
+      <form
+        [formGroup]="tableForm"
+        (ngSubmit)="onSubmit()"
+        class="table-form"
+      >
+        <div class="table-form__fields">
+          <div class="table-photo-field">
+            <p
+              class="field-label"
+              [class.field-feedback--error]="!!getFieldError('photo')"
+            >
+              Foto *
+            </p>
+            <button
+              type="button"
+              class="table-photo"
+              [class.table-photo--has-image]="previewUrl"
+              (click)="takePicture()"
+            >
+              @if (previewUrl) {
+              <img
+                [src]="previewUrl"
+                alt="Foto de la mesa"
+                class="table-photo__image"
+              />
+              <span class="table-photo__caption">Tocá para cambiar la foto</span>
+              } @else {
+              <span class="table-photo__empty">
+                <ion-icon name="camera-outline"></ion-icon>
+                <span>Tomar foto de la mesa</span>
+              </span>
+              }
+            </button>
+            @if (getFieldError('photo')) {
+            <p class="field-feedback field-feedback--error">{{ getFieldError('photo') }}</p>
+            }
+          </div>
+
+          <div class="table-form__metrics">
+            <div>
+              <app-form-field
+                inputId="table-number"
+                label="Número *"
+                placeholder="Ej. 4"
+                inputmode="numeric"
+                [compact]="true"
+                [hasError]="!!getFieldError('id')"
+                [value]="tableForm.controls.id.value ?? ''"
+                (valueChange)="updateField('id', $event)"
+              />
+              @if (getFieldError('id')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('id') }}</p>
+              }
+            </div>
+
+            <div>
+              <app-form-field
+                inputId="table-capacity"
+                label="Comensales *"
+                placeholder="Ej. 6"
+                type="number"
+                inputmode="numeric"
+                [compact]="true"
+                [min]="1"
+                [max]="20"
+                [step]="1"
+                [hasError]="!!getFieldError('capacity')"
+                [value]="tableForm.controls.capacity.value ?? ''"
+                (valueChange)="updateField('capacity', $event)"
+              />
+              @if (getFieldError('capacity')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('capacity') }}</p>
+              }
+            </div>
+          </div>
+
+          <fieldset class="table-type-selector">
+            <legend class="field-label">Tipo de mesa *</legend>
+            <div class="table-type-selector__grid">
+              @for (option of tableTypeOptions; track option.value) {
+              <button
+                type="button"
+                class="table-type-chip"
+                [class.table-type-chip--active]="tableForm.controls.table_type.value === option.value"
+                (click)="selectTableType(option.value)"
+              >
+                {{ option.label }}
+              </button>
+              }
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="table-form__actions">
+          <app-primary-button type="submit">
+            Registrar mesa
+          </app-primary-button>
+        </div>
+      </form>
+      } @else {
+      <div class="table-qr-state">
+        <header class="table-header text-center">
+          <p class="app-eyebrow app-text-primary text-[0.7rem]">QR DE MESA GENERADO</p>
+        </header>
+
+        <div class="table-qr-card">
+          <div class="table-qr-card__summary">
+            <span>Mesa {{ createdTableSummary?.id }}</span>
+            <small>{{ createdTableSummary?.capacity }} comensales · {{ createdTableSummary?.typeLabel }}</small>
+          </div>
+
+          <div class="table-qr-card__code">
+            <qrcode
+              [qrdata]="generateQr"
+              [width]="220"
+              [errorCorrectionLevel]="'M'"
+            ></qrcode>
+          </div>
+
+          <p class="table-qr-card__hint">Mostrá este código para asociar la mesa en los próximos flujos.</p>
+        </div>
+
+        <div class="table-form__actions">
+          <app-primary-button
+            type="button"
+            (click)="registerAnotherTable()"
+          >
+            Registrar otra mesa
+          </app-primary-button>
+
+          <app-secondary-button
+            type="button"
+            expand="block"
+            routerLink="/admin"
+          >
+            Volver al panel
+          </app-secondary-button>
+        </div>
+      </div>
+      }
+    </section>
+  </app-auth-shell>
 </ion-content>

@@ -8,10 +8,12 @@ import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedb
 import { Router } from '@angular/router';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { LOGIN_QUICK_PROFILES, QuickProfile } from './login-profiles';
 import { addIcons } from 'ionicons';
 import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutline, personOutline } from 'ionicons/icons';
+import { NotificationService } from 'src/app/services/notifications/notification-service';
 
 @Component({
   selector: 'app-login',
@@ -27,12 +29,14 @@ import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutl
     AuthShellComponent,
     FormFieldComponent,
     PrimaryButtonComponent,
+    SecondaryButtonComponent,
   ]
 })
 export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
   
   private supabaseService = inject(SupaAuthService);
   private reportService = inject(UiFeedbackProcess);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
   private zone = inject(NgZone);
   private keyboardShowListener?: Promise<PluginListenerHandle>;
@@ -58,6 +62,12 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
     this.zone.run(() => {
     this.router.navigate(['/client-register']);
   });
+  }
+
+  anonymousRedirect() {
+    this.zone.run(() => {
+      this.router.navigate(['/anon-login']);
+    });
   }
 
   preProfiles: QuickProfile[] = LOGIN_QUICK_PROFILES;
@@ -213,7 +223,15 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         return;
       }
 
-      const role = data.user?.user_metadata?.['role'];
+      const user = await this.supabaseService.getUser();
+
+      const role = await this.supabaseService.getUserRole();
+      
+      if (!user) {
+        console.error('No hay un usuario definido!');
+        await this.reportService.closeModal();
+        return;
+      }
 
       if (!role) {
         console.warn('Usuario sin rol definido');
@@ -221,9 +239,12 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
         return;
       }
 
+      console.warn("EL ROL DEL USUARIO ES: "+role);
+
+      this.notificationService.bindUser(user.id, role);
+      
       await this.reportService.closeModal();
-      const targetRoute = this.getRouteByRole(role);
-      this.router.navigate([targetRoute]);
+      this.router.navigate(["/notification-permission"]);
     } catch (error) {
       console.error('No se pudo iniciar sesion:', error);
       this.authErrorMessage = 'No pudimos iniciar sesión en este momento.';
@@ -231,25 +252,4 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
       this.reportService.triggerErrorHaptic('medium');
     }
   }
-
-  private getRouteByRole(role: string): string {
-      switch (role) {
-        case 'dueño':
-        case 'supervisor':
-          return '/admin';
-        case 'metre':
-          return '/metre';
-        case 'mozo':
-          return '/mozo';
-        case 'cocinero':
-          return '/cocinero';
-        case 'cantinero':
-          return '/cantinero';
-        case 'cliente':
-        case 'anonimo':
-          return '/cliente';
-        default:
-          return '/home'; // Ruta de respaldo
-      }
-    }
 }

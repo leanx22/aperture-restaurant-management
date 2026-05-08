@@ -8,7 +8,7 @@ import OneSignal from 'onesignal-cordova-plugin';
   providedIn: 'root',
 })
 export class NotificationService {
-  
+
   private platform = inject(Platform);
 
   /**
@@ -16,16 +16,16 @@ export class NotificationService {
    * Tener en cuenta que no va a estar disponible en la plataforma web (ionic serve).
    * @returns Nada
    */
-  initializeNotifications(){
-    if(!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
+  initializeNotifications() {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
       console.error("Se detectó que la app NO está corriendo en Android (capacitor). Las notificaciones push sólo funciona en dispositivos móviles!");
       return;
     }
-    
-    if(environment.oneSignalAppId == null || environment.oneSignalAppId == ""){
+
+    if (environment.oneSignalAppId == null || environment.oneSignalAppId == "") {
       throw new Error("Asegurate que tengas definido el 'oneSignalAppId' en el archivo environment.");
     }
-    
+
     //OneSignal.Debug.setLogLevel(6); //Para ver logs y debuguear
     OneSignal.initialize(environment.oneSignalAppId);
 
@@ -39,25 +39,35 @@ export class NotificationService {
    * las configuraciones de android.
    * @returns Verdadero si los permisos son concedidos o ya fueron aceptados con anterioridad. Falso en caso contrario.
    */
-  async requestNotificationPermission():Promise<boolean>{
+  async requestNotificationPermission(): Promise<boolean> {
     if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
-      return false;
-    }
-    
-    let accepted = await OneSignal.Notifications.getPermissionAsync();
-    if(accepted){
-      console.log("El permiso de notificaciones ya está otorgado.");
-      return accepted;
+      return true;
     }
 
-    const canRequestPermission = await OneSignal.Notifications.canRequestPermission();
-    if(canRequestPermission){
-      accepted = await OneSignal.Notifications.requestPermission(false);
-    }else{
-      console.error("El usuario ya negó muchas veces el permiso. Se debe activar desde configuración del sistema.");
-      accepted = await OneSignal.Notifications.requestPermission(true);
+    // Verificar si ya tiene permisos
+    const alreadyGranted = await OneSignal.Notifications.getPermissionAsync();
+    if (alreadyGranted) {
+      console.log("El permiso de notificaciones ya está otorgado.");
+      return true;
     }
+
+    // canRequestPermission() en Android siempre devuelve true (bug conocido).
+    // requestPermission(true) se encarga internamente de abrir Settings
+    // si el sistema ya no puede mostrar el prompt nativo.
+    const accepted = await OneSignal.Notifications.requestPermission(true);
+
+    if (!accepted) {
+      console.warn("El usuario denegó el permiso de notificaciones.");
+    }
+
     return accepted;
+  }
+
+  async hasPermissions(): Promise<boolean> {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
+      return true;
+    }
+    return OneSignal.Notifications.getPermissionAsync();
   }
 
   /**
@@ -68,10 +78,12 @@ export class NotificationService {
    * @param role Rol del usuario. (Deberíamos hacerlo un Type)
    * @returns Nada
    */
-  bindUser(userId: string, role: string){
-    if(!(this.platform.is('capacitor') || this.platform.is('cordova')))return;
+  bindUser(userId: string, role: string) {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) return;
     OneSignal.login(userId);
     OneSignal.User.addTag('role', role);
+    console.log("Se hizo LOGIN en oneSignal con el id: "+userId);
+    console.log("Se hizo bind en oneSignal con el rol: "+role);
   }
 
   /**
@@ -79,8 +91,8 @@ export class NotificationService {
    * Siempre debe llamarse cuando el usuario cierre sesión en la aplicación.
    * @returns Nada
    */
-  unbindUser(){
-    if(!(this.platform.is('capacitor') || this.platform.is('cordova')))return;
+  unbindUser() {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) return;
     OneSignal.logout();
     console.log("Sesión de OneSignal cerrada");
   }

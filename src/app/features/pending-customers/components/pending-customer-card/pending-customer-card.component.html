@@ -1,0 +1,84 @@
+<div class="card-container">
+    <!-- Indicadores de swipe -->
+    <div
+      class="swipe-indicator swipe-indicator--approve"
+      [style.opacity]="swipeProgress() > 0 ? swipeProgress() : 0"
+      aria-hidden="true"
+    >
+        <ion-icon name="checkmark-outline"></ion-icon>
+    </div>
+    <div
+      class="swipe-indicator swipe-indicator--reject"
+      [style.opacity]="swipeProgress() < 0 ? -swipeProgress() : 0"
+      aria-hidden="true"
+    >
+        <ion-icon name="close-outline"></ion-icon>
+    </div>
+
+    <!-- Card principal -->
+    <div
+      class="pending-card"
+      [class.is-processing]="isProcessing"
+      [style.transform]="'translateX(' + swipeX() + 'px)'"
+      [style.transition]="isSwiping() ? 'none' : 'transform 0.3s ease-out'"
+      (touchstart)="onTouchStart($event)"
+      (touchmove)="onTouchMove($event)"
+      (touchend)="onTouchEnd()"
+      (touchcancel)="onTouchEnd()"
+    >
+        <div class="pending-card__status-row">
+            <app-status-badge [status]="client.status"></app-status-badge>
+        </div>
+
+        <div class="pending-card__photo-section">
+            <div class="pending-card__photo-wrapper">
+                <ion-img
+                  [src]="client.photoUrl"
+                  class="pending-card__photo"
+                ></ion-img>
+            </div>
+            <div class="pending-card__identity">
+                <h2 class="pending-card__name">
+                    {{ client.lastName }}, {{ client.firstName }}
+                </h2>
+                <p class="pending-card__email">{{ client.email }}</p>
+            </div>
+        </div>
+
+        @if (client.status === 'pending') {
+        <div class="pending-card__actions">
+            <div class="pending-card__buttons">
+                <app-secondary-button
+                  (click)="onApprove()"
+                  aria-label="Aprobar"
+                  type="button"
+                  variant="success"
+                  size="large"
+                  expand="block"
+                  class="flex-1"
+                >
+                    <div class="action-tile">
+                        <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+                        <span>Aprobar</span>
+                    </div>
+                </app-secondary-button>
+                <app-secondary-button
+                  (click)="onReject()"
+                  aria-label="Rechazar"
+                  type="button"
+                  variant="danger"
+                  size="large"
+                  expand="block"
+                  class="flex-1"
+                >
+                    <div class="action-tile">
+                        <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+                        <span>Rechazar</span>
+                    </div>
+                </app-secondary-button>
+            </div>
+            <p class="pending-card__hint">Deslizá para aprobar o rechazar</p>
+        </div>
+        }
+    </div>
+</div>

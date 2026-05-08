@@ -1,0 +1,17 @@
+<div class="status-modal">
+  <div class="status-modal__icon-wrap status-modal__icon-wrap--{{ status }}">
+    <span
+      class="status-modal__icon-svg"
+      [innerHTML]="iconHtml"
+      aria-hidden="true"
+    ></span>
+  </div>
+  <h2 class="status-modal__title">{{ config.title }}</h2>
+  <p class="status-modal__body">{{ config.body }}</p>
+  <app-primary-button
+    (click)="close()"
+    expand="block"
+  >
+    Entendido
+  </app-primary-button>
+</div>

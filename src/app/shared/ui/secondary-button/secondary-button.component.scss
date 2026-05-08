@@ -1,37 +1,87 @@
 :host {
   display: block;
+  width: 100%;
+  margin-top: var(--secondary-button-margin-top, .75rem);
 }
 
 .secondary-button::part(native) {
-  min-height: 2.9rem;
-  padding-inline: 1.2rem;
-  border: 1px solid rgba(var(--app-primary-rgb), 0.22);
-  background: rgba(240, 247, 252, 0.92);
-  box-shadow: 0 16px 32px -28px rgba(var(--app-primary-rgb), 0.48);
-  color: var(--app-primary);
+  height: var(--secondary-button-height, 50px);
+  min-height: var(--secondary-button-height, 50px);
+  width: 100%;
+  padding: var(--secondary-button-padding, 12px 16px);
+  border: 1.5px solid #cbdae2;
+  border-radius: 1rem;
+  background: #cbeafb;
+  box-shadow: none;
+  color: #007cc0;
   font-size: 1rem;
   font-weight: 800;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.secondary-button {
+  --height: var(--secondary-button-height, 50px);
 }
 
 .secondary-button:hover::part(native),
 .secondary-button:focus-visible::part(native) {
-  border-color: rgba(var(--app-primary-rgb), 0.34);
-  background: rgba(245, 250, 255, 0.98);
-  box-shadow: 0 18px 36px -26px rgba(var(--app-primary-rgb), 0.56);
-  transform: translateY(-1px);
+  border-color: #b5ccd8;
+  background: #d5effd;
+  box-shadow: 0 0 0 2px rgba(var(--app-primary-rgb), 0.22);
+}
+
+.secondary-button:active::part(native) {
+  transform: scale(0.99);
 }
 
 .secondary-button__content {
-  display: block;
+  display: flex;
   width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
   line-height: 1;
   text-align: center;
 }
 
-@media (max-width: 640px) {
-  .secondary-button::part(native) {
-    min-height: 2.7rem;
-    padding-inline: 1rem;
-  }
+.secondary-button__content ::ng-deep ion-icon {
+  flex: 0 0 auto;
+  font-size: 1.55rem;
+}
+
+.secondary-button__content ::ng-deep span {
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.secondary-button--danger::part(native) {
+  border-color: rgba(var(--app-danger-rgb), 1);
+  background: rgba(var(--app-danger-rgb), 0.15);
+  color: var(--app-danger);
+}
+
+.secondary-button--warning::part(native) {
+  border-color: rgba(var(--app-warning-rgb), 1);
+  background: rgba(var(--app-warning-rgb), 0.15);
+  color: var(--app-warning);
+}
+
+.secondary-button--success::part(native) {
+  border-color: rgba(var(--app-success-rgb), 1);
+  background: rgba(var(--app-success-rgb), 0.15);
+  color: var(--app-success);
+}
+
+.secondary-button--small::part(native) {
+  min-height: 2.4rem;
+  padding-inline: 0.8rem;
+  font-size: 0.875rem;
+}
+
+.secondary-button--large::part(native) {
+  min-height: clamp(5.5rem, 17vw, 7rem);
+  padding-block: clamp(0.75rem, 3vw, 1.25rem);
+  padding-inline: clamp(0.75rem, 3vw, 1.25rem);
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
 }

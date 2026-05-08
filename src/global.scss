@@ -141,6 +141,21 @@ ion-card,
     }
 }
 
+// Status message modal (centered card)
+ion-modal.status-message-modal {
+    --width: min(22rem, 92vw);
+    --height: auto;
+    --max-height: 90vh;
+    --border-radius: 1.25rem;
+    --background: rgba(225, 237, 246, 0.98);
+    --box-shadow: 0 22px 60px -22px rgba(0, 0, 0, 0.25);
+
+    &::part(backdrop) {
+        background: rgba(25, 38, 48, 0.55);
+        opacity: 1;
+    }
+}
+
 // Loading modal overlay
 ion-modal.loading-modal-overlay {
     --background: transparent;
@@ -159,6 +174,27 @@ ion-modal.loading-modal-overlay {
         background: transparent;
         animation: fadeIn 220ms ease-out;
     }
+}
+
+@media (max-width: 768px) and (max-height: 700px) {
+    app-login ion-fab { display: none; }
+    app-login .quick-login-form { margin-top: .5rem; padding-top: 1rem; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem); }
+    app-login app-primary-button ion-button.primary-button::part(native) { min-height: 3.2rem !important; }
+    app-login .quick-login-form header { margin-bottom: .75rem; }
+    app-login .register-copy,
+    app-login .anonymous-divider { margin-top: .85rem; }
+    app-login .anonymous-access { margin-top: .65rem; }
+
+    app-anonymous-login .auth-shell-body { padding-bottom: max(.45rem, env(safe-area-inset-bottom, 0px)) !important; }
+    app-anonymous-login .login-stage { height: 100dvh; min-height: 0 !important; padding-bottom: .4rem; }
+    app-anonymous-login .anonymous-shell { padding: .65rem .7rem calc(env(safe-area-inset-bottom, 0px) + .45rem); }
+    app-anonymous-login .anonymous-header { margin-bottom: .5rem; }
+    app-anonymous-login .anonymous-form { gap: .6rem; }
+    app-anonymous-login .anonymous-photo { padding: .1rem 0; }
+    app-anonymous-login .anonymous-photo__avatar { width: 7rem; height: 7rem; }
+    app-anonymous-login .anonymous-photo__cam-icon { font-size: 2.5rem; }
+    app-anonymous-login .anonymous-actions { gap: .45rem; padding-top: 0; }
+    app-anonymous-login app-primary-button ion-button.primary-button::part(native) { min-height: 3rem !important; }
 }
 
 @keyframes fadeIn {

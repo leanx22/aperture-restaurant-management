@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { createClient } from '@supabase/supabase-js';
-import { environment } from 'src/environments/environment';
 import { SupaStorageService } from '../storage/supa-storage-service';
+import { GuestRegistrationPayload } from 'src/app/shared/types/user/GuestTypes';
+import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 
 
 export interface UserFormData {
@@ -20,11 +20,7 @@ export interface UserFormData {
 })
 export class UserService {
   private SupaStorageService = inject(SupaStorageService); 
-
-  private supabase = createClient(
-    environment.supabaseUrl,
-    environment.supabaseAnonKey
-  );
+  private supabase = inject(SUPABASE_CLIENT);
 
  async signUp(payload: UserFormData, bucketName: string, photoFileName: string) {
   let uploadedFilePath = "";
@@ -43,12 +39,24 @@ export class UserService {
           first_name: payload.firstName,
           last_name: payload.lastName,
           dni: payload.dni,
-          cuil: payload.cuil ?? null,
           photo: uploadedFilePath,
           role: payload.role,
         },
       },
     });
+
+    
+    if(payload.cuil){
+      const result = await this.supabase
+      .from('employees')
+      .insert({
+        user_id:data.user?.id,
+        cuil:payload.cuil
+      });
+
+      if(result.error) throw new Error("No se pudo dar de alta como EMPLEADO!");
+
+    }
 
     // Supabase Auth no lanza excepción por errores de validación, devuelve un objeto error
     if (authError) throw authError;
@@ -68,5 +76,4 @@ export class UserService {
     throw error; 
   }
 }
-
 }    

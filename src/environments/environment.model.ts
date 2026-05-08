@@ -3,4 +3,5 @@ export type AppEnvironment = {
   supabaseUrl: string;
   supabaseAnonKey: string;
   oneSignalAppId: string;
+  mailTrapToken: string;
 };

@@ -4,8 +4,9 @@
 
 .primary-button::part(native) {
   position: relative;
-  min-height: 5rem;
-  padding-inline: 1.4rem;
+  min-height: 3.5rem;
+  padding: 0.875rem 1.5rem;
+  border-radius: 1rem;
   background: linear-gradient(90deg, #1c78ae 0%, #67b6f8 100%);
   box-shadow: 0 16px 28px -20px rgba(0, 100, 153, 0.32);
   font-size: 1.15rem;
@@ -20,9 +21,8 @@
   text-align: center;
 }
 
-@media (max-width: 768px) {
-  .primary-button::part(native) {
-    min-height: 4.8rem;
-    padding-inline: 1.15rem;
-  }
+.primary-button--small::part(native) {
+  min-height: 2.4rem;
+  padding-inline: 0.8rem;
+  font-size: 0.875rem;
 }
