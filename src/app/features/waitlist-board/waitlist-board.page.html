@@ -71,64 +71,72 @@
     (didDismiss)="onCloseAssignModal()"
   >
     <ng-template>
-      <div class="assign-modal">
-        <header class="flex items-start justify-between gap-4 px-4 pt-5 pb-3">
-          <div>
-            <p class="app-eyebrow app-text-primary">ASIGNAR MESA</p>
-            @if (selectedEntry) {
-              <h2 class="assign-modal__title">{{ selectedEntry.displayName }}</h2>
-              <p class="assign-modal__subtitle">
-                {{ selectedEntry.partySize }} {{ selectedEntry.partySize === 1 ? 'comensal' : 'comensales' }} ·
-                {{ selectedEntry.subjectLabel }}
-              </p>
-            }
+      <ion-content [scrollY]="false" [fullscreen]="true">
+        <div class="assign-scene app-safe-top">
+          <div class="assign-header px-4 pt-3">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold">
+                  Asignar mesa
+                </p>
+                @if (selectedEntry) {
+                  <h2 class="assign-scene__title">{{ selectedEntry.displayName }}</h2>
+                  <p class="assign-scene__subtitle">
+                    {{ selectedEntry.partySize }} {{ selectedEntry.partySize === 1 ? 'comensal' : 'comensales' }} ·
+                    {{ selectedEntry.subjectLabel }}
+                  </p>
+                }
+              </div>
+              <button
+                type="button"
+                class="assign-scene__close"
+                (click)="onCloseAssignModal()"
+                [disabled]="isAssigning"
+                aria-label="Cerrar"
+              >
+                <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            class="assign-modal__close"
-            (click)="onCloseAssignModal()"
-            [disabled]="isAssigning"
-            aria-label="Cerrar"
-          >
-            <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
-          </button>
-        </header>
 
-        <div class="flex-1 min-h-0 overflow-y-auto px-4 pb-6 pt-3">
           @if (isLoadingTables) {
             <p class="text-center my-6 app-text-muted">Buscando mesas disponibles…</p>
           } @else if (availableTables.length === 0) {
-            <div class="flex flex-col items-center justify-center text-center py-8 px-4">
-              <p class="m-0 text-base font-semibold app-text">No hay mesas disponibles</p>
+            <div class="empty-state">
+              <ion-icon name="restaurant-outline" class="empty-state__icon" aria-hidden="true"></ion-icon>
+              <p class="empty-state__title">No hay mesas disponibles</p>
               @if (selectedEntry) {
-                <p class="mt-2 max-w-[32ch] text-sm app-text-muted">
+                <p class="empty-state__text">
                   Necesitás una mesa con capacidad para {{ selectedEntry.partySize }}
-                  {{ selectedEntry.partySize === 1 ? 'persona' : 'personas' }}. Liberá una mesa o esperá a que se libere.
+                  {{ selectedEntry.partySize === 1 ? 'persona' : 'personas' }}. Esperá a que se libere o liberá una manualmente.
                 </p>
               }
             </div>
           } @else {
-            <ul class="flex flex-col gap-2 m-0 p-0 list-none">
-              @for (option of availableTables; track option.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="assign-modal__option"
-                    (click)="onTablePicked(option)"
-                    [disabled]="isAssigning"
-                  >
-                    <span class="assign-modal__option-id">Mesa {{ option.id }}</span>
-                    <span class="text-sm app-text-muted">
-                      {{ option.typeLabel }} · {{ option.capacity }}
-                      {{ option.capacity === 1 ? 'persona' : 'personas' }}
-                    </span>
-                  </button>
-                </li>
-              }
-            </ul>
+            <div class="assign-content">
+              <div class="cards-scroll" (scroll)="onTableScroll($event)">
+                @for (option of availableTables; track option.id) {
+                  <div class="card-slide">
+                    <div class="card-slide__inner">
+                      <app-available-table-card
+                        [option]="option"
+                        [isProcessing]="isAssigning"
+                        (picked)="onTablePicked($event)"
+                      ></app-available-table-card>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="pagination-dots" aria-hidden="true">
+                @for (option of availableTables; track option.id; let i = $index) {
+                  <span class="pagination-dots__dot" [class.is-active]="i === tableCurrentIndex"></span>
+                }
+              </div>
+            </div>
           }
         </div>
-      </div>
+      </ion-content>
     </ng-template>
   </ion-modal>
 </ion-content>

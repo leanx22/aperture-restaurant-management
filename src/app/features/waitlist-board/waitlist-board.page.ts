@@ -16,15 +16,14 @@ import {
   WaitlistCardModel,
   WaitlistCardSubjectKind,
 } from './components/waitlist-board-card/waitlist-board-card.component';
-
-interface AvailableTableOption {
-  id: number;
-  capacity: number;
-  typeLabel: string;
-}
+import {
+  AvailableTableCardComponent,
+  AvailableTableCardModel,
+} from './components/available-table-card/available-table-card.component';
 
 const CLIENT_PHOTO_BUCKET = 'profile-photos';
 const GUEST_PHOTO_BUCKET = 'guest-profiles';
+const TABLE_PHOTO_BUCKET = 'tables-images';
 
 const TABLE_TYPE_LABELS: Record<TableType, string> = {
   standard: 'Estándar',
@@ -44,6 +43,7 @@ const TABLE_TYPE_LABELS: Record<TableType, string> = {
     IonModal,
     BrandBackHeaderComponent,
     WaitlistBoardCardComponent,
+    AvailableTableCardComponent,
   ],
 })
 export class WaitlistBoardPage implements ViewWillEnter {
@@ -59,9 +59,10 @@ export class WaitlistBoardPage implements ViewWillEnter {
 
   protected isAssignModalOpen = false;
   protected selectedEntry: WaitlistCardModel | null = null;
-  protected availableTables: AvailableTableOption[] = [];
+  protected availableTables: AvailableTableCardModel[] = [];
   protected isLoadingTables = false;
   protected isAssigning = false;
+  protected tableCurrentIndex = 0;
 
   constructor() {
     addIcons({ closeOutline, peopleOutline, refreshOutline, restaurantOutline });
@@ -78,15 +79,24 @@ export class WaitlistBoardPage implements ViewWillEnter {
   }
 
   protected onScroll(event: Event): void {
+    this.currentIndex = this.computeScrollIndex(event);
+  }
+
+  protected onTableScroll(event: Event): void {
+    this.tableCurrentIndex = this.computeScrollIndex(event);
+  }
+
+  private computeScrollIndex(event: Event): number {
     const container = event.target as HTMLElement;
     const slideHeight = container.clientHeight;
-    if (slideHeight === 0) return;
-    this.currentIndex = Math.round(container.scrollTop / slideHeight);
+    if (slideHeight === 0) return 0;
+    return Math.round(container.scrollTop / slideHeight);
   }
 
   protected async onAssignPressed(entry: WaitlistCardModel): Promise<void> {
     this.selectedEntry = entry;
     this.isAssignModalOpen = true;
+    this.tableCurrentIndex = 0;
     await this.loadAvailableTables(entry.partySize);
   }
 
@@ -95,9 +105,10 @@ export class WaitlistBoardPage implements ViewWillEnter {
     this.isAssignModalOpen = false;
     this.selectedEntry = null;
     this.availableTables = [];
+    this.tableCurrentIndex = 0;
   }
 
-  protected async onTablePicked(option: AvailableTableOption): Promise<void> {
+  protected async onTablePicked(option: AvailableTableCardModel): Promise<void> {
     if (!this.selectedEntry || this.isAssigning) return;
 
     const target = this.selectedEntry;
@@ -154,14 +165,28 @@ export class WaitlistBoardPage implements ViewWillEnter {
       return;
     }
 
-    this.availableTables = result.data
+    const filtered = result.data
       .filter((table) => table.capacity >= minCapacity)
-      .sort((a, b) => a.capacity - b.capacity)
-      .map((table) => ({
+      .sort((a, b) => a.capacity - b.capacity);
+
+    this.availableTables = await Promise.all(
+      filtered.map(async (table) => ({
         id: table.id,
         capacity: table.capacity,
+        typeKey: table.table_type,
         typeLabel: TABLE_TYPE_LABELS[table.table_type] ?? table.table_type,
-      }));
+        photoUrl: await this.resolveTablePhotoUrl(table.photo),
+      })),
+    );
+
+    this.tableCurrentIndex = 0;
+  }
+
+  private async resolveTablePhotoUrl(photoPath: string | null | undefined): Promise<string> {
+    if (!photoPath) return '';
+    if (photoPath.startsWith('http')) return photoPath;
+    const result = await this.storageService.getUrlFromPath(TABLE_PHOTO_BUCKET, photoPath);
+    return result?.data?.publicUrl ?? '';
   }
 
   private async decorate(entry: WaitlistEntry, now: number): Promise<WaitlistCardModel> {
