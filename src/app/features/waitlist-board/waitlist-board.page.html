@@ -1,0 +1,67 @@
+<ion-content [fullscreen]="true">
+  <app-brand-back-header backRoute="/metre"></app-brand-back-header>
+
+  <div class="waitlist-stage">
+    <header class="waitlist-header">
+      <div>
+        <p class="app-eyebrow app-text-primary">METRE</p>
+        <h1 class="waitlist-title">Lista de espera</h1>
+      </div>
+      <button
+        type="button"
+        class="waitlist-refresh"
+        (click)="refresh()"
+        [disabled]="isLoading"
+        aria-label="Actualizar"
+      >
+        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </header>
+
+    @if (isLoading) {
+      <div class="waitlist-state">
+        <p class="app-text-muted">Cargando…</p>
+      </div>
+    } @else if (entries.length === 0) {
+      <div class="waitlist-state waitlist-empty">
+        <div class="waitlist-empty__icon">
+          <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <p class="waitlist-empty__title">No hay clientes en la lista de espera</p>
+        <p class="waitlist-empty__text">Cuando alguien escanee el QR del local va a aparecer acá.</p>
+      </div>
+    } @else {
+      <ul class="waitlist-list">
+        @for (entry of entries; track entry.id) {
+          <li class="waitlist-card" [class.waitlist-card--guest]="entry.subjectKind === 'invitado'">
+            <div class="waitlist-card__photo">
+              @if (entry.photoUrl) {
+                <img [src]="entry.photoUrl" [alt]="entry.displayName" />
+              } @else {
+                <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+              }
+            </div>
+
+            <div class="waitlist-card__info">
+              <div class="waitlist-card__heading">
+                <h2 class="waitlist-card__name">{{ entry.displayName }}</h2>
+                <span class="waitlist-card__badge">{{ entry.subjectLabel }}</span>
+              </div>
+
+              <div class="waitlist-card__meta">
+                <span class="waitlist-card__meta-item">
+                  <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+                  {{ entry.partySize }} {{ entry.partySize === 1 ? 'comensal' : 'comensales' }}
+                </span>
+                <span class="waitlist-card__meta-item">
+                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                  {{ entry.waitingLabel }}
+                </span>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</ion-content>

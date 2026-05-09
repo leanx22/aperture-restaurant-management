@@ -67,6 +67,10 @@ export const routes: Routes = [
         {
         path: 'crear-cliente',
         loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+        },
+        {
+        path: 'lista-espera',
+        loadComponent: () => import('./features/waitlist-board/waitlist-board.page').then( m => m.WaitlistBoardPage)
         }
       ]
   },
