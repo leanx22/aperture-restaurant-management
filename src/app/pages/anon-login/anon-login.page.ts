@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { NotificationService } from 'src/app/services/notifications/notification-service';
+import { SoundService } from 'src/app/services/sound/sound-service';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
@@ -36,6 +37,7 @@ export class AnonLoginPage implements ViewWillEnter {
   private feedbackService = inject(UiFeedbackProcess);
   private authService = inject(SupaAuthService);
   private notificationService = inject(NotificationService);
+  private soundService = inject(SoundService);
 
   userName: string = '';
   selectedImage: string | null = null;
@@ -112,6 +114,7 @@ export class AnonLoginPage implements ViewWillEnter {
     // Sin este bind, OneSignal no conoce el external_id del invitado y la push
     // que dispara el trigger al asignarle mesa nunca le llegaria.
     this.notificationService.bindUser(signInResult.user.id, 'invitado');
+    this.soundService.playStartupSound();
 
     await this.feedbackService.closeModal();
     await this.feedbackService.notifySucess("Sesión iniciada correctamente.");
