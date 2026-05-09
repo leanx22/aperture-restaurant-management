@@ -11,9 +11,7 @@
 
     <main class="cliente-main">
       @if (isLoading) {
-        <div class="cliente-state">
-          <p class="app-text-muted">Cargando…</p>
-        </div>
+        <!-- modal spinner cubre la pantalla; no renderizamos contenido detras -->
       } @else if (hasConfirmedSeating) {
         <article class="cliente-card cliente-card--seated">
           <div class="cliente-card__icon cliente-card__icon--success">

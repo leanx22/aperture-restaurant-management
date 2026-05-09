@@ -1,10 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline, peopleOutline, refreshOutline, restaurantOutline } from 'ionicons/icons';
+import { Subscription } from 'rxjs';
 
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
+import { NotificationService } from 'src/app/services/notifications/notification-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { WaitlistService } from 'src/app/services/waitlist/waitlist-service';
 import { WaitlistEntry } from 'src/app/services/waitlist/WaitlistTypes';
@@ -46,16 +48,19 @@ const TABLE_TYPE_LABELS: Record<TableType, string> = {
     AvailableTableCardComponent,
   ],
 })
-export class WaitlistBoardPage implements ViewWillEnter {
+export class WaitlistBoardPage implements ViewWillEnter, OnDestroy {
   private waitlistService = inject(WaitlistService);
   private storageService = inject(SupaStorageService);
   private tableService = inject(TableService);
   private feedback = inject(UiFeedbackProcess);
+  private notificationService = inject(NotificationService);
 
   protected entries: WaitlistCardModel[] = [];
   protected isLoading = true;
   protected currentIndex = 0;
   protected processingId: string | null = null;
+
+  private notificationSub: Subscription | null = null;
 
   protected isAssignModalOpen = false;
   protected selectedEntry: WaitlistCardModel | null = null;
@@ -72,6 +77,19 @@ export class WaitlistBoardPage implements ViewWillEnter {
     this.currentIndex = 0;
     this.processingId = null;
     await this.loadEntries();
+
+    // Si llega una push de nuevo cliente esperando mientras estamos en el tablero,
+    // recargamos para que el metre vea la entrada nueva sin tocar refresh manual.
+    this.notificationSub?.unsubscribe();
+    this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
+      if (kind === 'waitlist_new') {
+        this.loadEntries();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.notificationSub?.unsubscribe();
   }
 
   protected async refresh(): Promise<void> {
@@ -138,20 +156,25 @@ export class WaitlistBoardPage implements ViewWillEnter {
   }
 
   private async loadEntries(): Promise<void> {
+    if (this.isLoading) return; // re-entry guard
     this.isLoading = true;
-    const result = await this.waitlistService.getActiveWaitlist();
+    await this.feedback.openModal();
 
-    if (!result.success || !result.data) {
-      this.entries = [];
+    try {
+      const result = await this.waitlistService.getActiveWaitlist();
+      if (!result.success || !result.data) {
+        this.entries = [];
+        await this.feedback.notifyError('No pudimos cargar la lista de espera.');
+        return;
+      }
+
+      const now = Date.now();
+      this.entries = await Promise.all(result.data.map((entry) => this.decorate(entry, now)));
+      this.currentIndex = Math.min(this.currentIndex, Math.max(this.entries.length - 1, 0));
+    } finally {
+      await this.feedback.closeModal();
       this.isLoading = false;
-      await this.feedback.notifyError('No pudimos cargar la lista de espera.');
-      return;
     }
-
-    const now = Date.now();
-    this.entries = await Promise.all(result.data.map((entry) => this.decorate(entry, now)));
-    this.currentIndex = Math.min(this.currentIndex, Math.max(this.entries.length - 1, 0));
-    this.isLoading = false;
   }
 
   private async loadAvailableTables(minCapacity: number): Promise<void> {

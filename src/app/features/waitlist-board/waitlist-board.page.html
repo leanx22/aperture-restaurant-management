@@ -29,7 +29,7 @@
     </div>
 
     @if (isLoading) {
-      <p class="text-center text-[var(--app-text-muted)] mt-8 px-4">Cargando…</p>
+      <!-- modal spinner cubre la pantalla; no renderizamos contenido detras -->
     } @else if (entries.length === 0) {
       <div class="empty-state">
         <ion-icon name="people-outline" class="empty-state__icon" aria-hidden="true"></ion-icon>

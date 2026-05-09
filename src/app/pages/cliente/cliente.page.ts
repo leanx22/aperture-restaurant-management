@@ -127,22 +127,27 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   private async loadActiveEntry(): Promise<void> {
+    if (this.isLoading) return; // re-entry guard: evita modales superpuestos
     this.isLoading = true;
+    await this.feedback.openModal();
 
-    const session = await this.auth.getSession();
-    const user = session?.user;
-    if (!user) {
-      this.activeEntry = null;
+    try {
+      const session = await this.auth.getSession();
+      const user = session?.user;
+      if (!user) {
+        this.activeEntry = null;
+        return;
+      }
+
+      const params = user.is_anonymous
+        ? { guestId: user.id }
+        : { clientId: user.id };
+
+      const result = await this.waitlist.getMyActiveEntry(params);
+      this.activeEntry = result.data;
+    } finally {
+      await this.feedback.closeModal();
       this.isLoading = false;
-      return;
     }
-
-    const params = user.is_anonymous
-      ? { guestId: user.id }
-      : { clientId: user.id };
-
-    const result = await this.waitlist.getMyActiveEntry(params);
-    this.activeEntry = result.data;
-    this.isLoading = false;
   }
 }

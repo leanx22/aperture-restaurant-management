@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, NgZone } from '@angular/core';
 import { Platform } from '@ionic/angular/standalone';
 import { environment } from 'src/environments/environment';
 import OneSignal from 'onesignal-cordova-plugin';
@@ -16,6 +16,7 @@ export interface NotificationDataEvent {
 export class NotificationService {
 
   private platform = inject(Platform);
+  private zone = inject(NgZone);
 
   private notificationDataSubject = new Subject<NotificationDataEvent>();
   /**
@@ -61,7 +62,10 @@ export class NotificationService {
       const data = additionalData as Record<string, unknown>;
       const kind = typeof data['kind'] === 'string' ? (data['kind'] as string) : null;
       if (!kind) return;
-      this.notificationDataSubject.next({ kind, data, source });
+      // Forzamos zone.run para que los subscribers que disparen async fetches mantengan
+      // a Angular adentro de NgZone y se aplique change detection al finalizar el await.
+      // Sin esto, la pantalla pinta el primer setState (ej: isLoading=true) pero no el final.
+      this.zone.run(() => this.notificationDataSubject.next({ kind, data, source }));
     };
 
     OneSignal.Notifications.addEventListener('foregroundWillDisplay', (event) => emit('foreground', event));
