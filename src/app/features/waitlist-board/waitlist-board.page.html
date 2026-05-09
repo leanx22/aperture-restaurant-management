@@ -1,76 +1,67 @@
-<ion-content [fullscreen]="true">
-  <app-brand-back-header backRoute="/metre"></app-brand-back-header>
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="waitlist-scene app-safe-top">
+    <div class="waitlist-header px-4 pt-6">
+      <app-brand-back-header backRoute="/metre" backAriaLabel="Volver al metre"></app-brand-back-header>
 
-  <div class="waitlist-stage">
-    <header class="flex items-center justify-between gap-4">
-      <div>
-        <p class="app-eyebrow app-text-primary">METRE</p>
-        <h1 class="waitlist-title">Lista de espera</h1>
-      </div>
-      <button
-        type="button"
-        class="icon-pill icon-pill--md"
-        (click)="refresh()"
-        [disabled]="isLoading"
-        aria-label="Actualizar"
-      >
-        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-      </button>
-    </header>
+      <header class="text-center mb-3">
+        <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold">
+          Lista de espera · Metre
+        </p>
+      </header>
+
+      @if (!isLoading && entries.length > 0) {
+        <div class="waitlist-stats">
+          <div class="waitlist-stats__chip">
+            <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+            <span>{{ entries.length }} {{ entries.length === 1 ? 'esperando' : 'esperando' }}</span>
+          </div>
+          <button
+            type="button"
+            class="waitlist-stats__refresh"
+            (click)="refresh()"
+            [disabled]="isLoading"
+            aria-label="Actualizar"
+          >
+            <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+      }
+    </div>
 
     @if (isLoading) {
-      <div class="flex flex-col items-center gap-2 py-10 px-4 text-center">
-        <p class="app-text-muted">Cargando…</p>
-      </div>
+      <p class="text-center text-[var(--app-text-muted)] mt-8 px-4">Cargando…</p>
     } @else if (entries.length === 0) {
-      <div class="flex flex-col items-center gap-2 py-10 px-4 text-center">
-        <div class="icon-circle icon-circle--lg">
-          <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <p class="m-0 text-base font-semibold app-text">No hay clientes en la lista de espera</p>
-        <p class="m-0 max-w-[32ch] text-sm app-text-muted">Cuando alguien escanee el QR del local va a aparecer acá.</p>
+      <div class="empty-state">
+        <ion-icon name="people-outline" class="empty-state__icon" aria-hidden="true"></ion-icon>
+        <p class="empty-state__title">No hay clientes esperando</p>
+        <p class="empty-state__text">Cuando alguien escanee el QR del local va a aparecer acá.</p>
+        <button type="button" class="empty-state__refresh" (click)="refresh()">
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          Actualizar
+        </button>
       </div>
     } @else {
-      <ul class="flex flex-col gap-3 m-0 p-0 list-none">
-        @for (entry of entries; track entry.id) {
-          <li class="waitlist-card" [class.waitlist-card--guest]="entry.subjectKind === 'invitado'">
-            <div class="icon-circle icon-circle--sm">
-              @if (entry.photoUrl) {
-                <img [src]="entry.photoUrl" [alt]="entry.displayName" />
-              } @else {
-                <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
-              }
-            </div>
-
-            <div class="flex flex-col gap-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="waitlist-card__name">{{ entry.displayName }}</h2>
-                <span class="waitlist-card__badge">{{ entry.subjectLabel }}</span>
+      <div class="waitlist-content">
+        <div class="cards-scroll" (scroll)="onScroll($event)">
+          @for (entry of entries; track entry.id) {
+            <div class="card-slide">
+              <div class="card-slide__inner">
+                <app-waitlist-board-card
+                  [entry]="entry"
+                  [isProcessing]="processingId === entry.id"
+                  (assignPressed)="onAssignPressed($event)"
+                ></app-waitlist-board-card>
               </div>
-
-              <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm app-text-muted">
-                <span class="inline-flex items-center gap-1">
-                  <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
-                  {{ entry.partySize }} {{ entry.partySize === 1 ? 'comensal' : 'comensales' }}
-                </span>
-                <span class="inline-flex items-center gap-1">
-                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
-                  {{ entry.waitingLabel }}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                class="waitlist-card__action"
-                (click)="onAssignPressed(entry)"
-              >
-                <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
-                Asignar mesa
-              </button>
             </div>
-          </li>
-        }
-      </ul>
+          }
+        </div>
+
+        <div class="pagination-dots" aria-hidden="true">
+          @for (entry of entries; track entry.id; let i = $index) {
+            <span class="pagination-dots__dot" [class.is-active]="i === currentIndex"></span>
+          }
+        </div>
+      </div>
     }
   </div>
 
@@ -94,7 +85,7 @@
           </div>
           <button
             type="button"
-            class="icon-pill icon-pill--md"
+            class="assign-modal__close"
             (click)="onCloseAssignModal()"
             [disabled]="isAssigning"
             aria-label="Cerrar"

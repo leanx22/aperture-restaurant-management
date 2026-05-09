@@ -2,27 +2,20 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeOutline, peopleOutline, personOutline, refreshOutline, restaurantOutline, timeOutline } from 'ionicons/icons';
+import { closeOutline, peopleOutline, refreshOutline, restaurantOutline } from 'ionicons/icons';
 
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { WaitlistService } from 'src/app/services/waitlist/waitlist-service';
 import { WaitlistEntry } from 'src/app/services/waitlist/WaitlistTypes';
 import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
-import { Table, TableService, TableType } from 'src/app/services/supabase/table-management/table-service';
+import { TableService, TableType } from 'src/app/services/supabase/table-management/table-service';
 
-type SubjectKind = 'cliente' | 'invitado';
-
-interface DisplayEntry {
-  id: string;
-  displayName: string;
-  partySize: number;
-  subjectKind: SubjectKind;
-  subjectLabel: string;
-  waitingMinutes: number;
-  waitingLabel: string;
-  photoUrl: string;
-}
+import {
+  WaitlistBoardCardComponent,
+  WaitlistCardModel,
+  WaitlistCardSubjectKind,
+} from './components/waitlist-board-card/waitlist-board-card.component';
 
 interface AvailableTableOption {
   id: number;
@@ -44,7 +37,14 @@ const TABLE_TYPE_LABELS: Record<TableType, string> = {
   templateUrl: './waitlist-board.page.html',
   styleUrls: ['./waitlist-board.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonModal, BrandBackHeaderComponent],
+  imports: [
+    CommonModule,
+    IonContent,
+    IonIcon,
+    IonModal,
+    BrandBackHeaderComponent,
+    WaitlistBoardCardComponent,
+  ],
 })
 export class WaitlistBoardPage implements ViewWillEnter {
   private waitlistService = inject(WaitlistService);
@@ -52,20 +52,24 @@ export class WaitlistBoardPage implements ViewWillEnter {
   private tableService = inject(TableService);
   private feedback = inject(UiFeedbackProcess);
 
-  protected entries: DisplayEntry[] = [];
+  protected entries: WaitlistCardModel[] = [];
   protected isLoading = true;
+  protected currentIndex = 0;
+  protected processingId: string | null = null;
 
   protected isAssignModalOpen = false;
-  protected selectedEntry: DisplayEntry | null = null;
+  protected selectedEntry: WaitlistCardModel | null = null;
   protected availableTables: AvailableTableOption[] = [];
   protected isLoadingTables = false;
   protected isAssigning = false;
 
   constructor() {
-    addIcons({ closeOutline, peopleOutline, personOutline, refreshOutline, restaurantOutline, timeOutline });
+    addIcons({ closeOutline, peopleOutline, refreshOutline, restaurantOutline });
   }
 
   async ionViewWillEnter() {
+    this.currentIndex = 0;
+    this.processingId = null;
     await this.loadEntries();
   }
 
@@ -73,7 +77,14 @@ export class WaitlistBoardPage implements ViewWillEnter {
     await this.loadEntries();
   }
 
-  protected async onAssignPressed(entry: DisplayEntry): Promise<void> {
+  protected onScroll(event: Event): void {
+    const container = event.target as HTMLElement;
+    const slideHeight = container.clientHeight;
+    if (slideHeight === 0) return;
+    this.currentIndex = Math.round(container.scrollTop / slideHeight);
+  }
+
+  protected async onAssignPressed(entry: WaitlistCardModel): Promise<void> {
     this.selectedEntry = entry;
     this.isAssignModalOpen = true;
     await this.loadAvailableTables(entry.partySize);
@@ -89,24 +100,26 @@ export class WaitlistBoardPage implements ViewWillEnter {
   protected async onTablePicked(option: AvailableTableOption): Promise<void> {
     if (!this.selectedEntry || this.isAssigning) return;
 
+    const target = this.selectedEntry;
     this.isAssigning = true;
+    this.processingId = target.id;
     await this.feedback.openModal();
 
-    const result = await this.waitlistService.assignTable(this.selectedEntry.id, option.id);
+    const result = await this.waitlistService.assignTable(target.id, option.id);
 
     await this.feedback.closeModal();
     this.isAssigning = false;
+    this.processingId = null;
 
     if (!result.success) {
       await this.feedback.notifyError(result.message ?? 'No pudimos asignar la mesa.');
-      // Recargar mesas porque la lista local quedo desactualizada (otra metre, race, etc.).
       if (this.selectedEntry) {
         await this.loadAvailableTables(this.selectedEntry.partySize);
       }
       return;
     }
 
-    await this.feedback.notifySucess(`Mesa ${option.id} asignada a ${this.selectedEntry.displayName}.`);
+    await this.feedback.notifySucess(`Mesa ${option.id} asignada a ${target.displayName}.`);
     this.isAssignModalOpen = false;
     this.selectedEntry = null;
     this.availableTables = [];
@@ -126,6 +139,7 @@ export class WaitlistBoardPage implements ViewWillEnter {
 
     const now = Date.now();
     this.entries = await Promise.all(result.data.map((entry) => this.decorate(entry, now)));
+    this.currentIndex = Math.min(this.currentIndex, Math.max(this.entries.length - 1, 0));
     this.isLoading = false;
   }
 
@@ -150,8 +164,8 @@ export class WaitlistBoardPage implements ViewWillEnter {
       }));
   }
 
-  private async decorate(entry: WaitlistEntry, now: number): Promise<DisplayEntry> {
-    const subjectKind: SubjectKind = entry.guest_id ? 'invitado' : 'cliente';
+  private async decorate(entry: WaitlistEntry, now: number): Promise<WaitlistCardModel> {
+    const subjectKind: WaitlistCardSubjectKind = entry.guest_id ? 'invitado' : 'cliente';
     const minutes = Math.max(0, Math.round((now - new Date(entry.created_at).getTime()) / 60000));
 
     return {
@@ -160,13 +174,12 @@ export class WaitlistBoardPage implements ViewWillEnter {
       partySize: entry.party_size,
       subjectKind,
       subjectLabel: subjectKind === 'invitado' ? 'Invitado' : 'Cliente registrado',
-      waitingMinutes: minutes,
       waitingLabel: this.formatWaitingLabel(minutes),
       photoUrl: await this.resolvePhotoUrl(entry, subjectKind),
     };
   }
 
-  private async resolvePhotoUrl(entry: WaitlistEntry, kind: SubjectKind): Promise<string> {
+  private async resolvePhotoUrl(entry: WaitlistEntry, kind: WaitlistCardSubjectKind): Promise<string> {
     if (!entry.photo_path) return '';
     if (entry.photo_path.startsWith('http')) return entry.photo_path;
 
