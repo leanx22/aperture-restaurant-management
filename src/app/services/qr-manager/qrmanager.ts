@@ -24,9 +24,8 @@ export class QRManager {
 
       return null;
 
-    } catch (e: any) {
-      alert(e); 
-
+    } catch (e) {
+      console.error('Error en scanQR:', e);
       return null;
     }
   }
