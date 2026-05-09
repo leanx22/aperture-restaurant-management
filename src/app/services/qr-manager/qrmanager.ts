@@ -1,50 +1,29 @@
 import { Injectable } from '@angular/core';
-import { BarcodeScannerScreenConfiguration, ScanbotBarcode, ScanbotBarcodeSDK, SdkConfiguration, SingleScanningMode } from 'capacitor-plugin-scanbot-barcode-scanner-sdk';
+import { BarcodeFormat, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 
 @Injectable({
   providedIn: 'root',
 })
 export class QRManager {
-  
-  async scanQR() : Promise<string | null> {
+
+  /**
+   * Abre el scanner de Google ML Kit y devuelve el texto del primer codigo
+   * leido. Acepta QR_CODE (payloads de la app: restaurant_entry, table) y
+   * PDF417 (DNI argentino, formato @-separado).
+   *
+   * Si el usuario cancela el scan o no se lee ningun codigo, devuelve null.
+   * Cualquier excepcion se logguea y devuelve null para que el caller decida
+   * el feedback (toast, etc.).
+   */
+  async scanQR(): Promise<string | null> {
     try {
-      await ScanbotBarcodeSDK
-      .initialize(new SdkConfiguration({ licenseKey: '' }))
-      .then((result) => console.log(result))
-      .catch((err) => console.log(err));
-
-
-      const config = new BarcodeScannerScreenConfiguration();
-      config.useCase = new SingleScanningMode();
-      const result = await ScanbotBarcode.startScanner(config);
-
-      if (result.status == 'OK') {
-          return result.data.items[0].barcode.text
-      }
-
-      return null;
-
+      const { barcodes } = await BarcodeScanner.scan({
+        formats: [BarcodeFormat.QrCode, BarcodeFormat.Pdf417],
+      });
+      return barcodes[0]?.rawValue ?? null;
     } catch (e) {
       console.error('Error en scanQR:', e);
       return null;
     }
   }
-
-  // Ejemplo practico para generar qr:
-
-  // import { QRCodeComponent } from "angularx-qrcode";
-
-  // public myAngularxQrCode: string = "";
-
-  // Agregar a dependencias -> QRCodeComponent
-
-  // constructor () {
-  //   // assign a value
-  //   this.myAngularxQrCode = 'Your QR code data string';
-  // }
-
-  // <qrcode [qrdata]="myAngularxQrCode" [width]="256" [errorCorrectionLevel]="'M'"></qrcode>
-
-
-
 }
