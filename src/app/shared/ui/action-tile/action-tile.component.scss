@@ -6,81 +6,98 @@
 .action-tile {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.7rem, 2.5vh, 1.3rem);
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: clamp(0.8rem, 3vh, 1.6rem);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-top-color: rgba(255, 255, 255, 0.72);
-  border-radius: 1.5rem;
-  background:
-    linear-gradient(160deg, rgba(245, 250, 255, 0.78) 0%, rgba(225, 237, 248, 0.6) 40%, rgba(210, 228, 242, 0.52) 100%);
-  backdrop-filter: blur(16px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 -1px 0 rgba(0, 100, 153, 0.04) inset,
-    0 24px 48px -24px rgba(0, 100, 153, 0.18),
-    0 2px 6px -1px rgba(25, 38, 48, 0.06);
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8rem, 2.5vh, 1.15rem);
+  padding: clamp(0.95rem, 2.8vh, 1.35rem);
+  border: 1px solid rgba(var(--app-primary-rgb), 0.16);
+  border-radius: 1.35rem;
+  background: linear-gradient(145deg, #dce8f1, #c7dbe9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 20px 34px -28px rgba(25, 38, 48, 0.34);
   color: var(--app-text);
   text-align: center;
-  overflow: hidden;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
-// Ambient glow behind icon area
 .action-tile::before {
   content: '';
   position: absolute;
-  top: 32%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(6rem, 18vh, 10rem);
-  height: clamp(6rem, 18vh, 10rem);
+  inset: auto -15% -28% -15%;
+  height: 58%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 100, 153, 0.06) 0%, transparent 65%);
-  pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--app-primary-container-rgb), 0.24), transparent 68%);
+}
+
+.action-tile__marker {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 0.42rem;
+  border-radius: 1.35rem 1.35rem 0 0;
+  background: #007cc0;
+}
+
+.action-tile:focus-visible {
+  outline: none;
+  border-color: rgba(var(--app-primary-rgb), 0.36);
+  box-shadow: 0 0 0 3px rgba(var(--app-primary-rgb), 0.16), 0 20px 34px -28px rgba(25, 38, 48, 0.34);
 }
 
 .action-tile:active {
-  transform: scale(0.96);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 8px 20px -12px rgba(0, 100, 153, 0.22),
-    0 1px 3px rgba(25, 38, 48, 0.08);
+  transform: scale(0.985);
+  box-shadow: 0 12px 24px -22px rgba(25, 38, 48, 0.34);
 }
 
 .action-tile__icon-wrap {
   position: relative;
   display: inline-flex;
+  width: clamp(4.6rem, 10.2vh, 5.125rem);
+  height: clamp(4.6rem, 10.2vh, 5.125rem);
+  padding: 0.8rem;
   align-items: center;
   justify-content: center;
-  width: clamp(4.2rem, 11vh, 6.5rem);
-  height: clamp(4.2rem, 11vh, 6.5rem);
-  border-radius: 50%;
-  border: 1.5px solid rgba(var(--app-primary-rgb), 0.1);
-  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.85) 0%, rgba(220, 237, 250, 0.4) 60%, transparent 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 12px 28px -16px rgba(0, 100, 153, 0.3);
+  border: 1px solid #cbdae2;
+  border-radius: 1.2rem;
+  background: #cbeafb;
+  color: #007cc0;
+  box-shadow: 0 12px 22px -18px rgba(var(--app-primary-rgb), 0.48);
 }
 
 .action-tile__icon {
-  font-size: clamp(2rem, 5vh, 3rem);
-  color: var(--app-primary);
-  filter: drop-shadow(0 2px 6px rgba(0, 100, 153, 0.18));
+  font-size: clamp(2.25rem, 5vh, 3rem);
 }
 
 .action-tile__title {
   position: relative;
-  font-size: clamp(0.88rem, 2vh, 1.18rem);
+  display: block;
+  max-width: 14rem;
+  color: var(--app-text);
+  font-size: clamp(1.18rem, 2.65vh, 1.5rem);
   font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-  color: color-mix(in srgb, var(--app-text) 90%, var(--app-primary) 10%);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 @media (max-width: 640px) {
-  .action-tile { border-radius: 1.25rem; }
+  .action-tile {
+    gap: clamp(0.62rem, 2vh, 0.95rem);
+    padding: clamp(0.8rem, 2.2vh, 1.05rem);
+    border-radius: 1.15rem;
+  }
+
+  .action-tile__icon-wrap {
+    width: clamp(4.2rem, 9.4vh, 5.125rem);
+    height: clamp(4.2rem, 9.4vh, 5.125rem);
+    padding: 0.72rem;
+  }
+
+  .action-tile__title {
+    font-size: clamp(1.12rem, 2.45vh, 1.5rem);
+  }
 }
