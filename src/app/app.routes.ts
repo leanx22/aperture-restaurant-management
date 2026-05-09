@@ -112,7 +112,16 @@ export const routes: Routes = [
     path: 'cliente',
     canActivate: [clientValidStatusGuard, authenticationGuard],
     data: { roles: ['cliente', 'invitado'] },
-    loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
+      },
+      {
+        path: 'ingresar',
+        loadComponent: () => import('./features/restaurant-entry/restaurant-entry.page').then(m => m.RestaurantEntryPage)
+      }
+    ]
   },
   {
     path: 'notification-permission',

@@ -19,6 +19,11 @@ export class ClientePage implements OnInit {
 
 
     protected readonly clienteActions: HomeAction[] = [
+      {
+        title: 'Ingresar al local',
+        icon: 'qr-code-outline',
+        urlRedirect: '/cliente/ingresar'
+      }
       ];
 
   constructor() { }

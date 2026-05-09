@@ -28,6 +28,10 @@ export class WaitlistService {
       .single();
 
     if (error || !data) {
+      // 23505 = unique violation; lo dispara el indice parcial cuando ya existe una entrada activa.
+      if ((error as { code?: string } | null)?.code === '23505') {
+        return { success: false, data: null, message: 'Ya estás en la lista de espera.' };
+      }
       return { success: false, data: null, message: error?.message ?? 'No se pudo sumar a la lista de espera.' };
     }
     return { success: true, data, message: null };
