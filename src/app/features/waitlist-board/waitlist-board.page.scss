@@ -1,181 +1,77 @@
 @use '../../../theme/breakpoints' as bp;
 
 .waitlist-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 0.5rem 1rem 1.25rem;
-  min-height: 100%;
-}
-
-.waitlist-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  display: flex; flex-direction: column; gap: 1rem;
+  padding: 0.5rem 1rem 1.25rem; min-height: 100%;
 }
 
 .waitlist-title {
-  margin: 0;
-  font-size: clamp(1.4rem, 3.6vh, 1.7rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--app-text);
+  margin: 0; font-size: clamp(1.4rem, 3.6vh, 1.7rem);
+  font-weight: 700; letter-spacing: -0.02em; color: var(--app-text);
 }
 
-.waitlist-refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: none;
-  border-radius: 0.9rem;
-  background: rgba(var(--app-primary-rgb), 0.12);
-  color: var(--app-primary);
-  font-size: 1.25rem;
-  cursor: pointer;
+.icon-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 0.85rem; cursor: pointer;
+  background: rgba(var(--app-primary-rgb), 0.12); color: var(--app-primary);
 }
+.icon-pill--md { width: 2.5rem; height: 2.5rem; font-size: 1.25rem; }
+.icon-pill:disabled,
+.assign-modal__option:disabled { opacity: 0.5; }
 
-.waitlist-refresh:disabled {
-  opacity: 0.5;
+.icon-circle {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; flex-shrink: 0;
+  background: rgba(var(--app-primary-rgb), 0.1); color: var(--app-primary);
 }
-
-.waitlist-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 2.5rem 1rem;
-  text-align: center;
-}
-
-.waitlist-empty__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-  background: rgba(var(--app-primary-rgb), 0.1);
-  color: var(--app-primary);
-  font-size: 2.4rem;
-}
-
-.waitlist-empty__title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--app-text);
-}
-
-.waitlist-empty__text {
-  margin: 0;
-  max-width: 32ch;
-  font-size: 0.9rem;
-  color: var(--app-text-muted);
-}
-
-.waitlist-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.icon-circle--lg { width: 4.5rem; height: 4.5rem; font-size: 2.4rem; }
+.icon-circle--sm { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; overflow: hidden; }
+.icon-circle--sm img { width: 100%; height: 100%; object-fit: cover; }
 
 .waitlist-card {
-  display: grid;
-  grid-template-columns: 3.5rem 1fr;
-  gap: 0.85rem;
-  padding: 0.85rem 1rem;
-  border-radius: 1rem;
+  display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.85rem;
+  padding: 0.85rem 1rem; border-radius: 1rem; align-items: center;
   background: var(--app-surface-raised);
   box-shadow: 0 12px 24px -22px rgba(25, 38, 48, 0.34);
-  align-items: center;
-}
-
-.waitlist-card__photo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  overflow: hidden;
-  background: rgba(var(--app-primary-rgb), 0.1);
-  color: var(--app-primary);
-  font-size: 1.6rem;
-  flex-shrink: 0;
-}
-
-.waitlist-card__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.waitlist-card__info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-}
-
-.waitlist-card__heading {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
 }
 
 .waitlist-card__name {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--app-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
+  margin: 0; font-size: 1rem; font-weight: 600; color: var(--app-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
 }
 
 .waitlist-card__badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(var(--app-primary-rgb), 0.14);
-  color: var(--app-primary);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  display: inline-flex; align-items: center; padding: 0.15rem 0.55rem;
+  border-radius: 999px; font-size: 0.72rem; font-weight: 600;
   white-space: nowrap;
+  background: rgba(var(--app-primary-rgb), 0.14); color: var(--app-primary);
+}
+.waitlist-card--guest .waitlist-card__badge { background: rgba(199, 146, 60, 0.18); color: #8b6720; }
+
+.waitlist-card__action {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem;
+  margin-top: 0.4rem; padding: 0.45rem 0.95rem;
+  border: none; border-radius: 999px;
+  background: var(--app-primary); color: white;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer;
 }
 
-.waitlist-card--guest .waitlist-card__badge {
-  background: rgba(199, 146, 60, 0.18);
-  color: #8b6720;
+.assign-modal {
+  display: flex; flex-direction: column; height: 100%;
+  background: var(--app-background, #c9d8e4);
 }
 
-.waitlist-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  font-size: 0.85rem;
-  color: var(--app-text-muted);
-}
+.assign-modal__title { margin: 0.15rem 0 0; font-size: 1.2rem; font-weight: 700; color: var(--app-text); }
+.assign-modal__subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--app-text-muted); }
 
-.waitlist-card__meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+.assign-modal__option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
+  width: 100%; padding: 0.85rem 1rem; cursor: pointer; text-align: left;
+  border: 1px solid rgba(var(--app-primary-rgb), 0.16); border-radius: 0.85rem;
+  background: var(--app-surface-raised);
 }
+.assign-modal__option-id { font-size: 1rem; font-weight: 700; color: var(--app-text); }
 
 @media (max-width: bp.$app-mobile-max-width) {
-  .waitlist-stage {
-    padding-inline: 0.85rem;
-  }
+  .waitlist-stage { padding-inline: 0.85rem; }
 }

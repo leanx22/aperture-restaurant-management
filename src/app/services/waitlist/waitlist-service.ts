@@ -75,18 +75,21 @@ export class WaitlistService {
   /**
    * Asigna una mesa disponible a una entrada de la lista de espera.
    * Estrategia (Opción B):
-   *   1. UPDATE condicional sobre tables: solo cambia a 'occupied' si seguía en 'available'.
+   *   1. UPDATE condicional sobre tables: solo cambia a 'waiting' si seguía en 'available'.
    *      El UPDATE conditional es atómico a nivel row, por lo que si dos metres intentan
    *      asignar la misma mesa al mismo tiempo, exactamente uno gana.
    *   2. UPDATE de la entrada de la lista: pasa a 'assigned' y guarda mesa + timestamp.
-   *   3. INSERT en dining_sessions con la información del sujeto y el mozo.
+   *   3. INSERT en dining_sessions con la información del sujeto. waiter_id se deja
+   *      en null y se llena cuando el mozo tome la mesa, igual que en session-orquestator.
    * Si una etapa posterior falla, intenta rollback best-effort para no dejar la mesa
-   * marcada como ocupada sin sesión asociada.
+   * marcada con sesión iniciada sin sesión asociada.
    */
-  async assignTable(entryId: string, tableId: number, waiterId: string): Promise<{ success: boolean; data: { sessionId: string } | null; message: string | null }> {
+  async assignTable(entryId: string, tableId: number): Promise<{ success: boolean; data: { sessionId: string } | null; message: string | null }> {
+    // 'waiting' alinea con la convencion de session-orquestator: mesa con sesion iniciada,
+    // esperando atencion del mozo. No es 'occupied' para no generar dos convenciones paralelas.
     const claim = await this.supabase
       .from('tables')
-      .update({ table_state_type: 'occupied' })
+      .update({ table_state_type: 'waiting' })
       .eq('id', tableId)
       .eq('table_state_type', 'available')
       .select('id')
@@ -122,7 +125,6 @@ export class WaitlistService {
         table_id: tableId,
         client_id: closeEntry.data.client_id,
         guest_id: closeEntry.data.guest_id,
-        waiter_id: waiterId,
       }])
       .select('id')
       .single();
