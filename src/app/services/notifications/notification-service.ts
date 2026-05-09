@@ -2,7 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { Platform } from '@ionic/angular/standalone';
 import { environment } from 'src/environments/environment';
 import OneSignal from 'onesignal-cordova-plugin';
+import { Observable, Subject } from 'rxjs';
 
+export interface NotificationDataEvent {
+  kind: string;
+  data: Record<string, unknown>;
+  source: 'foreground' | 'click';
+}
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +16,13 @@ import OneSignal from 'onesignal-cordova-plugin';
 export class NotificationService {
 
   private platform = inject(Platform);
+
+  private notificationDataSubject = new Subject<NotificationDataEvent>();
+  /**
+   * Stream de eventos cuando llega o se toca una push con `additionalData.kind`.
+   * Las pantallas pueden suscribirse para reaccionar (ej: refrescar estado).
+   */
+  public readonly notificationData$: Observable<NotificationDataEvent> = this.notificationDataSubject.asObservable();
 
   /**
    * Inicializa el servicio de OneSignal.
@@ -29,7 +42,30 @@ export class NotificationService {
     //OneSignal.Debug.setLogLevel(6); //Para ver logs y debuguear
     OneSignal.initialize(environment.oneSignalAppId);
 
+    this.registerEventListeners();
+
     console.log("OneSignal inicializado correctamente.");
+  }
+
+  /**
+   * Engancha los listeners de OneSignal y reemite los eventos relevantes via notificationData$.
+   * - foregroundWillDisplay: la push llega con la app abierta. Emitimos sin bloquear el display.
+   * - click: el usuario toco la notificacion (en background o sobre la app abierta). Emitimos
+   *   para que la pantalla activa pueda reaccionar (ej: refrescar). No navegamos automaticamente
+   *   porque cada pantalla decide que hacer con su `kind`.
+   */
+  private registerEventListeners() {
+    const emit = (source: NotificationDataEvent['source'], event: unknown) => {
+      const additionalData = (event as { notification?: { additionalData?: unknown } } | null)?.notification?.additionalData;
+      if (!additionalData || typeof additionalData !== 'object') return;
+      const data = additionalData as Record<string, unknown>;
+      const kind = typeof data['kind'] === 'string' ? (data['kind'] as string) : null;
+      if (!kind) return;
+      this.notificationDataSubject.next({ kind, data, source });
+    };
+
+    OneSignal.Notifications.addEventListener('foregroundWillDisplay', (event) => emit('foreground', event));
+    OneSignal.Notifications.addEventListener('click', (event) => emit('click', event));
   }
 
   /**

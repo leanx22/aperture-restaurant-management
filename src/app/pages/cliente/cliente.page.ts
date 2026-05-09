@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
@@ -6,11 +6,14 @@ import { addIcons } from 'ionicons';
 import {
   checkmarkCircleOutline,
   qrCodeOutline,
+  refreshOutline,
   restaurantOutline,
   timeOutline,
 } from 'ionicons/icons';
+import { Subscription } from 'rxjs';
 
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { NotificationService } from 'src/app/services/notifications/notification-service';
 import { QRManager } from 'src/app/services/qr-manager/qrmanager';
 import { parseAppQRPayload } from 'src/app/services/qr-manager/QRPayloads';
 import { SoundService } from 'src/app/services/sound/sound-service';
@@ -34,29 +37,53 @@ import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/sec
     SecondaryButtonComponent,
   ],
 })
-export class ClientePage implements ViewWillEnter {
+export class ClientePage implements ViewWillEnter, OnDestroy {
   private auth = inject(SupaAuthService);
   private waitlist = inject(WaitlistService);
   private qr = inject(QRManager);
   private feedback = inject(UiFeedbackProcess);
   private soundService = inject(SoundService);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
 
   protected isLoading = true;
+  protected isRefreshing = false;
   protected activeEntry: WaitlistEntry | null = null;
   protected hasConfirmedSeating = false;
 
+  private notificationSub: Subscription | null = null;
+
   constructor() {
-    addIcons({ checkmarkCircleOutline, qrCodeOutline, restaurantOutline, timeOutline });
+    addIcons({ checkmarkCircleOutline, qrCodeOutline, refreshOutline, restaurantOutline, timeOutline });
   }
 
   async ionViewWillEnter() {
     this.hasConfirmedSeating = false;
     await this.loadActiveEntry();
+
+    // Si llega o se toca una push relacionada con la lista de espera, refrescamos
+    // el estado para no quedar pegados en 'waiting' cuando el metre ya nos asigno mesa.
+    this.notificationSub?.unsubscribe();
+    this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
+      if (kind === 'table_assigned' || kind === 'waitlist_new') {
+        this.loadActiveEntry();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.notificationSub?.unsubscribe();
   }
 
   protected onIngresarPressed(): void {
     this.router.navigateByUrl('/cliente/ingresar');
+  }
+
+  protected async onRefreshPressed(): Promise<void> {
+    if (this.isRefreshing) return;
+    this.isRefreshing = true;
+    await this.loadActiveEntry();
+    this.isRefreshing = false;
   }
 
   protected async onScanTablePressed(): Promise<void> {

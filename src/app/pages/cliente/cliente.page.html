@@ -49,6 +49,15 @@
           <p class="cliente-card__text">
             El metre te avisará cuando tu mesa esté lista. Te llegará una notificación.
           </p>
+          <button
+            type="button"
+            class="cliente-card__refresh"
+            (click)="onRefreshPressed()"
+            [disabled]="isRefreshing"
+          >
+            <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+            {{ isRefreshing ? 'Actualizando…' : 'Actualizar mi estado' }}
+          </button>
         </article>
       } @else if (activeEntry.status === 'assigned') {
         <article class="cliente-card cliente-card--assigned">
@@ -66,6 +75,15 @@
               Escanear QR de mesa
             </span>
           </app-primary-button>
+          <button
+            type="button"
+            class="cliente-card__refresh"
+            (click)="onRefreshPressed()"
+            [disabled]="isRefreshing"
+          >
+            <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+            {{ isRefreshing ? 'Actualizando…' : 'Actualizar' }}
+          </button>
         </article>
       }
     </main>
