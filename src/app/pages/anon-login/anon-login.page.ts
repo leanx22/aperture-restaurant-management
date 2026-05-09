@@ -6,6 +6,7 @@ import { SupaStorageService } from 'src/app/services/supabase/storage/supa-stora
 import { Router } from '@angular/router';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { NotificationService } from 'src/app/services/notifications/notification-service';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
@@ -34,6 +35,7 @@ export class AnonLoginPage implements ViewWillEnter {
   private router = inject(Router);
   private feedbackService = inject(UiFeedbackProcess);
   private authService = inject(SupaAuthService);
+  private notificationService = inject(NotificationService);
 
   userName: string = '';
   selectedImage: string | null = null;
@@ -97,7 +99,7 @@ export class AnonLoginPage implements ViewWillEnter {
     }
     
     const signInResult = await this.authService.signInAsGuest({name:this.userName, image_path:imageUploadResult.path});
-    if(!signInResult.session){
+    if(!signInResult.session || !signInResult.user){
       const deleteResult = await this.storageService.deleteImages([imageUploadResult.path], 'guest-profiles');
       if(deleteResult.error){
         console.warn("No se pudo eliminar la imagen huerfana!");
@@ -106,7 +108,11 @@ export class AnonLoginPage implements ViewWillEnter {
       this.feedbackService.notifyError("No se pudo iniciar la sesión anónima.");
       return;
     }
-    
+
+    // Sin este bind, OneSignal no conoce el external_id del invitado y la push
+    // que dispara el trigger al asignarle mesa nunca le llegaria.
+    this.notificationService.bindUser(signInResult.user.id, 'invitado');
+
     await this.feedbackService.closeModal();
     await this.feedbackService.notifySucess("Sesión iniciada correctamente.");
     this.router.navigate(['/login']);
