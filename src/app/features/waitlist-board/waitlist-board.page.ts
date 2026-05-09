@@ -156,7 +156,6 @@ export class WaitlistBoardPage implements ViewWillEnter, OnDestroy {
   }
 
   private async loadEntries(): Promise<void> {
-    if (this.isLoading) return; // re-entry guard
     this.isLoading = true;
     await this.feedback.openModal();
 

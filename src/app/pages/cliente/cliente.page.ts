@@ -127,7 +127,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   private async loadActiveEntry(): Promise<void> {
-    if (this.isLoading) return; // re-entry guard: evita modales superpuestos
     this.isLoading = true;
     await this.feedback.openModal();
 

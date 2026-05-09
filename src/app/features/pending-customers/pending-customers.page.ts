@@ -53,7 +53,6 @@ export class PendingCustomersPage implements ViewWillEnter {
   }
 
   async loadPendingClients() {
-    if (this.isLoading) return; // re-entry guard
     this.isLoading = true;
     await this.reportService.openModal();
     try {
