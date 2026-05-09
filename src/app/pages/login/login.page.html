@@ -1,7 +1,7 @@
-<ion-content>
+<ion-content [scrollY]="false" [fullscreen]="true">
   <app-auth-shell heroLogoSrc="assets/images/Aperture_Laboratories.png" heroLogoAlt="Aperture Laboratories">
-      <section class="quick-login-form mx-auto mt-8 w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised">
-        <header class="mb-5 text-center">
+      <section class="quick-login-form mx-auto mt-2 w-full max-w-[42rem] rounded-[1.75rem] px-5 py-4 app-surface-raised">
+        <header class="mb-3 text-center">
           <p class="app-eyebrow app-text-primary text-[0.72rem]">Acceso</p>
           <h2 class="app-text mt-2 mb-0 text-[1.65rem] leading-none font-extrabold tracking-[-0.04em]">Iniciar sesión</h2>
         </header>
@@ -57,18 +57,18 @@
 
         <app-primary-button (click)="login()">Ingresar</app-primary-button>
 
-        <p class="register-copy app-text-muted mt-5 mb-0 text-center text-[0.94rem] font-medium">
+        <p class="register-copy app-text-muted mt-3 mb-0 text-center text-[0.94rem] font-medium">
           ¿Todavía no tenés cuenta?
           <button (click)="registerRedirect()" type="button" class="app-link-button app-link-button--strong ml-1">Registrarme como cliente</button>
         </p>
 
-        <div class="anonymous-divider mt-5 flex items-center gap-3" aria-hidden="true">
+        <div class="anonymous-divider mt-3 flex items-center gap-3" aria-hidden="true">
           <span class="h-px flex-1 bg-[rgba(var(--app-primary-rgb),0.2)]"></span>
           <span class="app-text-muted text-[0.78rem] font-extrabold tracking-[0.14em] uppercase">O</span>
           <span class="h-px flex-1 bg-[rgba(var(--app-primary-rgb),0.2)]"></span>
         </div>
 
-        <app-secondary-button class="anonymous-access mt-4" expand="block" (click)="anonymousRedirect()">
+        <app-secondary-button class="anonymous-access mt-2" expand="block" (click)="anonymousRedirect()">
           Ingresar como cliente anónimo
         </app-secondary-button>
       </section>
