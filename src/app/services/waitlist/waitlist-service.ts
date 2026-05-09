@@ -55,6 +55,32 @@ export class WaitlistService {
   }
 
   /**
+   * Trae la entrada activa (waiting o assigned) del sujeto recibido. Pasar el clientId
+   * para clientes registrados o el guestId para invitados; nunca los dos a la vez.
+   * Devuelve null si el sujeto no tiene entrada activa.
+   */
+  async getMyActiveEntry(params: { clientId?: string | null; guestId?: string | null }): Promise<{ success: boolean; data: WaitlistEntry | null }> {
+    let query = this.supabase
+      .from(this.tableName)
+      .select('*')
+      .in('status', ['waiting', 'assigned'])
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (params.clientId) {
+      query = query.eq('client_id', params.clientId);
+    } else if (params.guestId) {
+      query = query.eq('guest_id', params.guestId);
+    } else {
+      return { success: false, data: null };
+    }
+
+    const { data, error } = await query.maybeSingle();
+    if (error) return { success: false, data: null };
+    return { success: true, data: data ?? null };
+  }
+
+  /**
    * Cancela una entrada propia. La policy RLS solo permite pasar de waiting a cancelled
    * a quien sea sujeto de la entrada, así que el filtro adicional eq('status','waiting')
    * deja afuera el caso de doble cancelación.

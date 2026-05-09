@@ -1,3 +1,73 @@
-<ion-content [fullscreen]="true">
-  <app-actions-grid [visibleActions]="clienteActions"></app-actions-grid>
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="cliente-scene app-safe-top">
+    <header class="cliente-header">
+      <img
+        src="assets/images/Aperture_Laboratories.png"
+        alt="Aperture Laboratories"
+        class="cliente-brand-logo"
+      />
+      <app-secondary-button (click)="onLogoutPressed()">Cerrar sesión</app-secondary-button>
+    </header>
+
+    <main class="cliente-main">
+      @if (isLoading) {
+        <div class="cliente-state">
+          <p class="app-text-muted">Cargando…</p>
+        </div>
+      } @else if (hasConfirmedSeating) {
+        <article class="cliente-card cliente-card--seated">
+          <div class="cliente-card__icon cliente-card__icon--success">
+            <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h1 class="cliente-card__title">Estás en tu mesa</h1>
+          <p class="cliente-card__text">
+            Mesa {{ activeEntry?.assigned_table_id }}. Pronto vas a poder ver el menú y armar tu pedido desde acá.
+          </p>
+        </article>
+      } @else if (!activeEntry) {
+        <article class="cliente-card">
+          <div class="cliente-card__icon">
+            <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h1 class="cliente-card__title">Bienvenido</h1>
+          <p class="cliente-card__text">
+            Para tomar una mesa, escaneá el QR de ingreso al local.
+          </p>
+          <app-primary-button (click)="onIngresarPressed()">
+            <span class="cliente-btn-label">
+              <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+              Ingresar al local
+            </span>
+          </app-primary-button>
+        </article>
+      } @else if (activeEntry.status === 'waiting') {
+        <article class="cliente-card cliente-card--waiting">
+          <div class="cliente-card__icon">
+            <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h1 class="cliente-card__title">Estás en la lista de espera</h1>
+          <p class="cliente-card__text">
+            El metre te avisará cuando tu mesa esté lista. Te llegará una notificación.
+          </p>
+        </article>
+      } @else if (activeEntry.status === 'assigned') {
+        <article class="cliente-card cliente-card--assigned">
+          <div class="cliente-card__icon cliente-card__icon--accent">
+            <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <p class="cliente-card__eyebrow">Tu mesa</p>
+          <h1 class="cliente-card__big">Mesa {{ activeEntry.assigned_table_id }}</h1>
+          <p class="cliente-card__text">
+            Acercate a la mesa y escaneá su QR para confirmar.
+          </p>
+          <app-primary-button (click)="onScanTablePressed()">
+            <span class="cliente-btn-label">
+              <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+              Escanear QR de mesa
+            </span>
+          </app-primary-button>
+        </article>
+      }
+    </main>
+  </div>
 </ion-content>

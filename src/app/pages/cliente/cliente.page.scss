@@ -1,0 +1,78 @@
+@use '../../../theme/breakpoints' as bp;
+
+.cliente-scene {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0 1rem 1rem;
+}
+
+.cliente-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-shrink: 0; padding: 0.75rem 0;
+}
+
+.cliente-brand-logo { height: clamp(2rem, 6vh, 2.6rem); width: auto; }
+
+.cliente-main {
+  flex: 1; display: flex; flex-direction: column; min-height: 0;
+}
+
+.cliente-state {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+}
+
+.cliente-card {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; text-align: center;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border-radius: 1.5rem;
+  background: var(--app-surface-raised);
+  box-shadow: 0 22px 60px -42px rgba(42, 52, 58, 0.28);
+}
+
+.cliente-card__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: clamp(5rem, 14vh, 7rem); height: clamp(5rem, 14vh, 7rem);
+  border-radius: 50%;
+  background: rgba(var(--app-primary-rgb), 0.12);
+  color: var(--app-primary);
+  font-size: clamp(2.6rem, 7vh, 3.6rem);
+}
+.cliente-card__icon--accent {
+  background: rgba(199, 146, 60, 0.16);
+  color: #8b6720;
+}
+.cliente-card__icon--success {
+  background: rgba(79, 138, 104, 0.18);
+  color: var(--app-success, #4F8A68);
+}
+
+.cliente-card__eyebrow {
+  margin: 0; font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.cliente-card__title {
+  margin: 0; font-size: clamp(1.4rem, 5vw, 1.8rem);
+  font-weight: 700; letter-spacing: -0.02em; color: var(--app-text);
+}
+
+.cliente-card__big {
+  margin: 0; font-size: clamp(2.4rem, 9vw, 3.5rem);
+  font-weight: 800; letter-spacing: -0.03em; color: var(--app-text);
+  line-height: 1;
+}
+
+.cliente-card__text {
+  margin: 0; max-width: 36ch;
+  font-size: clamp(0.95rem, 2.4vh, 1.05rem); line-height: 1.45;
+  color: var(--app-text-muted);
+}
+
+.cliente-btn-label {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 1rem; font-weight: 700;
+}
