@@ -35,7 +35,7 @@ export const publicGuard: CanActivateFn = async (route, state) => {
       .eq('id', user.id)
       .single();
 
-      if(profile?.status === 'pending' || 'banned'){
+      if (profile?.status === 'pending' || profile?.status === 'banned') {
         await supaAuthService.logOut();
         return new RedirectCommand(router.parseUrl('/login'));
       }

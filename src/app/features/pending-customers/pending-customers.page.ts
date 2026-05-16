@@ -54,12 +54,14 @@ export class PendingCustomersPage implements ViewWillEnter {
 
   async loadPendingClients() {
     this.isLoading = true;
+    await this.reportService.openModal();
     try {
       this.pendingClients = await this.pendingService.getPendingClients();
     } catch (error: any) {
       this.reportService.notifyError('No se pudieron cargar los clientes pendientes.');
       console.error('Error cargando clientes pendientes:', error);
     } finally {
+      await this.reportService.closeModal();
       this.isLoading = false;
     }
   }

@@ -21,33 +21,32 @@
         (ngSubmit)="onSubmit()"
         class="registration-form"
       >
+        <div class="registration-photo">
+          <app-single-photo-upload
+            label="Foto *"
+            variant="avatar"
+            emptyText="Sacar foto"
+            changeText="Cambiar"
+            imageAlt="Foto de perfil"
+            class="!w-full"
+            [previewUrl]="previewUrl"
+            [error]="getFieldError('photo')"
+            (pickPhoto)="takePicture()"
+          />
+
+          <app-secondary-button
+            class="w-[100%]"
+            expand="block"
+            (click)="scanQR()"
+          >
+            <div class="flex items-center gap-2 justify-center">
+              <ion-icon name="qr-code-outline"></ion-icon>
+              <span>Escanear DNI</span>
+            </div>
+          </app-secondary-button>
+        </div>
+
         <div class="registration-form__fields">
-          <div class="registration-photo">
-            <app-single-photo-upload
-              label="Foto *"
-              variant="avatar"
-              emptyText="Sacar foto"
-              changeText="Cambiar"
-              imageAlt="Foto de perfil"
-              class="!w-full"
-              [previewUrl]="previewUrl"
-              [error]="getFieldError('photo')"
-              (pickPhoto)="takePicture()"
-            />
-
-            <app-secondary-button
-              class="w-[100%]"
-              expand="block"
-              (click)="scanQR()"
-            >
-              <div class="flex items-center gap-2 justify-center">
-                <ion-icon name="qr-code-outline"></ion-icon>
-                <span>Escanear DNI</span>
-              </div>
-            </app-secondary-button>
-          </div>
-
-          <!-- Campos de texto -->
           <div class="registration-text-fields flex flex-col gap-3">
             <div>
               <app-form-field

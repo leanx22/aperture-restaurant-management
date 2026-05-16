@@ -92,3 +92,28 @@ Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe ac
 - `app-info-panel`
 
 Usarlos solo si el patrón ya se repite entre pantallas o componentes. Si el estilo pertenece claramente a una sola pantalla, mantenerlo inline o en el `scss` local del componente.
+
+## Códigos QR del proyecto
+
+Los QR de prueba viven en `docs/qr/` para poder verificarlos sin tener que volver a las pantallas de alta. El payload es JSON parseable.
+
+### QR de ingreso al local
+
+Permite a un cliente registrado aprobado o a un cliente anónimo sumarse a la lista de espera del metre.
+
+- Payload: `{"type":"restaurant_entry"}`
+- Archivo: [`docs/qr/restaurant-entry.png`](docs/qr/restaurant-entry.png)
+
+![QR de ingreso al local](docs/qr/restaurant-entry.png)
+
+### QR de mesas
+
+Una vez que el metre asigna mesa, el cliente escanea el QR de su mesa para vincularse y acceder al menú. Los archivos siguientes corresponden a las primeras 5 mesas reales registradas.
+
+| Mesa | Tipo | Capacidad | Payload | Archivo |
+|------|------|-----------|---------|---------|
+| 2 | Movilidad reducida | 8 | `{"type":"table","tableId":2}` | [`docs/qr/table-2.png`](docs/qr/table-2.png) |
+| 4 | Estándar | 8 | `{"type":"table","tableId":4}` | [`docs/qr/table-4.png`](docs/qr/table-4.png) |
+| 11 | Estándar | 12 | `{"type":"table","tableId":11}` | [`docs/qr/table-11.png`](docs/qr/table-11.png) |
+| 12 | Estándar | 1 | `{"type":"table","tableId":12}` | [`docs/qr/table-12.png`](docs/qr/table-12.png) |
+| 13 | VIP | 8 | `{"type":"table","tableId":13}` | [`docs/qr/table-13.png`](docs/qr/table-13.png) |

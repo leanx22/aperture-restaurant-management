@@ -1,0 +1,74 @@
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header backRoute="/cliente"></app-brand-back-header>
+    </div>
+
+    <section class="entry-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-5 app-surface-raised">
+      @if (state === 'idle') {
+        <div class="entry-stage">
+          <div class="entry-icon-wrap">
+            <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h1 class="entry-title">Ingresar al local</h1>
+          <p class="entry-text">
+            Escaneá el QR del local para sumarte a la lista de espera. El metre te asignará una mesa cuando esté disponible.
+          </p>
+          <app-primary-button (click)="onScanPressed()">
+            <span class="entry-btn-label">
+              <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+              Escanear QR de ingreso
+            </span>
+          </app-primary-button>
+        </div>
+      }
+
+      @if (state === 'configuring') {
+        <div class="entry-stage">
+          <h1 class="entry-title">¿Cuántos comensales?</h1>
+          <p class="entry-text">
+            Indicá la cantidad de personas para que el metre pueda asignarte una mesa adecuada.
+          </p>
+
+          <app-form-field
+            inputId="party-size"
+            label="Comensales *"
+            placeholder="Ej. 2"
+            type="number"
+            inputmode="numeric"
+            [min]="1"
+            [max]="20"
+            [value]="partySizeControl.value ?? ''"
+            [hasError]="!!partySizeError"
+            (valueChange)="onPartySizeChange($event)"
+          ></app-form-field>
+
+          @if (partySizeError) {
+            <p class="entry-error">{{ partySizeError }}</p>
+          }
+
+          <app-primary-button [disabled]="isSubmitDisabled" (click)="onSubmitPressed()">
+            Sumarme a la lista
+          </app-primary-button>
+        </div>
+      }
+
+      @if (state === 'done') {
+        <div class="entry-stage">
+          <div class="entry-icon-wrap entry-icon-wrap--success">
+            <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h1 class="entry-title">Estás en la lista</h1>
+          <p class="entry-text">
+            El metre te avisará cuando tu mesa esté lista.
+          </p>
+          <app-primary-button (click)="onBackPressed()">Volver al inicio</app-primary-button>
+        </div>
+      }
+    </section>
+  </app-auth-shell>
+</ion-content>

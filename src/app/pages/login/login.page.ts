@@ -14,6 +14,7 @@ import { LOGIN_QUICK_PROFILES, QuickProfile } from './login-profiles';
 import { addIcons } from 'ionicons';
 import { chevronDownOutline, closeOutline, eyeOffOutline, eyeOutline, peopleOutline, personOutline } from 'ionicons/icons';
 import { NotificationService } from 'src/app/services/notifications/notification-service';
+import { SoundService } from 'src/app/services/sound/sound-service';
 
 @Component({
   selector: 'app-login',
@@ -37,6 +38,7 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
   private supabaseService = inject(SupaAuthService);
   private reportService = inject(UiFeedbackProcess);
   private notificationService = inject(NotificationService);
+  private soundService = inject(SoundService);
   private router = inject(Router);
   private zone = inject(NgZone);
   private keyboardShowListener?: Promise<PluginListenerHandle>;
@@ -242,7 +244,8 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
       console.warn("EL ROL DEL USUARIO ES: "+role);
 
       this.notificationService.bindUser(user.id, role);
-      
+      this.soundService.playStartupSound();
+
       await this.reportService.closeModal();
       this.router.navigate(["/notification-permission"]);
     } catch (error) {

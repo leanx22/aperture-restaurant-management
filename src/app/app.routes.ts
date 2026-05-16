@@ -67,6 +67,10 @@ export const routes: Routes = [
         {
         path: 'crear-cliente',
         loadComponent: () => import('./features/user-registration/user-registration.page').then( m => m.UserRegistrationPage)
+        },
+        {
+        path: 'lista-espera',
+        loadComponent: () => import('./features/waitlist-board/waitlist-board.page').then( m => m.WaitlistBoardPage)
         }
       ]
   },
@@ -112,7 +116,16 @@ export const routes: Routes = [
     path: 'cliente',
     canActivate: [clientValidStatusGuard, authenticationGuard],
     data: { roles: ['cliente', 'invitado'] },
-    loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/cliente/cliente.page').then(m => m.ClientePage)
+      },
+      {
+        path: 'ingresar',
+        loadComponent: () => import('./features/restaurant-entry/restaurant-entry.page').then(m => m.RestaurantEntryPage)
+      }
+    ]
   },
   {
     path: 'notification-permission',

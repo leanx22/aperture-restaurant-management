@@ -12,10 +12,15 @@ import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-gri
 export class MetrePage implements OnInit {
   
   protected readonly metreActions: HomeAction[] = [
-      { 
-        title: 'Crear cliente', 
-        icon: 'person-add-outline', 
+      {
+        title: 'Crear cliente',
+        icon: 'person-add-outline',
         urlRedirect: '/metre/crear-cliente' // Requerimiento: Dueño/Supervisor cargan staff
+      },
+      {
+        title: 'Lista de espera',
+        icon: 'people-outline',
+        urlRedirect: '/metre/lista-espera'
       }
     ];
 
