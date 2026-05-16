@@ -86,4 +86,42 @@
       }
     </main>
   </div>
+
+  <ion-modal
+    [isOpen]="isGuestWaitingLogoutModalOpen"
+    [backdropDismiss]="!isProcessingLogout"
+    (didDismiss)="onCloseGuestWaitingLogoutModal()"
+  >
+    <ng-template>
+      <section class="cliente-logout-modal">
+        <div class="cliente-logout-modal__icon" aria-hidden="true">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+        </div>
+        <p class="cliente-logout-modal__eyebrow">Atención</p>
+        <h2 class="cliente-logout-modal__title">Vas a perder tu lugar en la lista</h2>
+        <p class="cliente-logout-modal__text">
+          Si cerrás sesión ahora, te vamos a sacar de la lista de espera. Para volver a entrar, vas a tener que escanear otra vez el QR de ingreso y anotarte desde cero.
+        </p>
+
+        <div class="cliente-logout-modal__actions">
+          <app-primary-button
+            expand="block"
+            [disabled]="isProcessingLogout"
+            (click)="onCloseGuestWaitingLogoutModal()"
+          >
+            Seguir en la lista
+          </app-primary-button>
+
+          <app-secondary-button
+            expand="block"
+            variant="danger"
+            [disabled]="isProcessingLogout"
+            (click)="onConfirmGuestWaitingLogout()"
+          >
+            {{ isProcessingLogout ? 'Saliendo…' : 'Cerrar sesión y salir de la lista' }}
+          </app-secondary-button>
+        </div>
+      </section>
+    </ng-template>
+  </ion-modal>
 </ion-content>

@@ -1,9 +1,10 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
+  alertCircleOutline,
   checkmarkCircleOutline,
   qrCodeOutline,
   refreshOutline,
@@ -33,6 +34,7 @@ import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/sec
     CommonModule,
     IonContent,
     IonIcon,
+    IonModal,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
   ],
@@ -50,11 +52,13 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected isRefreshing = false;
   protected activeEntry: WaitlistEntry | null = null;
   protected hasConfirmedSeating = false;
+  protected isGuestWaitingLogoutModalOpen = false;
+  protected isProcessingLogout = false;
 
   private notificationSub: Subscription | null = null;
 
   constructor() {
-    addIcons({ checkmarkCircleOutline, qrCodeOutline, refreshOutline, restaurantOutline, timeOutline });
+    addIcons({ alertCircleOutline, checkmarkCircleOutline, qrCodeOutline, refreshOutline, restaurantOutline, timeOutline });
   }
 
   async ionViewWillEnter() {
@@ -115,15 +119,65 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
   protected async onLogoutPressed(): Promise<void> {
     try {
+      const session = await this.auth.getSession();
+      const user = session?.user;
+
+      if (user?.is_anonymous && this.activeEntry?.status === 'waiting') {
+        this.isGuestWaitingLogoutModalOpen = true;
+        return;
+      }
+
+      if (user?.is_anonymous && this.activeEntry?.status === 'assigned') {
+        await this.feedback.notifyError(
+          `No podés cerrar sesión ahora. Ya te asignamos la mesa ${this.activeEntry.assigned_table_id} y tenés que usar esa mesa para continuar.`,
+        );
+        return;
+      }
+
+      await this.performLogout();
+    } catch (error) {
+      console.error('No se pudo cerrar sesion:', error);
+      await this.feedback.closeModal();
+    }
+  }
+
+  protected onCloseGuestWaitingLogoutModal(): void {
+    if (this.isProcessingLogout) return;
+    this.isGuestWaitingLogoutModalOpen = false;
+  }
+
+  protected async onConfirmGuestWaitingLogout(): Promise<void> {
+    if (!this.activeEntry || this.isProcessingLogout) return;
+
+    this.isProcessingLogout = true;
+
+    try {
+      await this.feedback.openModal();
+      const cancelResult = await this.waitlist.cancelOwnEntry(this.activeEntry.id);
+
+      if (!cancelResult.success) {
+        await this.feedback.notifyError('No pudimos sacarte de la lista de espera. Intentalo de nuevo.');
+        return;
+      }
+
+      this.activeEntry = null;
+      this.isGuestWaitingLogoutModalOpen = false;
+      await this.feedback.closeModal();
+      await this.performLogout();
+    } catch (error) {
+      console.error('No se pudo cancelar la espera y cerrar sesion:', error);
+      await this.feedback.closeModal();
+    } finally {
+      this.isProcessingLogout = false;
+    }
+  }
+
+  private async performLogout(): Promise<void> {
       this.soundService.playShutdownSound();
       await this.feedback.openModal();
       await this.auth.logOut();
       await this.feedback.closeModal();
       this.router.navigate(['/login']);
-    } catch (error) {
-      console.error('No se pudo cerrar sesion:', error);
-      await this.feedback.closeModal();
-    }
   }
 
   private async loadActiveEntry(): Promise<void> {
