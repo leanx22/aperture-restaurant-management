@@ -1,6 +1,6 @@
-<ion-content [scrollY]="false">
-  <div class="home-scene h-full px-4 py-6">
-    <div class="home-shell mx-auto flex h-full min-h-full w-full max-w-[52rem] flex-col gap-6">
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="home-scene app-safe-top h-full px-4 pb-6">
+    <div class="home-shell mx-auto flex h-full min-h-full w-full max-w-[52rem] flex-col gap-6 pt-3">
       <div class="flex items-center justify-between gap-4">
         <img
           src="assets/images/Aperture_Laboratories.png"
@@ -8,11 +8,17 @@
           class="home-brand-logo"
         />
 
-        <app-secondary-button (click)="logOut()">Cerrar sesión</app-secondary-button>
+        <app-secondary-button
+          (click)="logOut()"
+          expand="block"
+        >Cerrar sesión</app-secondary-button>
       </div>
-      
+
       <section class="home-actions-section">
-        <div class="home-actions-grid" [class]="'home-actions-grid ' + actionGridClass">
+        <div
+          class="home-actions-grid"
+          [class]="'home-actions-grid ' + actionGridClass"
+        >
           @for (action of visibleActions; track action.title) {
           <app-action-tile
             [title]="action.title"
@@ -24,5 +30,5 @@
       </section>
     </div>
   </div>
-  
+
 </ion-content>

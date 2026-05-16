@@ -41,8 +41,8 @@ Tabla provisoria con distribución inicial de tareas. Está armada en formato co
 | Jonathan N. Lubo        | Mejora de UX/UI en pantallas de altas (empleados, platos y bebidas)                                                                                                       | 20/04/2026                  | 22/04/2026                        | `feature/ui-improvements-and-validations` |
 | Jonathan N. Lubo        | Implementación de sonido para inicio y cierre de app, uso de servicio de feedback en pantallas faltantes y validaciones de formularios.                                   | 22/04/2026                  | 23/04/2026                        | `feature/ui-improvements-and-validations` |
 | Leandro E. Guia         | Envío de notificaciones a administradores y supervisores para aceptación al registrarse un nuevo cliente                                                                  | 28/04/2026                  | 29/04/2026                        | `feat/push-on-registration`               |
-| Leandro E. Guia         | Creación del servicio diningSessionService y creación del orquestador session-orquestator                                                            | 03/05/2026                  | 04/05/2026                        | `feat/dining-session-service`               |
-| Jonathan N. Lubo        | Mejora de UI para ingreso de cliente anónimo y acceso desde login                                                                                     | 06/05/2026                  | 06/05/2026                        | `feat/anonymous-login-ui`                  |
+| Leandro E. Guia         | Creación del servicio diningSessionService y creación del orquestador session-orquestator                                                                                 | 03/05/2026                  | 04/05/2026                        | `feat/dining-session-service`             |
+| Jonathan N. Lubo        | Mejora de UI para ingreso de cliente anónimo y acceso desde login                                                                                                         | 06/05/2026                  | 06/05/2026                        | `feat/anonymous-login-ui`                 |
 
 Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 
@@ -92,3 +92,38 @@ Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe ac
 - `app-info-panel`
 
 Usarlos solo si el patrón ya se repite entre pantallas o componentes. Si el estilo pertenece claramente a una sola pantalla, mantenerlo inline o en el `scss` local del componente.
+
+## Videos del Proyecto
+
+# Splash Screen
+
+[`docs/videos/splash-screen.mp4`](docs/videos/splash-screen.mp4)
+
+# Login
+
+[`docs/videos/login.mp4`](docs/videos/login.mp4)
+
+## Códigos QR del proyecto
+
+Los QR de prueba viven en `docs/qr/` para poder verificarlos sin tener que volver a las pantallas de alta. El payload es JSON parseable.
+
+### QR de ingreso al local
+
+Permite a un cliente registrado aprobado o a un cliente anónimo sumarse a la lista de espera del metre.
+
+- Payload: `{"type":"restaurant_entry"}`
+- Archivo: [`docs/qr/restaurant-entry.png`](docs/qr/restaurant-entry.png)
+
+![QR de ingreso al local](docs/qr/restaurant-entry.png)
+
+### QR de mesas
+
+Una vez que el metre asigna mesa, el cliente escanea el QR de su mesa para vincularse y acceder al menú. Los archivos siguientes corresponden a las primeras 5 mesas reales registradas.
+
+| Mesa | Tipo               | Capacidad | Payload                         | Archivo                                        |
+| ---- | ------------------ | --------- | ------------------------------- | ---------------------------------------------- |
+| 2    | Movilidad reducida | 8         | `{"type":"table","tableId":2}`  | [`docs/qr/table-2.png`](docs/qr/table-2.png)   |
+| 4    | Estándar           | 8         | `{"type":"table","tableId":4}`  | [`docs/qr/table-4.png`](docs/qr/table-4.png)   |
+| 11   | Estándar           | 12        | `{"type":"table","tableId":11}` | [`docs/qr/table-11.png`](docs/qr/table-11.png) |
+| 12   | Estándar           | 1         | `{"type":"table","tableId":12}` | [`docs/qr/table-12.png`](docs/qr/table-12.png) |
+| 13   | VIP                | 8         | `{"type":"table","tableId":13}` | [`docs/qr/table-13.png`](docs/qr/table-13.png) |

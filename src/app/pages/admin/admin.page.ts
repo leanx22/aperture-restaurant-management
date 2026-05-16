@@ -11,28 +11,28 @@ import { ActionsGridComponent, HomeAction } from "src/app/components/actions-gri
 })
 export class AdminPage implements OnInit {
   protected readonly adminActions: HomeAction[] = [
-      { 
-        title: 'Gestionar Clientes', 
-        icon: 'people-outline', 
-        urlRedirect: '/admin/aprobar-clientes' // Requerimiento: habilitar clientes registrados
-      },
-      { 
-        title: 'Gestión de Mesas', 
-        icon: 'grid-outline', 
-        urlRedirect: '/admin/mesas' // Requerimiento: alta de mesas con QR
-      },
-      { 
-        title: 'Registrar Cocinero', 
-        icon: 'person-add-outline', 
-        urlRedirect: '/admin/alta-empleado' // Requerimiento: Dueño/Supervisor cargan staff
-      },
-      { 
-        title: 'Visualizar Encuestas', 
-        icon: 'bar-chart-outline', 
-        urlRedirect: '/admin/encuestas' // Requerimiento: Gráficos de torta, barra, etc.
-      }
-    ];
-    
+    {
+      title: 'Gestionar Clientes',
+      icon: 'people-outline',
+      urlRedirect: '/admin/aprobar-clientes' // Requerimiento: habilitar clientes registrados
+    },
+    {
+      title: 'Gestión de Mesas',
+      icon: 'grid-outline',
+      urlRedirect: '/admin/mesas' // Requerimiento: alta de mesas con QR
+    },
+    {
+      title: 'Alta de Personal',
+      icon: 'person-add-outline',
+      urlRedirect: '/admin/alta-empleado' // Requerimiento: Dueño/Supervisor cargan staff
+    },
+    {
+      title: 'Visualizar Encuestas',
+      icon: 'bar-chart-outline',
+      urlRedirect: '/admin/encuestas' // Requerimiento: Gráficos de torta, barra, etc.
+    }
+  ];
+
   constructor() { }
 
   ngOnInit() {

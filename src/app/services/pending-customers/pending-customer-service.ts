@@ -18,6 +18,7 @@ export class PendingCustomerService {
       .from(this.tableName)
       .select('id, first_name, last_name, email, photo, status')
       .eq('role', 'cliente')
+      .eq('status', 'pending')
       .order('created_at', { ascending: false });
 
     if (error) throw error;

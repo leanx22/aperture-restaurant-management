@@ -2,11 +2,26 @@
   [formGroup]="productForm"
   (ngSubmit)="onSubmit()"
   class="product-form h-[100%]"
+  [class.product-form--step-one]="currentStep === 1"
+  [class.product-form--step-two]="currentStep === 2"
 >
-  <div class="flex min-h-0 flex-1 flex-col gap-4">
-    <div class="flex flex-col gap-4">
+  <div class="product-form__body flex min-h-0 flex-1 flex-col gap-3">
+    <div class="product-stepper">
+      <div class="product-stepper__item" [class.product-stepper__item--active]="currentStep === 1">
+        <span class="product-stepper__badge">1</span>
+        <span>Datos</span>
+      </div>
+      <div class="product-stepper__line"></div>
+      <div class="product-stepper__item" [class.product-stepper__item--active]="currentStep === 2">
+        <span class="product-stepper__badge">2</span>
+        <span>Fotos</span>
+      </div>
+    </div>
+
+    @if (currentStep === 1) {
+    <div class="product-form__step-content flex flex-col gap-3">
       @if (shouldShowTypeSelector) {
-      <fieldset class="flex flex-col gap-2">
+      <fieldset class="product-type-selector flex flex-col gap-2">
         <legend class="field-label">{{ typeSelectorLabel }}</legend>
         <div class="product-type-selector__grid">
           @for (option of typeOptions; track option.value) {
@@ -80,7 +95,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="product-form__description">
         <app-textarea-field
           inputId="product-description"
           label="Descripción"
@@ -96,8 +111,8 @@
         }
       </div>
     </div>
-
-    <div class="product-form__section product-form__section--photos">
+    } @else {
+    <div class="product-form__section product-form__section--photos-only">
       <app-photo-upload-panel
         [title]="'Cargá 3 imágenes de ' + entityWithArticle"
         [photosPreviews]="photosPreviews"
@@ -110,8 +125,11 @@
         (removePhoto)="removePhoto($event)"
         (previousPhoto)="showPreviousPhoto()"
         (nextPhoto)="showNextPhoto()"
+        (selectPhoto)="selectPhotoByIndex($event)"
       />
     </div>
+    }
+
   </div>
 
   <div class="product-form__actions">
@@ -123,21 +141,22 @@
     >
       {{ formMessage }}
     </p>
-    } @else if (completionHint) {
-    <p class="auth-feedback auth-feedback--hint">
-      {{ completionHint }}
-    </p>
     }
 
-    <app-primary-button
-      type="submit"
-      [disabled]="isUploading"
-    >
-      @if (isUploading) {
-      Guardando {{ currentEntityLabel }}...
-      } @else {
-      Guardar {{ currentEntityLabelCapitalized }}
+    <div class="product-form__action-row" [class.product-form__action-row--split]="currentStep === 2">
+      @if (canGoBackStep) {
+      <app-secondary-button expand="block" (click)="goToPreviousStep()">Volver a datos</app-secondary-button>
       }
-    </app-primary-button>
+
+      <app-primary-button type="submit" [disabled]="isUploading">
+        @if (isUploading) {
+        Guardando {{ currentEntityLabel }}...
+        } @else if (currentStep === 1) {
+        Continuar con fotos
+        } @else {
+        Guardar {{ currentEntityLabelCapitalized }}
+        }
+      </app-primary-button>
+    </div>
   </div>
 </form>

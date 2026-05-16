@@ -1,0 +1,106 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.card-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.table-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(225, 237, 246, 0.96);
+  border-radius: 1.25rem;
+  box-shadow: 0 22px 60px -42px rgba(42, 52, 58, 0.28);
+  overflow: hidden;
+
+  &.is-processing { opacity: 0.55; pointer-events: none; }
+}
+
+.table-card__top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: clamp(0.7rem, 2.5vw, 1rem) clamp(0.8rem, 3vw, 1.1rem) 0;
+}
+
+.table-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: clamp(0.7rem, 2.4vw, 0.85rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(var(--app-primary-rgb), 0.16);
+  color: var(--app-primary);
+}
+.table-card[data-type="vip"] .table-card__badge { background: rgba(199, 146, 60, 0.2); color: #8b6720; }
+.table-card[data-type="low_movility"] .table-card__badge { background: rgba(80, 138, 168, 0.18); color: #2f5e7a; }
+
+.table-card__capacity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: clamp(0.78rem, 2.6vw, 0.9rem);
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.table-card__main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.6rem, 2vw, 1rem);
+  padding: clamp(0.6rem, 2.5vw, 1rem);
+}
+
+.table-card__photo-wrapper {
+  width: clamp(11rem, 60vw, 17rem);
+  aspect-ratio: 4 / 3;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--app-primary-rgb), 0.08);
+  color: var(--app-text-muted);
+  box-shadow: 0 16px 32px -28px rgba(25, 38, 48, 0.42);
+}
+
+.table-card__photo { width: 100%; height: 100%; object-fit: cover; }
+.table-card__photo-fallback { font-size: clamp(3.5rem, 16vw, 5.5rem); }
+
+.table-card__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 6.8vw, 2.4rem);
+  font-weight: 700;
+  color: var(--app-text);
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+.table-card__actions {
+  flex-shrink: 0;
+  padding: clamp(0.4rem, 1.5vw, 0.5rem) clamp(0.6rem, 3vw, 1rem) clamp(0.7rem, 3vw, 1rem);
+}
+
+.action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: clamp(0.95rem, 3.4vw, 1.1rem);
+  font-weight: 700;
+}

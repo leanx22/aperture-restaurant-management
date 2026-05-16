@@ -4,8 +4,6 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cameraOutline, chevronBackOutline, chevronForwardOutline, imagesOutline, trashOutline } from 'ionicons/icons';
 
-type PhotoOrientation = 'landscape' | 'portrait' | 'square';
-
 @Component({
   selector: 'app-photo-upload-panel',
   templateUrl: './photo-upload-panel.component.html',
@@ -33,8 +31,7 @@ export class PhotoUploadPanelComponent {
   @Output() removePhoto = new EventEmitter<number>();
   @Output() previousPhoto = new EventEmitter<void>();
   @Output() nextPhoto = new EventEmitter<void>();
-
-  activePhotoOrientation: PhotoOrientation = 'landscape';
+  @Output() selectPhoto = new EventEmitter<number>();
 
   get hasPhotoPreview(): boolean {
     return this.photosPreviews.length > 0;
@@ -44,20 +41,11 @@ export class PhotoUploadPanelComponent {
     return this.photosPreviews[this.activePhotoIndex] ?? '';
   }
 
-  onImageLoad(event: Event): void {
-    const image = event.target as HTMLImageElement | null;
-
-    if (!image) {
-      return;
-    }
-
-    const { naturalWidth, naturalHeight } = image;
-
-    if (naturalWidth === naturalHeight) {
-      this.activePhotoOrientation = 'square';
-      return;
-    }
-
-    this.activePhotoOrientation = naturalHeight > naturalWidth ? 'portrait' : 'landscape';
+  get photoSlots(): Array<{ preview: string | null; index: number; filled: boolean }> {
+    return Array.from({ length: 3 }, (_, index) => ({
+      preview: this.photosPreviews[index] ?? null,
+      index,
+      filled: index < this.photosPreviews.length,
+    }));
   }
 }

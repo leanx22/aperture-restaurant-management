@@ -1,0 +1,32 @@
+<div class="card-container">
+  <div class="table-card" [class.is-processing]="isProcessing" [attr.data-type]="option.typeKey">
+    <div class="table-card__top">
+      <span class="table-card__badge">{{ option.typeLabel }}</span>
+      <span class="table-card__capacity">
+        <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        {{ option.capacity }} {{ option.capacity === 1 ? 'persona' : 'personas' }}
+      </span>
+    </div>
+
+    <div class="table-card__main">
+      <div class="table-card__photo-wrapper">
+        @if (option.photoUrl) {
+          <ion-img [src]="option.photoUrl" class="table-card__photo" [alt]="'Mesa ' + option.id"></ion-img>
+        } @else {
+          <ion-icon class="table-card__photo-fallback" name="restaurant-outline" aria-hidden="true"></ion-icon>
+        }
+      </div>
+
+      <h3 class="table-card__title">Mesa {{ option.id }}</h3>
+    </div>
+
+    <div class="table-card__actions">
+      <app-primary-button (click)="onPickClicked()" [disabled]="isProcessing">
+        <span class="action-label">
+          <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+          Asignar esta mesa
+        </span>
+      </app-primary-button>
+    </div>
+  </div>
+</div>

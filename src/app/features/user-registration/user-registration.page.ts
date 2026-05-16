@@ -20,6 +20,9 @@ import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { UserService, UserFormData } from 'src/app/services/supabase/user-management/user-service';
 
+type RegistrationMode = 'client' | 'employee';
+type EmployeeRole = 'metre' | 'mozo' | 'cocinero' | 'cantinero';
+
 @Component({
   selector: 'app-user-registration',
   templateUrl: './user-registration.page.html',
@@ -35,52 +38,82 @@ import { UserService, UserFormData } from 'src/app/services/supabase/user-manage
     FormFieldComponent,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
-    SinglePhotoUploadComponent
-  ]
+    SinglePhotoUploadComponent,
+  ],
 })
 export class UserRegistrationPage implements OnDestroy {
   previewUrl: string | null = null;
-  formTypeUseCase = '';
+  registrationMode: RegistrationMode = 'client';
   isAutoRegisterClient = false;
   isAuthenticated = false;
   backRoute = '/login';
   formMessage = '';
   formMessageType: 'error' | 'success' | '' = '';
   showPassword = false;
+  showRepeatPassword = false;
+  isUploading = false;
+  currentStep: 1 | 2 = 1;
+
+  protected readonly employeeRoleOptions: Array<{ value: EmployeeRole; label: string }> = [
+    { value: 'metre', label: 'Metre' },
+    { value: 'mozo', label: 'Mozo' },
+    { value: 'cocinero', label: 'Cocinero' },
+    { value: 'cantinero', label: 'Cantinero' },
+  ];
 
   private cameraService = inject(CameraService);
-  private QRManagerService = inject(QRManager);
+  private qrManagerService = inject(QRManager);
   private supaAuthService = inject(SupaAuthService);
   private reportService = inject(UiFeedbackProcess);
   private userRegisterService = inject(UserService);
   private router = inject(Router);
+
+  profileForm = new FormGroup({
+    photo: new FormControl<Blob | null>(null, [Validators.required]),
+    firstName: new FormControl('', [Validators.required, Validators.minLength(2), this.noWhitespaceValidator]),
+    lastName: new FormControl('', [Validators.required, Validators.minLength(2), this.noWhitespaceValidator]),
+    dni: new FormControl('', [Validators.required, Validators.pattern('^[0-9]+$'), Validators.minLength(8), Validators.maxLength(30)]),
+    cuil: new FormControl('', [Validators.required, Validators.pattern('^[0-9]+$'), Validators.minLength(8), Validators.maxLength(30)]),
+    email: new FormControl('', [Validators.required, Validators.email, this.noWhitespaceValidator]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6), this.noWhitespaceValidator]),
+    repeatPassword: new FormControl('', [Validators.required, this.noWhitespaceValidator]),
+    employeeRole: new FormControl<EmployeeRole | null>(null, [Validators.required]),
+  });
 
   constructor() {
     addIcons({ qrCodeOutline, eyeOutline, eyeOffOutline });
 
     effect(async () => {
       const session = await this.supaAuthService.getSession();
-      const cuilControl = this.profileForm.get('cuil');
       const user = session?.user;
+      const role = user ? await this.supaAuthService.getUserRole() : null;
 
       if (!user) {
-        this.formTypeUseCase = 'cliente';
-        this.isAutoRegisterClient = true;
         this.isAuthenticated = false;
-        cuilControl?.disable();
-      } else {
-        this.isAuthenticated = true;
-        const role = user.user_metadata?.['role'] || null;
-        if (role === 'supervisor' || role === 'dueño') {
-          cuilControl?.enable();
-          this.formTypeUseCase = 'cocinero';
-          this.backRoute = '/admin';
-        }
-        if (role === 'metre') {
-          cuilControl?.disable();
-          this.formTypeUseCase = 'cliente';
-          this.backRoute = '/metre';
-        }
+        this.isAutoRegisterClient = true;
+        this.registrationMode = 'client';
+        this.backRoute = '/login';
+        this.currentStep = 1;
+        this.applyRegistrationMode('client');
+        return;
+      }
+
+      this.isAuthenticated = true;
+      this.isAutoRegisterClient = false;
+
+      if (role === 'admin' || role === 'supervisor') {
+        this.registrationMode = 'employee';
+        this.backRoute = '/admin';
+        this.currentStep = 1;
+        this.applyRegistrationMode('employee');
+        return;
+      }
+
+      if (role === 'metre') {
+        this.registrationMode = 'client';
+        this.backRoute = '/metre';
+        this.currentStep = 1;
+        this.applyRegistrationMode('client');
       }
     });
   }
@@ -91,77 +124,115 @@ export class UserRegistrationPage implements OnDestroy {
     }
   }
 
-  // ==============================
-  //     Contexto de página
-  // ==============================
+  get isEmployeeRegistration(): boolean {
+    return this.registrationMode === 'employee';
+  }
+
+  get isStepOneActive(): boolean {
+    return !this.isEmployeeRegistration || this.currentStep === 1;
+  }
+
+  get shouldShowEmployeeStepper(): boolean {
+    return this.isEmployeeRegistration;
+  }
 
   get pageEyebrow(): string {
-    if (this.formTypeUseCase === 'cocinero') return 'Alta de personal';
+    if (this.isEmployeeRegistration) return 'Alta de personal';
     if (this.isAuthenticated) return 'Nuevo cliente';
     return 'Creá tu cuenta';
   }
 
+  get pageTitle(): string {
+    if (!this.isEmployeeRegistration) return '';
+    return this.currentStep === 1 ? 'Datos personales' : 'Acceso y perfil';
+  }
+
   get showCuil(): boolean {
-    return this.formTypeUseCase === 'cocinero';
+    return this.isEmployeeRegistration;
   }
 
   get submitLabel(): string {
-    if (this.formTypeUseCase === 'cocinero') return 'Registrar empleado';
+    if (this.isEmployeeRegistration) {
+      return this.currentStep === 1 ? 'Continuar' : 'Registrar';
+    }
+
     if (this.isAuthenticated) return 'Registrar cliente';
     return 'Registrarme';
   }
 
-  // ==============================
-  //     Hint de completitud
-  // ==============================
+  get passwordsDoNotMatch(): boolean {
+    if (!this.isEmployeeRegistration) return false;
+    const password = this.profileForm.controls.password.value ?? '';
+    const repeatPassword = this.profileForm.controls.repeatPassword.value ?? '';
+    return repeatPassword.length > 0 && password !== repeatPassword;
+  }
 
-  get completionHint(): string {
-    const missing: string[] = [];
-    const controls = this.profileForm.controls;
-
-    if (!controls.photo.value) missing.push('foto');
-    if (!controls.firstName.value || controls.firstName.value.trim().length < 2) missing.push('nombre');
-    if (!controls.lastName.value || controls.lastName.value.trim().length < 2) missing.push('apellido');
-    if (!controls.dni.value || controls.dni.value.length < 8) missing.push('DNI');
-    if (this.showCuil) {
-      const cuil = controls.cuil.value;
-      if (!cuil || cuil.length < 8) missing.push('CUIL');
-    }
-    if (!controls.email.value || controls.email.invalid) missing.push('email');
-    if (!controls.password.value || controls.password.value.length < 6) missing.push('contraseña');
-
-    if (missing.length === 0) return '';
-    return `Falta: ${missing.join(', ')}.`;
+  get selectedEmployeeRole(): EmployeeRole | null {
+    return this.profileForm.controls.employeeRole.value;
   }
 
   get canSubmit(): boolean {
-    return this.profileForm.valid && !this.isUploading;
+    if (this.isUploading) return false;
+    if (!this.isEmployeeRegistration) return this.isClientFormValid;
+    return this.currentStep === 1 ? this.isStepOneValid : this.isStepTwoValid;
   }
 
-  isUploading = false;
+  get canGoBackStep(): boolean {
+    return this.isEmployeeRegistration && this.currentStep === 2 && !this.isUploading;
+  }
 
-  // ==============================
-  //     Formulario
-  // ==============================
-
-  profileForm = new FormGroup({
-    photo: new FormControl<Blob | null>(null, [Validators.required]),
-    firstName: new FormControl('', [Validators.required, Validators.minLength(2), this.noWhitespaceValidator]),
-    lastName: new FormControl('', [Validators.required, Validators.minLength(2), this.noWhitespaceValidator]),
-    dni: new FormControl('', [Validators.required, Validators.pattern('^[0-9]+$'), Validators.minLength(8), Validators.maxLength(30)]),
-    cuil: new FormControl('', [Validators.required, Validators.pattern('^[0-9]+$'), Validators.minLength(8), Validators.maxLength(30)]),
-    email: new FormControl('', [Validators.required, Validators.email, this.noWhitespaceValidator]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6), this.noWhitespaceValidator]),
-  });
-
-  updateField(fieldName: 'firstName' | 'lastName' | 'dni' | 'cuil' | 'email' | 'password', value: string): void {
+  updateField(
+    fieldName: 'firstName' | 'lastName' | 'dni' | 'cuil' | 'email' | 'password' | 'repeatPassword',
+    value: string,
+  ): void {
     this.profileForm.controls[fieldName].setValue(value);
     this.profileForm.controls[fieldName].markAsTouched();
     this.clearFormMessage();
   }
 
+  selectEmployeeRole(role: EmployeeRole): void {
+    if (!this.isEmployeeRegistration) return;
+    this.profileForm.controls.employeeRole.setValue(role);
+    this.profileForm.controls.employeeRole.markAsTouched();
+    this.clearFormMessage();
+  }
+
+  getRoleLabel(role: EmployeeRole | null): string {
+    return this.employeeRoleOptions.find((option) => option.value === role)?.label ?? '';
+  }
+
+  goToPreviousStep(): void {
+    if (!this.canGoBackStep) return;
+    this.currentStep = 1;
+    this.clearFormMessage();
+  }
+
+  continueToCredentialsStep(): void {
+    this.markStepControlsTouched(1);
+
+    if (!this.isStepOneValid) {
+      this.reportService.triggerErrorHaptic('medium');
+      return;
+    }
+
+    this.currentStep = 2;
+    this.clearFormMessage();
+  }
+
   getFieldError(fieldName: string): string {
     const field = this.profileForm.get(fieldName);
+
+    if (fieldName === 'repeatPassword') {
+      if (!field?.touched) return '';
+      if (field.hasError('required')) return 'Repetí la contraseña';
+      if (this.passwordsDoNotMatch) return 'Las contraseñas no coinciden';
+      return '';
+    }
+
+    if (fieldName === 'employeeRole') {
+      if (!field?.touched || !field.hasError('required')) return '';
+      return 'Seleccioná un perfil';
+    }
 
     if (!field?.touched || !field.errors) return '';
 
@@ -184,13 +255,14 @@ export class UserRegistrationPage implements OnDestroy {
     return null;
   }
 
-  // ==============================
-  //     Enviar registro
-  // ==============================
-
   async onSubmit() {
-    if (this.profileForm.invalid) {
-      this.profileForm.markAllAsTouched();
+    if (this.isEmployeeRegistration && this.currentStep === 1) {
+      this.continueToCredentialsStep();
+      return;
+    }
+
+    if (!this.canSubmit) {
+      this.markStepControlsTouched(this.isEmployeeRegistration ? 2 : 1);
       this.reportService.triggerErrorHaptic('medium');
       return;
     }
@@ -207,12 +279,14 @@ export class UserRegistrationPage implements OnDestroy {
         cuil: raw.cuil ? Number(raw.cuil) : undefined,
         password: raw.password || '',
         photo: raw.photo as Blob,
-        role: this.formTypeUseCase || 'cliente'
+        role: this.isEmployeeRegistration ? (raw.employeeRole as EmployeeRole) : 'cliente',
       };
 
       await this.userRegisterService.signUp(payload, 'profile-photos', payload.email);
 
       this.profileForm.reset();
+      this.profileForm.patchValue({ employeeRole: null, repeatPassword: '' });
+      this.currentStep = 1;
       this.previewUrl = null;
       this.reportService.notifySucess('Usuario creado correctamente');
 
@@ -226,18 +300,10 @@ export class UserRegistrationPage implements OnDestroy {
     }
   }
 
-  // ==============================
-  //     Mensajes del formulario
-  // ==============================
-
   private clearFormMessage(): void {
     this.formMessageType = '';
     this.formMessage = '';
   }
-
-  // ==============================
-  //     Cámara y QR
-  // ==============================
 
   async takePicture() {
     const result = await this.cameraService.takePicture();
@@ -246,16 +312,16 @@ export class UserRegistrationPage implements OnDestroy {
         URL.revokeObjectURL(this.previewUrl);
       }
       this.previewUrl = URL.createObjectURL(result.blob);
-      this.profileForm.patchValue({ photo: result.blob as any });
+      this.profileForm.patchValue({ photo: result.blob as Blob });
       this.profileForm.controls.photo.markAsTouched();
       this.clearFormMessage();
     }
   }
 
   async scanQR() {
-    const dataDNI = await this.QRManagerService.scanQR();
-    if (dataDNI) {
-      this.setDataFromDniQR(dataDNI);
+    const dataDni = await this.qrManagerService.scanQR();
+    if (dataDni) {
+      this.setDataFromDniQR(dataDni);
     }
   }
 
@@ -279,10 +345,70 @@ export class UserRegistrationPage implements OnDestroy {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         dni,
-        cuil
+        cuil,
       });
     } catch (error) {
       console.error('Error QR', error);
     }
+  }
+
+  private applyRegistrationMode(mode: RegistrationMode): void {
+    const cuilControl = this.profileForm.controls.cuil;
+    const repeatPasswordControl = this.profileForm.controls.repeatPassword;
+    const employeeRoleControl = this.profileForm.controls.employeeRole;
+
+    if (mode === 'employee') {
+      cuilControl.enable({ emitEvent: false });
+      repeatPasswordControl.enable({ emitEvent: false });
+      employeeRoleControl.enable({ emitEvent: false });
+      return;
+    }
+
+    cuilControl.disable({ emitEvent: false });
+    repeatPasswordControl.disable({ emitEvent: false });
+    employeeRoleControl.disable({ emitEvent: false });
+    this.profileForm.patchValue({ cuil: '', repeatPassword: '', employeeRole: null }, { emitEvent: false });
+  }
+
+  private getStepOneControls(): Array<AbstractControl> {
+    return [
+      this.profileForm.controls.photo,
+      this.profileForm.controls.firstName,
+      this.profileForm.controls.lastName,
+      this.profileForm.controls.dni,
+      ...(this.isEmployeeRegistration ? [this.profileForm.controls.cuil] : []),
+    ];
+  }
+
+  private getStepTwoControls(): Array<AbstractControl> {
+    return this.isEmployeeRegistration
+      ? [
+        this.profileForm.controls.email,
+        this.profileForm.controls.password,
+        this.profileForm.controls.repeatPassword,
+        this.profileForm.controls.employeeRole,
+      ]
+      : [this.profileForm.controls.email, this.profileForm.controls.password];
+  }
+
+  private get isStepOneValid(): boolean {
+    return this.getStepOneControls().every((control) => this.isControlSatisfied(control));
+  }
+
+  private get isStepTwoValid(): boolean {
+    return this.getStepTwoControls().every((control) => this.isControlSatisfied(control)) && !this.passwordsDoNotMatch;
+  }
+
+  private get isClientFormValid(): boolean {
+    return [...this.getStepOneControls(), ...this.getStepTwoControls()].every((control) => this.isControlSatisfied(control));
+  }
+
+  private markStepControlsTouched(step: 1 | 2): void {
+    const controls = step === 1 ? this.getStepOneControls() : this.getStepTwoControls();
+    controls.forEach((control) => control.markAsTouched());
+  }
+
+  private isControlSatisfied(control: AbstractControl): boolean {
+    return control.disabled || control.valid;
   }
 }

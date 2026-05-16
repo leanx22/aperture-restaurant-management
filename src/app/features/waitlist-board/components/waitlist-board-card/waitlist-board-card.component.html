@@ -1,0 +1,37 @@
+<div class="card-container">
+  <div class="waitlist-card" [class.is-processing]="isProcessing" [class.waitlist-card--guest]="entry.subjectKind === 'invitado'">
+    <div class="waitlist-card__top">
+      <span class="waitlist-card__badge">{{ entry.subjectLabel }}</span>
+      <span class="waitlist-card__waiting">
+        <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+        {{ entry.waitingLabel }}
+      </span>
+    </div>
+
+    <div class="waitlist-card__main">
+      <div class="waitlist-card__photo-wrapper">
+        @if (entry.photoUrl) {
+          <ion-img [src]="entry.photoUrl" class="waitlist-card__photo" [alt]="entry.displayName"></ion-img>
+        } @else {
+          <ion-icon class="waitlist-card__photo-fallback" name="person-outline" aria-hidden="true"></ion-icon>
+        }
+      </div>
+
+      <h2 class="waitlist-card__name">{{ entry.displayName }}</h2>
+
+      <div class="waitlist-card__party">
+        <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        <span>{{ entry.partySize }} {{ entry.partySize === 1 ? 'comensal' : 'comensales' }}</span>
+      </div>
+    </div>
+
+    <div class="waitlist-card__actions">
+      <app-primary-button (click)="onAssignClicked()" [disabled]="isProcessing">
+        <span class="action-label">
+          <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+          Asignar mesa
+        </span>
+      </app-primary-button>
+    </div>
+  </div>
+</div>

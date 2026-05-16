@@ -7,6 +7,7 @@ import { ProductService } from 'src/app/services/products/product-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { PhotoUploadPanelComponent } from 'src/app/shared/ui/photo-upload-panel/photo-upload-panel.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { TextareaFieldComponent } from 'src/app/shared/ui/textarea-field/textarea-field.component';
 
@@ -21,7 +22,8 @@ import { TextareaFieldComponent } from 'src/app/shared/ui/textarea-field/textare
     PhotoUploadPanelComponent,
     FormFieldComponent,
     TextareaFieldComponent,
-    PrimaryButtonComponent
+    PrimaryButtonComponent,
+    SecondaryButtonComponent,
   ]
 })
 export class ProductFormComponent implements OnDestroy, OnChanges {
@@ -41,6 +43,7 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
 
   isUploading: boolean = false;
   submitAttempted = false;
+  currentStep: 1 | 2 = 1;
   photos: Blob[] = [];
   photosPreviews: string[] = [];
   activePhotoIndex = 0;
@@ -126,21 +129,16 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
   }
 
   get canSubmit(): boolean {
-    return this.productForm.valid && this.photos.length === 3 && !this.isUploading;
+    if (this.isUploading) return false;
+    return this.currentStep === 1 ? this.productForm.valid : this.productForm.valid && this.photos.length === 3;
   }
 
-  get completionHint(): string {
-    const missing: string[] = [];
-    const controls = this.productForm.controls;
+  get canProceedStep(): boolean {
+    return this.productForm.valid && !this.isUploading;
+  }
 
-    if (!controls.name.value || controls.name.value.length < 3) missing.push('nombre');
-    if (!controls.price.value || controls.price.value < 1) missing.push('precio');
-    if (!controls.prepTime.value || controls.prepTime.value < 1) missing.push('tiempo');
-    if (!controls.description.value || controls.description.value.length < 3) missing.push('descripción');
-    if (this.photos.length < 3) missing.push(`${3 - this.photos.length} foto${this.photos.length === 2 ? '' : 's'}`);
-
-    if (missing.length === 0) return '';
-    return `Falta: ${missing.join(', ')}.`;
+  get canGoBackStep(): boolean {
+    return this.currentStep === 2 && !this.isUploading;
   }
 
   get remainingPhotosCount(): number {
@@ -148,7 +146,7 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
   }
 
   get shouldShowPhotoError(): boolean {
-    return this.submitAttempted && this.photos.length < 3;
+    return this.currentStep === 2 && this.submitAttempted && this.photos.length < 3;
   }
 
   get hasPhotoPreview(): boolean {
@@ -235,6 +233,29 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
     this.formMessage = '';
   }
 
+  goToPreviousStep(): void {
+    if (!this.canGoBackStep) return;
+    this.currentStep = 1;
+    this.clearFormMessage();
+  }
+
+  continueToPhotosStep(): void {
+    if (this.productForm.valid) {
+      this.currentStep = 2;
+      this.clearFormMessage();
+      return;
+    }
+
+    this.productForm.markAllAsTouched();
+    this.showFormMessage('error', 'Revisá los campos marcados antes de continuar.');
+    this.reportService.triggerErrorHaptic('medium');
+  }
+
+  selectPhotoByIndex(index: number): void {
+    if (index < 0 || index >= this.photosPreviews.length) return;
+    this.activePhotoIndex = index;
+  }
+
   private resetForm(): void {
     const defaultType = this.fixedType ?? this.typeOptions[0]?.value ?? 'dish';
 
@@ -250,6 +271,7 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
     this.productForm.markAsUntouched();
     this.submitAttempted = false;
     this.activePhotoIndex = 0;
+    this.currentStep = 1;
   }
 
   async takePhoto(){
@@ -324,6 +346,11 @@ export class ProductFormComponent implements OnDestroy, OnChanges {
   }
 
   async onSubmit(): Promise<void>{
+    if (this.currentStep === 1) {
+      this.continueToPhotosStep();
+      return;
+    }
+
     this.submitAttempted = true;
     this.clearFormMessage();
 

@@ -12,8 +12,37 @@
       class="registration-shell m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-6 app-surface-raised"
       [class.registration-shell--client]="!showCuil"
     >
-      <header class="registration-header mb-4 text-center">
+      <header class="registration-header text-center">
         <p class="app-eyebrow app-text-primary text-[0.7rem]">{{ pageEyebrow }}</p>
+
+        @if (shouldShowEmployeeStepper) {
+        <div class="mt-1 flex items-center gap-2">
+          <div
+            class="flex items-center gap-1.5 text-[0.68rem] font-bold uppercase tracking-[0.08em]"
+            [class.app-text-primary]="currentStep === 1"
+            [class.app-text-muted]="currentStep !== 1"
+          >
+            <span
+              class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[rgba(var(--app-primary-rgb),0.12)] text-[0.68rem]"
+            >1</span>
+            <span>Identidad</span>
+          </div>
+
+          <div class="h-px flex-1 bg-[rgba(76,91,100,0.22)]"></div>
+
+          <div
+            class="flex items-center gap-1.5 text-[0.68rem] font-bold uppercase tracking-[0.08em]"
+            [class.app-text-primary]="currentStep === 2"
+            [class.app-text-muted]="currentStep !== 2"
+          >
+            <span
+              class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[rgba(var(--app-primary-rgb),0.12)] text-[0.68rem]"
+            >2</span>
+            <span>Acceso</span>
+          </div>
+        </div>
+
+        }
       </header>
 
       <form
@@ -22,33 +51,31 @@
         class="registration-form"
       >
         <div class="registration-form__fields">
+          @if (isStepOneActive) {
           <div class="registration-photo">
             <app-single-photo-upload
-              label="Foto *"
+              label=""
               variant="avatar"
               emptyText="Sacar foto"
               changeText="Cambiar"
               imageAlt="Foto de perfil"
-              class="!w-full"
               [previewUrl]="previewUrl"
               [error]="getFieldError('photo')"
               (pickPhoto)="takePicture()"
             />
 
             <app-secondary-button
-              class="w-[100%]"
               expand="block"
               (click)="scanQR()"
             >
-              <div class="flex items-center gap-2 justify-center">
+              <div class="flex items-center justify-center gap-2">
                 <ion-icon name="qr-code-outline"></ion-icon>
                 <span>Escanear DNI</span>
               </div>
             </app-secondary-button>
           </div>
 
-          <!-- Campos de texto -->
-          <div class="registration-text-fields flex flex-col gap-3">
+          <div class="registration-text-fields flex flex-col gap-[0.6rem]">
             <div>
               <app-form-field
                 inputId="reg-firstName"
@@ -114,7 +141,11 @@
               </div>
               }
             </div>
+          </div>
+          }
 
+          @if (!isEmployeeRegistration || currentStep === 2) {
+          <div class="registration-text-fields flex flex-col gap-[0.6rem]">
             <div>
               <app-form-field
                 inputId="reg-email"
@@ -157,7 +188,62 @@
               <p class="field-feedback field-feedback--error">{{ getFieldError('password') }}</p>
               }
             </div>
+
+            @if (isEmployeeRegistration) {
+            <div>
+              <app-form-field
+                inputId="reg-repeat-password"
+                label="Repetir contraseña"
+                placeholder="Volvé a ingresar la contraseña"
+                [type]="showRepeatPassword ? 'text' : 'password'"
+                [compact]="true"
+                [hasTrailingSlot]="true"
+                [hasError]="!!getFieldError('repeatPassword')"
+                [value]="profileForm.controls.repeatPassword.value ?? ''"
+                (valueChange)="updateField('repeatPassword', $event)"
+              >
+                <button
+                  type="button"
+                  field-trailing
+                  class="password-toggle"
+                  (click)="showRepeatPassword = !showRepeatPassword"
+                >
+                  <ion-icon [name]="showRepeatPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                </button>
+              </app-form-field>
+              @if (getFieldError('repeatPassword')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('repeatPassword') }}</p>
+              }
+            </div>
+
+            <fieldset class="registration-role-fieldset">
+              <legend
+                class="field-label"
+                [class.field-label--error]="!!getFieldError('employeeRole')"
+              >
+                Perfil del empleado
+              </legend>
+
+              <div class="registration-role-grid">
+                @for (option of employeeRoleOptions; track option.value) {
+                <button
+                  type="button"
+                  class="registration-role-chip"
+                  [class.registration-role-chip--active]="selectedEmployeeRole === option.value"
+                  (click)="selectEmployeeRole(option.value)"
+                >
+                  {{ option.label }}
+                </button>
+                }
+              </div>
+
+              @if (getFieldError('employeeRole')) {
+              <p class="field-feedback field-feedback--error">{{ getFieldError('employeeRole') }}</p>
+              }
+            </fieldset>
+            }
           </div>
+          }
         </div>
 
         <div class="registration-form__actions">
@@ -171,16 +257,29 @@
           </p>
           }
 
-          <app-primary-button
-            type="submit"
-            [disabled]="isUploading"
+          <div
+            class="registration-form__action-row"
+            [class.registration-form__action-row--single]="!canGoBackStep"
           >
-            @if (isUploading) {
-            Registrando...
-            } @else {
-            {{ submitLabel }}
+            @if (canGoBackStep) {
+            <app-secondary-button
+              expand="block"
+              (click)="goToPreviousStep()"
+            >Volver</app-secondary-button>
             }
-          </app-primary-button>
+
+            <app-primary-button
+              type="submit"
+              expand="block"
+              [disabled]="isUploading"
+            >
+              @if (isUploading) {
+              Registrando...
+              } @else {
+              {{ submitLabel }}
+              }
+            </app-primary-button>
+          </div>
         </div>
       </form>
     </section>

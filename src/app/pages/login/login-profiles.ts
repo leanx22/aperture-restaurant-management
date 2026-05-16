@@ -37,7 +37,7 @@ export const LOGIN_QUICK_PROFILES: QuickProfile[] = [
     email: 'cliente@gmail.com',
     name: 'Mariano',
     username: 'Mariano',
-    pass: 'Aperture2026!',
+    pass: '123456',
     displayName: 'Cliente',
     initials: 'CL',
     imagePath: 'assets/avatars/cliente.jpg',
