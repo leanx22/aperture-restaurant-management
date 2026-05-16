@@ -3,92 +3,88 @@
 :host { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
 .photo-block {
-  display: flex; flex-direction: column; flex: 1;
-  margin: 0; padding: 0.7rem;
+  display: flex; flex-direction: column; flex: 1; min-height: 0;
+  margin: 0; padding: 0.6rem;
   border: 1px solid rgba(var(--app-primary-rgb), .04);
   border-radius: 1rem; background: rgba(239, 246, 252, .24);
 }
 
-.photo-block__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.25rem; }
-.photo-block__counter { flex: none; padding-top: 0.18rem; font-size: 0.76rem; font-weight: 800; }
+.photo-block__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem; flex: none; }
+.photo-block__counter { font-size: 0.74rem; font-weight: 800; }
 
 .photo-card {
-  overflow: hidden; border: 1px solid rgba(var(--app-primary-rgb), .08);
+  display: flex; flex: 1; min-height: 0; overflow: hidden;
+  border: 1px solid rgba(var(--app-primary-rgb), .08);
   border-radius: 0.95rem; background: rgba(255, 255, 255, .5);
 }
-
 .photo-card__media {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  min-height: clamp(10.5rem, 28vh, 14rem); padding: 0.9rem 2.6rem 0.7rem;
-  background: rgba(209, 223, 235, .78);
+  position: relative; flex: 1; width: 100%; min-height: 0;
+  background: linear-gradient(135deg, rgba(209, 223, 235, .9), rgba(229, 238, 246, .9));
 }
+.photo-card__image { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.photo-card__image { display: block; width: 100%; max-height: clamp(9rem, 24vh, 12rem); object-fit: contain; object-position: center; }
-
-.photo-card__media--portrait .photo-card__image,
-.photo-card__media--square .photo-card__image { width: auto; max-width: min(100%, 9.5rem); }
-
-.photo-card__pager { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding-inline: 0.35rem; pointer-events: none; }
-
-.photo-nav-button, .photo-card__remove {
+.photo-card__remove {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 1.9rem; height: 1.9rem; border-radius: 999px; background: rgba(255, 255, 255, .92);
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  width: 2rem; height: 2rem; border-radius: 999px;
+  border: 0; background: rgba(255, 255, 255, .94); color: #cf6471;
+  box-shadow: 0 6px 14px -8px rgba(36, 48, 56, .35);
 }
-.photo-nav-button { border: 1px solid rgba(var(--app-primary-rgb), .12); color: var(--app-primary); pointer-events: auto; }
-.photo-nav-button:disabled { opacity: .4; }
-.photo-nav-button ion-icon { font-size: .86rem; }
-.photo-card__remove { position: absolute; top: 0.45rem; right: 0.45rem; border: 0; color: #cf6471; }
 .photo-card__remove ion-icon { font-size: 1rem; }
 
-.photo-card__dots { display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.5rem 0.7rem 0.65rem; }
-.photo-card__dot { width: 0.38rem; height: 0.38rem; border-radius: 999px; background: rgba(18, 31, 39, .24); }
-.photo-card__dot--active { width: 0.48rem; height: 0.48rem; background: var(--app-primary); }
+.photo-thumb-strip, .photo-slots-empty { margin-top: 0.42rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; flex: none; }
+.photo-thumb {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 2.85rem; overflow: hidden;
+  border: 1px solid rgba(var(--app-primary-rgb), .1);
+  border-radius: 0.65rem; background: rgba(255, 255, 255, .42);
+  color: var(--app-text-muted);
+}
+.photo-thumb--active { border-color: rgba(var(--app-primary-rgb), .55); box-shadow: 0 0 0 2px rgba(var(--app-primary-rgb), .18); }
+.photo-thumb--empty { border-style: dashed; border-color: rgba(var(--app-primary-rgb), .16); background: rgba(255, 255, 255, .3); }
+.photo-thumb__image { width: 100%; height: 100%; object-fit: cover; }
+.photo-thumb__index {
+  position: absolute; bottom: 0.2rem; left: 0.25rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1rem; height: 1rem; border-radius: 999px;
+  background: rgba(36, 48, 56, .82); color: #fff;
+  font-size: 0.62rem; font-weight: 800;
+}
+.photo-thumb__placeholder { font-size: 0.78rem; font-weight: 800; opacity: .6; }
 
-.photo-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-.photo-actions--empty { display: flex; flex-direction: column; flex: 1; gap: 0.6rem; }
-.photo-action-tile--empty { flex: 1; display: flex; align-items: center; justify-content: center; }
+.photo-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; flex: none; }
+.photo-actions--fill { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.photo-actions--fill .photo-action-tile { flex: 1; min-height: 0; }
 
 .photo-action-tile {
-  min-height: 3.1rem; padding: 0.72rem 0.8rem;
+  display: flex; align-items: stretch; min-height: 3rem; padding: 0.6rem 0.7rem;
   border: 1.5px dashed rgba(var(--app-primary-rgb), .28);
   border-radius: 0.95rem; background: rgba(255, 255, 255, .48); color: var(--app-primary);
 }
 .photo-action-tile:disabled { opacity: .55; }
+.photo-action-content { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 700; }
+.photo-action-content ion-icon { font-size: 1.1rem; }
+.photo-action-content--stacked { flex-direction: column; gap: 0.45rem; }
+.photo-action-content--stacked ion-icon { font-size: 1.6rem; }
+.photo-actions--fill .photo-action-content--stacked ion-icon { font-size: 2rem; }
 
-.photo-action-content { display: inline-flex; width: 100%; align-items: center; justify-content: center; gap: 0.42rem; font-size: 0.9rem; font-weight: 700; }
-.photo-action-content ion-icon { flex: none; font-size: 1rem; }
-.photo-action-content--stacked { flex-direction: column; gap: 0.5rem; min-height: 4.6rem; }
-.photo-action-content--stacked ion-icon { font-size: 1.35rem; }
-
-.photo-empty-copy { margin-top: 0.45rem; }
-.field-feedback { margin: 0 0 0.42rem 0.2rem; font-size: 0.74rem; line-height: 1.4; }
+.field-feedback { margin: 0 0 0.36rem 0.2rem; font-size: 0.74rem; line-height: 1.4; }
 .field-feedback--error { color: #b14f5f; }
 
 @media (max-width: bp.$app-mobile-max-width) {
-  .photo-block { padding: 0.62rem; }
-  .photo-card__media { min-height: clamp(9.4rem, 25vh, 12.6rem); }
-  .photo-card__image { max-height: clamp(8rem, 22vh, 10.8rem); }
-  .photo-actions { gap: 0.45rem; }
-  .photo-action-tile { min-height: 2.9rem; padding-inline: 0.65rem; }
-}
-
-@media (max-width: bp.$app-mobile-max-width) and (max-height: bp.$app-low-height-max) {
-  .photo-block { padding: 0.5rem; }
-  .photo-block__header { margin-bottom: 0.18rem; }
-  .photo-block__counter { font-size: 0.7rem; }
-  .photo-card__media { min-height: clamp(8rem, 20vh, 10rem); padding: 0.65rem 2.15rem 0.55rem; }
-  .photo-card__image { max-height: clamp(6.9rem, 17vh, 8.9rem); }
-  .photo-nav-button, .photo-card__remove { width: 1.65rem; height: 1.65rem; }
-  .photo-card__dots { padding: 0.38rem 0.55rem 0.48rem; }
-  .photo-actions { gap: 0.35rem; }
-  .photo-action-tile { min-height: 2.55rem; padding: 0.58rem; border-radius: 0.85rem; }
-  .photo-action-content { gap: 0.3rem; font-size: 0.82rem; }
-  .photo-action-content--stacked { gap: 0.34rem; min-height: 3.7rem; }
-  .photo-empty-copy { margin-top: 0.35rem; }
-  .field-feedback { margin: 0 0 0.3rem 0.18rem; font-size: 0.68rem; }
+  .photo-block { padding: 0.55rem; }
+  .photo-action-tile { min-height: 2.8rem; padding-inline: 0.6rem; }
+  .photo-action-content--stacked ion-icon { font-size: 1.4rem; }
+  .photo-actions--fill .photo-action-content--stacked ion-icon { font-size: 1.8rem; }
+  .photo-thumb { height: 2.6rem; }
 }
 
 @media (max-width: bp.$app-mobile-max-width) and (max-height: 700px) {
-  .photo-actions--empty { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; }
-  .photo-action-tile--empty { flex: none; }
+  .photo-block { padding: 0.45rem; }
+  .photo-actions--fill { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; }
+  .photo-actions--fill .photo-action-tile { flex: none; min-height: 2.5rem; }
+  .photo-action-content { font-size: 0.85rem; }
+  .photo-action-content--stacked { gap: 0.25rem; }
+  .photo-action-content--stacked ion-icon, .photo-actions--fill .photo-action-content--stacked ion-icon { font-size: 1.2rem; }
+  .photo-thumb { height: 2.15rem; }
 }

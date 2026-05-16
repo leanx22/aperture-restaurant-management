@@ -3,59 +3,74 @@
 :host { display: block; flex: 1; min-height: 0; }
 
 .product-form { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 0.34rem; }
-.product-form__section { min-height: 0; }
+.product-form__body { min-height: 0; }
 .product-form__actions { display: flex; flex-direction: column; flex-shrink: 0; gap: 0.1rem; margin-top: auto; padding-top: 0.35rem; }
-.product-form__section--photos { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.product-form__section--photos-only { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .product-form__metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.product-form__step-content { min-height: 0; display: flex; flex-direction: column; }
+
+.product-form--step-one .product-form__step-content { flex: 1; gap: 0.55rem; }
+
+.product-form__description { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.product-form__description app-textarea-field { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+:host ::ng-deep .product-form__description .auth-field {
+  flex: 1; min-height: 0 !important; margin-bottom: 0 !important;
+  display: flex; align-items: stretch;
+}
+:host ::ng-deep .product-form__description .auth-field ion-textarea { flex: 1; min-height: 100%; }
+:host ::ng-deep .product-form__description .auth-field ion-textarea textarea { height: 100% !important; }
+
+.product-stepper { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.15rem; }
+.product-stepper__item { display: flex; align-items: center; gap: 0.42rem; color: var(--app-text-muted); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.product-stepper__item--active { color: var(--app-primary); }
+.product-stepper__badge { display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: rgba(var(--app-primary-rgb), .12); font-size: 0.72rem; }
+.product-stepper__line { flex: 1; height: 1px; background: rgba(76, 91, 100, .22); }
+
+.product-form__action-row { display: flex; flex-direction: column; gap: 0.5rem; }
+.product-form__action-row--split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.5rem; }
+.product-form__action-row--split app-secondary-button { --secondary-button-margin-top: 0; }
+
+.product-form--step-one .product-form__actions { margin-top: 0.45rem; }
 
 :host ::ng-deep app-primary-button .primary-button::part(native) { min-height: 3.5rem; }
 
 .product-type-selector { margin: 0 0 0.08rem; padding: 0; border: 0; }
-.product-type-selector__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.25em; padding: 0; border-radius: 1rem; background: rgba(255, 255, 255, 0.2); }
+.product-type-selector__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.25em; padding: 0; border-radius: 1rem; background: rgba(255, 255, 255, .2); }
 
 .product-type-chip {
   min-height: 2.55rem; padding: 0.35rem 0.6rem;
   border: 1px solid transparent; border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.52); color: var(--app-text);
+  background: rgba(255, 255, 255, .52); color: var(--app-text);
   font-size: 0.88rem; font-weight: 800;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
-}
-.product-type-chip:hover, .product-type-chip:focus-visible {
-  border-color: rgba(var(--app-primary-rgb), 0.26);
-  box-shadow: 0 12px 24px -20px rgba(var(--app-primary-rgb), 0.28);
-  outline: none; transform: translateY(-1px);
 }
 .product-type-chip--active {
-  border-color: rgba(var(--app-primary-rgb), 0.3);
+  border-color: rgba(var(--app-primary-rgb), .3);
   background: var(--app-surface-raised);
-  box-shadow: 0 12px 24px -22px rgba(var(--app-primary-rgb), 0.24);
+  box-shadow: 0 12px 24px -22px rgba(var(--app-primary-rgb), .24);
   color: var(--app-primary);
 }
 
 .field-feedback, .auth-feedback { margin: -0.22rem 0 0.32rem 0.35rem; font-size: 0.76rem; line-height: 1.4; }
 .field-feedback--error, .auth-feedback--error { color: #b14f5f; }
 .auth-feedback--success { color: #3f7758; }
-.auth-feedback--hint { color: var(--app-text-muted); }
 
 @media (max-width: bp.$app-mobile-max-width) {
   .product-form { gap: 0.28rem; }
   .product-form__metrics { gap: 0.42rem; }
+  .product-stepper { gap: 0.32rem; }
+  .product-stepper__item { gap: 0.3rem; font-size: 0.7rem; }
+  .product-stepper__badge { width: 1.3rem; height: 1.3rem; font-size: 0.66rem; }
   .product-type-chip { min-height: 2.35rem; font-size: 0.84rem; }
   :host ::ng-deep app-primary-button .primary-button::part(native) { min-height: 3.2rem; }
 }
 
 @media (max-width: bp.$app-mobile-max-width) and (max-height: bp.$app-low-height-max) {
   .product-form { gap: 0.15rem; }
-  .product-form > .flex { gap: 0.35rem !important; }
   .product-form__metrics { gap: 0.32rem; }
   .product-type-selector { margin-bottom: 0.02rem; }
-  .product-type-chip { min-height: 2.05rem; padding-inline: 0.4rem; border-radius: 0.72rem; font-size: 0.8rem; }
+  .product-type-chip { min-height: 2.05rem; padding-inline: 0.4rem; font-size: 0.8rem; }
   .product-form__actions { padding-top: 0.15rem; }
+  .product-form--step-one .product-form__actions { margin-top: 0.3rem; }
   .field-feedback, .auth-feedback { margin: -0.14rem 0 0.24rem 0.3rem; font-size: 0.7rem; }
-  :host ::ng-deep .photo-empty-copy { margin-bottom: 0; }
   :host ::ng-deep app-primary-button .primary-button::part(native) { min-height: 3rem; }
-}
-
-@media (max-width: bp.$app-mobile-max-width) and (max-height: 700px) {
-  :host ::ng-deep .photo-empty-copy { display: none; }
 }
