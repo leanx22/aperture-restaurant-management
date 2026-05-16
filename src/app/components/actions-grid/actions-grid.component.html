@@ -8,11 +8,17 @@
           class="home-brand-logo"
         />
 
-        <app-secondary-button (click)="logOut()">Cerrar sesión</app-secondary-button>
+        <app-secondary-button
+          (click)="logOut()"
+          expand="block"
+        >Cerrar sesión</app-secondary-button>
       </div>
-      
+
       <section class="home-actions-section">
-        <div class="home-actions-grid" [class]="'home-actions-grid ' + actionGridClass">
+        <div
+          class="home-actions-grid"
+          [class]="'home-actions-grid ' + actionGridClass"
+        >
           @for (action of visibleActions; track action.title) {
           <app-action-tile
             [title]="action.title"
@@ -24,5 +30,5 @@
       </section>
     </div>
   </div>
-  
+
 </ion-content>
