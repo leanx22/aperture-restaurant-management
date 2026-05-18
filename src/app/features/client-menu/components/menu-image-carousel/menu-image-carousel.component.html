@@ -1,0 +1,61 @@
+<ion-modal
+  #modal
+  [isOpen]="isOpen"
+  [backdropDismiss]="true"
+  (willPresent)="onWillPresent()"
+  (didDismiss)="onDismissed()"
+>
+  <ng-template>
+    <section class="carousel">
+      <header class="carousel__header">
+        <h2 class="carousel__title">{{ title }}</h2>
+        <button
+          type="button"
+          class="carousel__close"
+          aria-label="Cerrar"
+          (click)="modal.dismiss()"
+        >
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </header>
+
+      <div class="carousel__stage">
+        <img
+          [src]="imageUrls[index()]"
+          [alt]="title + ' foto ' + (index() + 1)"
+          class="carousel__image"
+        />
+
+        @if (imageUrls.length > 1) {
+          <button
+            type="button"
+            class="carousel__nav carousel__nav--prev"
+            aria-label="Foto anterior"
+            (click)="onPrev()"
+          >
+            <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+          </button>
+          <button
+            type="button"
+            class="carousel__nav carousel__nav--next"
+            aria-label="Foto siguiente"
+            (click)="onNext()"
+          >
+            <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+          </button>
+        }
+      </div>
+
+      @if (imageUrls.length > 1) {
+        <div class="carousel__dots" aria-hidden="true">
+          @for (url of imageUrls; track $index) {
+            <span
+              class="carousel__dot"
+              [class.carousel__dot--active]="$index === index()"
+            ></span>
+          }
+        </div>
+      }
+    </section>
+  </ng-template>
+</ion-modal>

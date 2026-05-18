@@ -1,0 +1,166 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="menu-scene app-safe-top">
+    <div class="menu-header px-4 pt-6">
+      <app-brand-back-header backRoute="/cliente" backAriaLabel="Volver"></app-brand-back-header>
+
+      <header class="text-center mb-2">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Nuestra carta
+        </p>
+      </header>
+
+      @if (!isLoading() && !hasError() && products().length > 0) {
+        <nav class="menu-tabs" role="tablist" aria-label="Categorías del menú">
+          @for (tab of tabs; track tab.id) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === tab.id"
+              class="menu-tabs__btn"
+              [class.menu-tabs__btn--active]="activeTab() === tab.id"
+              (click)="onSelectTab(tab.id)"
+            >
+              <span class="menu-tabs__label">{{ tab.label }}</span>
+              <span class="menu-tabs__count">{{ countsByTab()[tab.id] }}</span>
+            </button>
+          }
+        </nav>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <!-- spinner global cubre la pantalla -->
+    } @else if (hasError()) {
+      <div class="flex flex-1 flex-col items-center justify-center gap-2 px-5 py-6 text-center">
+        <div class="flex items-center justify-center w-14 h-14 rounded-[9999px] text-2xl bg-[rgba(var(--app-primary-rgb),0.14)] text-[color:var(--app-primary)]" aria-hidden="true">
+          <ion-icon name="refresh-outline"></ion-icon>
+        </div>
+        <p class="m-0 text-[1.05rem] font-extrabold text-[color:var(--app-text)]">No pudimos cargar el menú</p>
+        <p class="m-0 max-w-[22rem] text-[0.9rem] text-[color:var(--app-text-muted)]">Revisá tu conexión y volvé a intentar.</p>
+        <button type="button"
+          class="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-[9999px]! font-bold border-0 bg-[color:var(--app-primary)] text-[color:var(--ion-color-primary-contrast)]"
+          (click)="onRetry()">
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          Reintentar
+        </button>
+      </div>
+    } @else if (products().length === 0) {
+      <div class="flex flex-1 flex-col items-center justify-center gap-2 px-5 py-6 text-center">
+        <div class="flex items-center justify-center w-14 h-14 rounded-[9999px] text-2xl bg-[rgba(var(--app-primary-rgb),0.14)] text-[color:var(--app-primary)]" aria-hidden="true">
+          <ion-icon name="restaurant-outline"></ion-icon>
+        </div>
+        <p class="m-0 text-[1.05rem] font-extrabold text-[color:var(--app-text)]">Aún no hay productos</p>
+        <p class="m-0 max-w-[22rem] text-[0.9rem] text-[color:var(--app-text-muted)]">El equipo está cargando la carta. Volvé en un momento.</p>
+      </div>
+    } @else if (filteredProducts().length === 0) {
+      <div class="flex flex-1 flex-col items-center justify-center gap-2 px-5 py-6 text-center">
+        <div class="flex items-center justify-center w-14 h-14 rounded-[9999px] text-2xl bg-[rgba(var(--app-primary-rgb),0.14)] text-[color:var(--app-primary)]" aria-hidden="true">
+          <ion-icon name="restaurant-outline"></ion-icon>
+        </div>
+        <p class="m-0 text-[1.05rem] font-extrabold text-[color:var(--app-text)]">Sin opciones en esta categoría</p>
+        <p class="m-0 max-w-[22rem] text-[0.9rem] text-[color:var(--app-text-muted)]">Probá con otra pestaña del menú.</p>
+      </div>
+    } @else {
+      <div #listEl class="menu-list snap-y snap-mandatory" role="list">
+        @for (product of filteredProducts(); track product.id) {
+          <article class="menu-card snap-start snap-always last:snap-end" role="listitem">
+            <div class="menu-card__photo-cell relative h-full">
+              <button
+                type="button"
+                class="menu-card__photo"
+                (click)="onOpenCarousel(product)"
+                [attr.aria-label]="'Ver fotos de ' + product.name"
+              >
+                @if (product.imageUrls.length > 0) {
+                  <img [src]="product.imageUrls[0]" [alt]="product.name" />
+                  @if (product.imageUrls.length > 1) {
+                    <span class="absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[9999px] bg-[rgba(20,35,50,0.62)] text-white text-[0.68rem] font-bold backdrop-blur-sm" aria-hidden="true">
+                      <ion-icon name="image-outline" class="text-[0.8rem]"></ion-icon>
+                      {{ product.imageUrls.length }}
+                    </span>
+                  }
+                } @else {
+                  <div class="flex items-center justify-center w-full h-full text-[color:var(--app-text-muted)] text-3xl" aria-hidden="true">
+                    <ion-icon name="restaurant-outline"></ion-icon>
+                  </div>
+                }
+              </button>
+
+              @if (qtyOf(product.id) === 0) {
+                <button type="button"
+                  class="absolute bottom-1.5 right-1.5 z-10 flex items-center justify-center w-9 h-9 rounded-[9999px]! border-0 text-white text-[1.35rem] shadow-[0_8px_16px_-6px_rgba(0,0,0,0.4)] ring-2 ring-white/90 active:scale-90 transition-transform"
+                  style="background: var(--app-primary)"
+                  [attr.aria-label]="'Agregar ' + product.name + ' al pedido'"
+                  (click)="onAddProduct(product.id); $event.stopPropagation()">
+                  <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+                </button>
+              } @else {
+                <div class="absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-0.5 p-0.5 rounded-[9999px] shadow-[0_8px_16px_-6px_rgba(0,0,0,0.4)] ring-2 ring-white/90"
+                  style="background: var(--app-primary)">
+                  <button type="button"
+                    class="flex items-center justify-center w-7 h-7 rounded-[9999px]! border-0 bg-white/20 text-white text-[0.95rem] active:scale-85 transition-transform"
+                    [attr.aria-label]="'Quitar uno de ' + product.name"
+                    (click)="onRemoveProduct(product.id); $event.stopPropagation()">
+                    <ion-icon name="remove-outline" aria-hidden="true"></ion-icon>
+                  </button>
+                  <span class="min-w-[1.2rem] text-center font-black text-[0.95rem] text-white tabular-nums">{{ qtyOf(product.id) }}</span>
+                  <button type="button"
+                    class="flex items-center justify-center w-7 h-7 rounded-[9999px]! border-0 bg-white text-[color:var(--app-primary)] text-[0.95rem] active:scale-85 transition-transform"
+                    [attr.aria-label]="'Agregar uno más de ' + product.name"
+                    (click)="onAddProduct(product.id); $event.stopPropagation()">
+                    <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="flex flex-col min-w-0 h-full gap-1">
+              <h2 class="m-0 text-[clamp(1rem,3.6vw,1.2rem)] font-extrabold leading-tight text-[color:var(--app-text)] truncate">{{ product.name }}</h2>
+
+              <p class="m-0 text-[clamp(0.82rem,2.7vw,0.95rem)] leading-snug text-[color:var(--app-text-muted)] line-clamp-3">{{ product.description }}</p>
+
+              <div class="mt-auto flex items-end justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9999px] bg-[rgba(var(--app-primary-rgb),0.18)] text-[color:var(--app-primary)] text-[0.88rem] font-extrabold whitespace-nowrap shrink-0">
+                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                  {{ formatTime(product.elaborationTime) }}
+                </span>
+                <p class="m-0 text-right text-[clamp(1.5rem,6vw,2.1rem)] font-black leading-none text-[color:var(--app-primary)] tracking-tight tabular-nums">{{ formatPrice(product.price) }}</p>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (cartItemCount() > 0) {
+        <button type="button"
+          class="shrink-0 mx-3 flex items-center gap-3 pl-2.5 pr-3 py-2.5 rounded-[1.25rem]! border-0 text-white shadow-[0_22px_38px_-14px_rgba(0,100,153,0.6)] active:scale-[0.98] transition-transform"
+          style="background: var(--app-gradient-primary); margin-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0))"
+          (click)="onViewOrder()">
+          <span class="relative flex items-center justify-center w-11 h-11 rounded-[9999px] bg-white text-[color:var(--app-primary)]">
+            <ion-icon name="bag-handle-outline" class="text-[1.4rem]" aria-hidden="true"></ion-icon>
+            <span class="absolute -top-0.5 -right-0.5 min-w-[1.25rem] h-[1.25rem] px-1 rounded-[9999px] bg-[color:var(--app-primary)] text-white text-[0.7rem] font-black flex items-center justify-center leading-none tabular-nums ring-2 ring-white">
+              {{ cartItemCount() }}
+            </span>
+          </span>
+          <span class="flex flex-col items-start leading-tight min-w-0">
+            <span class="text-[1rem] font-extrabold">Mi pedido</span>
+            <span class="text-[0.72rem] font-semibold opacity-85 tabular-nums">{{ cartItemCount() }} {{ cartItemCount() === 1 ? 'producto' : 'productos' }}</span>
+          </span>
+          <span class="ml-auto flex items-center gap-2">
+            <span class="text-[1.15rem] font-black tracking-tight tabular-nums">{{ formatPrice(cartTotal()) }}</span>
+            <span class="flex items-center justify-center w-8 h-8 rounded-[9999px] bg-white/15">
+              <ion-icon name="chevron-forward-outline" class="text-[1rem]" aria-hidden="true"></ion-icon>
+            </span>
+          </span>
+        </button>
+      }
+    }
+  </div>
+
+  <app-menu-image-carousel
+    [isOpen]="isCarouselOpen()"
+    [title]="carouselProduct()?.name ?? ''"
+    [imageUrls]="carouselProduct()?.imageUrls ?? []"
+    (closed)="onCloseCarousel()"
+  ></app-menu-image-carousel>
+</ion-content>

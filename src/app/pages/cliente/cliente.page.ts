@@ -115,6 +115,11 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
     this.hasConfirmedSeating = true;
     await this.feedback.notifySucess('Estás en tu mesa.');
+    this.router.navigateByUrl('/cliente/menu');
+  }
+
+  protected onVerMenuPressed(): void {
+    this.router.navigateByUrl('/cliente/menu');
   }
 
   protected async onLogoutPressed(): Promise<void> {

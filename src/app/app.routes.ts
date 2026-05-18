@@ -124,6 +124,10 @@ export const routes: Routes = [
       {
         path: 'ingresar',
         loadComponent: () => import('./features/restaurant-entry/restaurant-entry.page').then(m => m.RestaurantEntryPage)
+      },
+      {
+        path: 'menu',
+        loadComponent: () => import('./features/client-menu/client-menu.page').then(m => m.ClientMenuPage)
       }
     ]
   },
