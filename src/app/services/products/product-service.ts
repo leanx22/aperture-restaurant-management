@@ -3,6 +3,18 @@ import { ProductData } from 'src/app/mover/products/new-product/productData';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { SupaStorageService } from '../supabase/storage/supa-storage-service';
 
+export type ProductType = 'dish' | 'drink' | 'dessert';
+
+export interface MenuProduct {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  elaborationTime: number;
+  type: ProductType;
+  imageUrls: string[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -65,6 +77,40 @@ export class ProductService {
 
       return{success: false, error:"No se pudo guardar el producto en la base de datos."}
     }
+  }
+
+  /**
+   * Obtiene todos los productos con sus imágenes en URLs públicas, listos para mostrar en el menú del cliente.
+   * Usa un solo round-trip con join a product_images.
+   */
+  async getMenuProducts(): Promise<{success: boolean, data: MenuProduct[] | null}>{
+    const result = await this.supabase
+      .from(this.productsTableName)
+      .select(`id, name, description, price, elaboration_time, type, ${this.productsImagesTableName}(image_path)`)
+      .order('type', { ascending: true })
+      .order('name', { ascending: true });
+
+    if(result.error || !result.data){
+      return { success: false, data: null };
+    }
+
+    const menuProducts: MenuProduct[] = result.data.map((row: any) => {
+      const paths: string[] = (row[this.productsImagesTableName] ?? []).map((img: any) => img.image_path);
+      const imageUrls = paths.map(path =>
+        this.supabase.storage.from(this.productImageBucketId).getPublicUrl(path).data.publicUrl
+      );
+      return {
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        price: row.price,
+        elaborationTime: row.elaboration_time,
+        type: row.type,
+        imageUrls
+      };
+    });
+
+    return { success: true, data: menuProducts };
   }
 
   /**
