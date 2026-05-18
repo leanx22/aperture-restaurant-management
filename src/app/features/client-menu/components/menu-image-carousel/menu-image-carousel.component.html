@@ -1,8 +1,9 @@
 <ion-modal
+  #modal
   [isOpen]="isOpen"
   [backdropDismiss]="true"
   (willPresent)="onWillPresent()"
-  (didDismiss)="onClose()"
+  (didDismiss)="onDismissed()"
 >
   <ng-template>
     <section class="carousel">
@@ -12,7 +13,7 @@
           type="button"
           class="carousel__close"
           aria-label="Cerrar"
-          (click)="onClose()"
+          (click)="modal.dismiss()"
         >
           <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
         </button>

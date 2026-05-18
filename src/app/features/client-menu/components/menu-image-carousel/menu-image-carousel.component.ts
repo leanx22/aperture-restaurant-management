@@ -40,7 +40,7 @@ export class MenuImageCarouselComponent {
     this.index.set((this.index() + 1) % total);
   }
 
-  protected onClose(): void {
+  protected onDismissed(): void {
     this.closed.emit();
   }
 }
