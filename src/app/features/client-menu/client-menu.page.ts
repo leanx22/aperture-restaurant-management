@@ -150,12 +150,14 @@ export class ClientMenuPage implements ViewWillEnter {
     await this.feedback.toastMessage('Pantalla del pedido — próximamente.', 'warning', 1800);
   }
 
+  private readonly priceFmt = new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0,
+  });
+
   protected formatPrice(value: number): string {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      maximumFractionDigits: 0,
-    }).format(value);
+    return this.priceFmt.format(value);
   }
 
   protected formatTime(minutes: number): string {
