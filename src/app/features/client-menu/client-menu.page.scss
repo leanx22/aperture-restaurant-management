@@ -1,0 +1,107 @@
+.menu-scene {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background:
+    radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
+    radial-gradient(circle at right top, rgba(154, 144, 255, 0.18), transparent 30%),
+    linear-gradient(180deg, #ddeaf4 0%, #cfdfec 100%);
+}
+
+.menu-header { flex-shrink: 0; }
+
+.menu-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .4rem;
+  padding: .35rem;
+  margin: .25rem 0 .5rem;
+  background: rgba(var(--app-primary-rgb), .08);
+  border-radius: 999px;
+}
+
+.menu-tabs__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .55rem .6rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--app-text-muted);
+  font-size: clamp(.82rem, 2.6vw, .95rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-tabs__btn--active {
+  background: var(--app-gradient-primary);
+  color: var(--ion-color-primary-contrast);
+  box-shadow: var(--app-shadow-ambient);
+}
+
+.menu-tabs__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.2rem;
+  padding: 0 .4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .25);
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.menu-tabs__btn:not(.menu-tabs__btn--active) .menu-tabs__count {
+  background: rgba(var(--app-primary-rgb), .14);
+  color: var(--app-primary);
+}
+
+.menu-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.7rem, 2.5vw, .95rem);
+  padding: .5rem clamp(.8rem, 3vw, 1.1rem) clamp(1rem, 4vw, 1.5rem);
+  scroll-padding: .5rem 0 clamp(1rem, 4vw, 1.5rem);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.menu-card {
+  display: grid;
+  grid-template-columns: clamp(7rem, 28vw, 10rem) minmax(0, 1fr);
+  gap: clamp(.6rem, 2.5vw, .85rem);
+  flex-shrink: 0;
+  height: var(--menu-card-h, 11rem);
+  min-height: 0;
+  padding: .6rem;
+  overflow: hidden;
+  background: var(--app-surface-raised);
+  border: 1px solid var(--app-outline-soft);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-ambient);
+}
+
+.menu-card__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface-strong);
+  cursor: pointer;
+
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
