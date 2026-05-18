@@ -104,4 +104,23 @@ export class DiningSessionService {
       data: queryResult.data
     }
   }
+
+  /**
+   * Sesión activa (sin ended_at) para el usuario logueado, sea cliente o invitado.
+   */
+  async getActiveSessionForUser(userId: string): Promise<{success: boolean, data: DiningSession|null}>{
+    const queryResult = await this.supabase
+    .from('dining_sessions')
+    .select('*')
+    .or(`client_id.eq.${userId},guest_id.eq.${userId}`)
+    .is('ended_at', null)
+    .order('started_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+    if(queryResult.error){
+      return { success:false, data:null };
+    }
+    return { success:true, data: queryResult.data };
+  }
 }

@@ -1,0 +1,40 @@
+@if (qty === 0) {
+  <button
+    type="button"
+    class="qty-stepper qty-stepper--add"
+    [class.qty-stepper--sm]="size === 'sm'"
+    [class.qty-stepper--md]="size === 'md'"
+    [disabled]="disabled"
+    [attr.aria-label]="'Agregar ' + productName + ' al pedido'"
+    (click)="onAdd($event)"
+  >
+    <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+  </button>
+} @else {
+  <div
+    class="qty-stepper qty-stepper--chip"
+    [class.qty-stepper--sm]="size === 'sm'"
+    [class.qty-stepper--md]="size === 'md'"
+    [class.qty-stepper--disabled]="disabled"
+  >
+    <button
+      type="button"
+      class="qty-stepper__btn qty-stepper__btn--minus"
+      [disabled]="disabled"
+      [attr.aria-label]="'Quitar uno de ' + productName"
+      (click)="onRemove($event)"
+    >
+      <ion-icon name="remove-outline" aria-hidden="true"></ion-icon>
+    </button>
+    <span class="qty-stepper__count tabular-nums">{{ qty }}</span>
+    <button
+      type="button"
+      class="qty-stepper__btn qty-stepper__btn--plus"
+      [disabled]="disabled"
+      [attr.aria-label]="'Agregar uno más de ' + productName"
+      (click)="onAdd($event)"
+    >
+      <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+}

@@ -128,6 +128,10 @@ export const routes: Routes = [
       {
         path: 'menu',
         loadComponent: () => import('./features/client-menu/client-menu.page').then(m => m.ClientMenuPage)
+      },
+      {
+        path: 'pedido',
+        loadComponent: () => import('./features/client-order/client-order.page').then(m => m.ClientOrderPage)
       }
     ]
   },

@@ -1,0 +1,163 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline } from 'ionicons/icons';
+
+import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
+import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
+import { OrderService, Order, OrderItem } from 'src/app/services/order/order-service';
+import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
+import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
+import { QtyStepperComponent } from '../client-menu/components/qty-stepper/qty-stepper.component';
+
+@Component({
+  selector: 'app-client-order',
+  templateUrl: './client-order.page.html',
+  styleUrls: ['./client-order.page.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    IonContent,
+    IonIcon,
+    IonModal,
+    BrandBackHeaderComponent,
+    PrimaryButtonComponent,
+    SecondaryButtonComponent,
+    QtyStepperComponent,
+  ],
+})
+export class ClientOrderPage implements ViewWillEnter {
+  private orderService = inject(OrderService);
+  private diningSessionService = inject(DiningSessionService);
+  private auth = inject(SupaAuthService);
+  private feedback = inject(UiFeedbackProcess);
+  private router = inject(Router);
+
+  protected isLoading = signal(true);
+  protected draft = signal<Order | null>(null);
+  protected isConfirmOpen = signal(false);
+  protected isSending = signal(false);
+
+  protected items = computed(() => this.draft()?.items ?? []);
+  protected isEmpty = computed(() => this.items().length === 0);
+  protected totalAmount = computed(() => this.draft()?.total_amount ?? 0);
+  protected estimatedMinutes = computed(() => this.draft()?.estimated_minutes ?? 0);
+
+  constructor() {
+    addIcons({ bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline });
+  }
+
+  async ionViewWillEnter() {
+    this.isConfirmOpen.set(false);
+    await this.loadDraft();
+  }
+
+  protected subtotalFor(item: OrderItem): number {
+    return item.qty * item.unit_price_snapshot;
+  }
+
+  protected async onIncrement(item: OrderItem): Promise<void> {
+    const result = await this.orderService.addItem(item.order_id, item.product_id, 1);
+    if (!result.success) {
+      await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+      return;
+    }
+    await this.refreshDraft();
+  }
+
+  protected async onDecrement(item: OrderItem): Promise<void> {
+    const result = await this.orderService.updateItemQty(item.id, item.qty - 1);
+    if (!result.success) {
+      await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+      return;
+    }
+    await this.refreshDraft();
+  }
+
+  protected onSendPressed(): void {
+    if (this.isEmpty()) return;
+    this.isConfirmOpen.set(true);
+  }
+
+  protected onCloseConfirm(): void {
+    if (this.isSending()) return;
+    this.isConfirmOpen.set(false);
+  }
+
+  protected async onConfirmSend(): Promise<void> {
+    const order = this.draft();
+    if (!order || this.isSending()) return;
+
+    this.isSending.set(true);
+    await this.feedback.openModal();
+
+    try {
+      const result = await this.orderService.sendOrder(order.id);
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos enviar el pedido. Probá de nuevo.');
+        return;
+      }
+      await this.feedback.notifySucess('Pedido enviado al mozo.');
+      this.isConfirmOpen.set(false);
+      this.router.navigateByUrl('/cliente');
+    } finally {
+      this.isSending.set(false);
+      await this.feedback.closeModal();
+    }
+  }
+
+  private readonly priceFmt = new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0,
+  });
+
+  protected formatPrice(value: number): string {
+    return this.priceFmt.format(value);
+  }
+
+  protected formatTime(minutes: number): string {
+    if (!minutes || minutes <= 0) return 'A la vista';
+    if (minutes < 60) return `${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  }
+
+  private async loadDraft(): Promise<void> {
+    this.isLoading.set(true);
+    await this.feedback.openModal();
+    try {
+      const sessionId = await this.resolveSessionId();
+      if (!sessionId) {
+        this.draft.set(null);
+        return;
+      }
+      const result = await this.orderService.getActiveDraft(sessionId);
+      this.draft.set(result.success ? result.order : null);
+    } finally {
+      await this.feedback.closeModal();
+      this.isLoading.set(false);
+    }
+  }
+
+  private async refreshDraft(): Promise<void> {
+    const order = this.draft();
+    const sessionId = order?.dining_session_id ?? (await this.resolveSessionId());
+    if (!sessionId) return;
+    const result = await this.orderService.getActiveDraft(sessionId);
+    this.draft.set(result.success ? result.order : null);
+  }
+
+  private async resolveSessionId(): Promise<string | null> {
+    const session = await this.auth.getSession();
+    const userId = session?.user?.id;
+    if (!userId) return null;
+    const result = await this.diningSessionService.getActiveSessionForUser(userId);
+    return result.success ? result.data?.id ?? null : null;
+  }
+}

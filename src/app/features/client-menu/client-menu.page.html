@@ -86,32 +86,14 @@
                 }
               </button>
 
-              @if (qtyOf(product.id) === 0) {
-                <button type="button"
-                  class="absolute bottom-1.5 right-1.5 z-10 flex items-center justify-center w-9 h-9 rounded-[9999px]! border-0 text-white text-[1.35rem] shadow-[0_8px_16px_-6px_rgba(0,0,0,0.4)] ring-2 ring-white/90 active:scale-90 transition-transform"
-                  style="background: var(--app-primary)"
-                  [attr.aria-label]="'Agregar ' + product.name + ' al pedido'"
-                  (click)="onAddProduct(product.id); $event.stopPropagation()">
-                  <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
-                </button>
-              } @else {
-                <div class="absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-0.5 p-0.5 rounded-[9999px] shadow-[0_8px_16px_-6px_rgba(0,0,0,0.4)] ring-2 ring-white/90"
-                  style="background: var(--app-primary)">
-                  <button type="button"
-                    class="flex items-center justify-center w-7 h-7 rounded-[9999px]! border-0 bg-white/20 text-white text-[0.95rem] active:scale-85 transition-transform"
-                    [attr.aria-label]="'Quitar uno de ' + product.name"
-                    (click)="onRemoveProduct(product.id); $event.stopPropagation()">
-                    <ion-icon name="remove-outline" aria-hidden="true"></ion-icon>
-                  </button>
-                  <span class="min-w-[1.2rem] text-center font-black text-[0.95rem] text-white tabular-nums">{{ qtyOf(product.id) }}</span>
-                  <button type="button"
-                    class="flex items-center justify-center w-7 h-7 rounded-[9999px]! border-0 bg-white text-[color:var(--app-primary)] text-[0.95rem] active:scale-85 transition-transform"
-                    [attr.aria-label]="'Agregar uno más de ' + product.name"
-                    (click)="onAddProduct(product.id); $event.stopPropagation()">
-                    <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
-                  </button>
-                </div>
-              }
+              <app-qty-stepper
+                class="absolute bottom-1.5 right-1.5 z-10"
+                size="sm"
+                [qty]="qtyOf(product.id)"
+                [productName]="product.name"
+                (add)="onAddProduct(product.id)"
+                (remove)="onRemoveProduct(product.id)"
+              ></app-qty-stepper>
             </div>
 
             <div class="flex flex-col min-w-0 h-full gap-1">

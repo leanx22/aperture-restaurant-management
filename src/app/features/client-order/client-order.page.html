@@ -1,0 +1,127 @@
+<ion-content [fullscreen]="true">
+  <div class="order-scene app-safe-top">
+    <div class="order-header px-4 pt-6">
+      <app-brand-back-header backRoute="/cliente/menu" backAriaLabel="Volver al menú"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Mi pedido
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          Tu mesa
+        </h1>
+      </header>
+    </div>
+
+    @if (isLoading()) {
+      <!-- spinner global cubre la pantalla -->
+    } @else if (isEmpty()) {
+      <div class="order-empty">
+        <div class="order-empty__icon" aria-hidden="true">
+          <ion-icon name="bag-handle-outline"></ion-icon>
+        </div>
+        <p class="order-empty__title">Tu pedido está vacío</p>
+        <p class="order-empty__text">Volvé al menú para empezar a sumar productos.</p>
+      </div>
+    } @else {
+      <ul class="order-list" role="list">
+        @for (item of items(); track item.id) {
+          <li class="order-item" role="listitem">
+            <div class="order-item__photo">
+              @if (item.product && item.product.imageUrls.length > 0) {
+                <img [src]="item.product.imageUrls[0]" [alt]="item.product?.name ?? 'Producto'" />
+              } @else {
+                <div class="order-item__photo-placeholder" aria-hidden="true">
+                  <ion-icon name="restaurant-outline"></ion-icon>
+                </div>
+              }
+            </div>
+
+            <div class="order-item__body">
+              <h2 class="order-item__name">{{ item.product?.name ?? 'Producto' }}</h2>
+              <div class="order-item__meta">
+                <span class="order-item__chip">
+                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                  {{ formatTime(item.elaboration_time_snapshot) }}
+                </span>
+                <span class="order-item__unit">{{ formatPrice(item.unit_price_snapshot) }} c/u</span>
+              </div>
+
+              <div class="order-item__bottom">
+                <app-qty-stepper
+                  size="md"
+                  [qty]="item.qty"
+                  [productName]="item.product?.name ?? ''"
+                  (add)="onIncrement(item)"
+                  (remove)="onDecrement(item)"
+                ></app-qty-stepper>
+                <span class="order-item__subtotal tabular-nums">{{ formatPrice(subtotalFor(item)) }}</span>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="order-summary">
+        <div class="order-summary__row">
+          <span class="order-summary__label">
+            <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+            Tiempo estimado
+          </span>
+          <span class="order-summary__value">~{{ estimatedMinutes() }} min</span>
+        </div>
+        <div class="order-summary__row order-summary__row--total">
+          <span class="order-summary__label">Total</span>
+          <span class="order-summary__value order-summary__value--total tabular-nums">{{ formatPrice(totalAmount()) }}</span>
+        </div>
+
+        <app-primary-button
+          expand="block"
+          [disabled]="isEmpty() || isSending()"
+          (click)="onSendPressed()"
+        >
+          <ion-icon name="paper-plane-outline" slot="start" aria-hidden="true"></ion-icon>
+          Enviar al mozo
+        </app-primary-button>
+      </div>
+    }
+  </div>
+
+  <ion-modal
+    [isOpen]="isConfirmOpen()"
+    [backdropDismiss]="!isSending()"
+    (didDismiss)="onCloseConfirm()"
+  >
+    <ng-template>
+      <section class="order-confirm-modal">
+        <div class="order-confirm-modal__icon" aria-hidden="true">
+          <ion-icon name="paper-plane-outline"></ion-icon>
+        </div>
+        <p class="order-confirm-modal__eyebrow">Confirmá tu pedido</p>
+        <h2 class="order-confirm-modal__title">¿Enviamos el pedido al mozo?</h2>
+        <p class="order-confirm-modal__text">
+          {{ items().length }} {{ items().length === 1 ? 'producto' : 'productos' }} ·
+          Total {{ formatPrice(totalAmount()) }} · Listo en ~{{ estimatedMinutes() }} min.
+        </p>
+
+        <div class="order-confirm-modal__actions">
+          <app-primary-button
+            expand="block"
+            [disabled]="isSending()"
+            (click)="onConfirmSend()"
+          >
+            {{ isSending() ? 'Enviando…' : 'Enviar pedido' }}
+          </app-primary-button>
+
+          <app-secondary-button
+            expand="block"
+            [disabled]="isSending()"
+            (click)="onCloseConfirm()"
+          >
+            Seguir editando
+          </app-secondary-button>
+        </div>
+      </section>
+    </ng-template>
+  </ion-modal>
+</ion-content>
