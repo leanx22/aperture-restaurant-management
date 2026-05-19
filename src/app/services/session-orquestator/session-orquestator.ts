@@ -17,8 +17,7 @@ export class SessionOrquestator {
   private tableService = inject(TableService);
   private waiterService = inject(WaiterService);
 
-  private assigningWaiterSignal = signal<boolean>(false);
-  public readonly isAssigningWaiter = this.assigningWaiterSignal.asReadonly();
+  public assigningWaiterSignal = signal<boolean>(false);
 
   /**
    * Intenta crear una nueva 'dinning session' con los datos recibidos.
@@ -51,7 +50,8 @@ export class SessionOrquestator {
       );
     }
 
-    if (selectedTableInfo.table_state_type != "available") {
+    console.log(selectedTableInfo);
+    if (selectedTableInfo.table_state_type === "occupied") {
       throw new Error("La mesa seleccionada no está disponible.");
     }
 
@@ -67,6 +67,7 @@ export class SessionOrquestator {
       "waiting",
     );
     if (changeTableStatusResult.success) {
+      this.autoAssignWaiter(sessionCreationResult.sessionId);
       return sessionCreationResult.sessionId;
     }
 
@@ -126,25 +127,26 @@ export class SessionOrquestator {
       sessionId,
     );
 
-    if (!sessionData.success)
+    if (!sessionData.success) {
       throw new Error(
         "La sesión a la que se quiere asignar un mozo no existe!",
       );
+    }
 
-    if (sessionData.data?.ended_at)
+    if (sessionData.data?.ended_at) {
       throw new Error(
         "La sesión a la que se quiere asignar un mozo ya terminó!",
       );
+    }
 
-    if (sessionData.data?.waiter_id)
+    if (sessionData.data?.waiter_id) {
       throw new Error(
         "La sesión a la que se quiere asignar un mozo ya tiene uno asignado!",
       );
+    }
 
-    this.assigningWaiterSignal.set(true);
     const waiterId = await this.waiterService.getBestAvailableWaiter();
     if (!waiterId) {
-      this.assigningWaiterSignal.set(false);
       throw new Error("No hay mozos disponibles!");
     }
 
@@ -152,15 +154,35 @@ export class SessionOrquestator {
       sessionId,
       waiterId,
     );
+
     if (!result.success || !result.data) {
-      this.assigningWaiterSignal.set(false);
       throw new Error(
         "Ocurrió un error al asignar el mozo en la base de datos.",
       );
     }
 
-    this.assigningWaiterSignal.set(false);
     return result.data;
+  }
+
+  private async autoAssignWaiter(sessionId: string) {
+    try {
+      this.assigningWaiterSignal.set(true);
+      await this.setSessionWaiter(sessionId);
+    } catch (error: any) {
+      if (error.message === "No hay mozos disponibles!") {
+        console.log("[Orquestator] No hay mozos. Reintentando en 30s.");
+        setTimeout(() => {
+          this.autoAssignWaiter(sessionId);
+        }, 30000);
+      } else {
+        console.error(
+          "Error en la búsqueda automática de mozo: ",
+          error.message,
+        );
+      }
+    } finally {
+      this.assigningWaiterSignal.set(false);
+    }
   }
 
   //getPendingSessions
