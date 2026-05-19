@@ -56,9 +56,14 @@ export class DiningSessionService {
       .from("dining_sessions")
       .update({ waiter_id: waiterId })
       .eq("id", id)
+      .select()
       .single();
 
     if (queryResult.error) {
+      console.error(
+        "Error actualizando el mozo de la sesión:",
+        queryResult.error,
+      );
       return { success: false, data: null };
     }
     return { success: true, data: queryResult.data };
