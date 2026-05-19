@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
 import { DiningSessionService } from "../dining-session/dining-session-service";
 import { TableService } from "../supabase/table-management/table-service";
@@ -16,6 +16,9 @@ export class SessionOrquestator {
   private diningSessionService = inject(DiningSessionService);
   private tableService = inject(TableService);
   private waiterService = inject(WaiterService);
+
+  private assigningWaiterSignal = signal<boolean>(false);
+  public readonly isAssigningWaiter = this.assigningWaiterSignal.asReadonly();
 
   /**
    * Intenta crear una nueva 'dinning session' con los datos recibidos.
@@ -138,18 +141,25 @@ export class SessionOrquestator {
         "La sesión a la que se quiere asignar un mozo ya tiene uno asignado!",
       );
 
+    this.assigningWaiterSignal.set(true);
     const waiterId = await this.waiterService.getBestAvailableWaiter();
-    if (!waiterId) throw new Error("No hay mozos disponibles!");
+    if (!waiterId) {
+      this.assigningWaiterSignal.set(false);
+      throw new Error("No hay mozos disponibles!");
+    }
 
     const result = await this.diningSessionService.updateSessionWaiter(
       sessionId,
       waiterId,
     );
-    if (!result.success || !result.data)
+    if (!result.success || !result.data) {
+      this.assigningWaiterSignal.set(false);
       throw new Error(
         "Ocurrió un error al asignar el mozo en la base de datos.",
       );
+    }
 
+    this.assigningWaiterSignal.set(false);
     return result.data;
   }
 
