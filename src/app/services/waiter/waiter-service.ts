@@ -13,16 +13,24 @@ export class WaiterService {
    * @returns UID del mozo o NULL si no hay mozo disponible. THROW en caso de error de SUPABASE.
    */
   public async getBestAvailableWaiter(): Promise<string | null> {
-    const { data: waiterId, error } = await this.supabase.rpc(
+    console.log("[WaiterService] Llamando a get_best_available_waiter...");
+    const { data, error } = await this.supabase.rpc(
       "get_best_available_waiter", //Al ser una query compleja, creé una función en supabase.
     );
 
+    console.log("[WaiterService] RPC respondió:", { data, error });
+
     if (error) {
+      console.error("[WaiterService] Error del RPC:", error);
       throw new Error("Ocurrió un error al obtener el mozo.");
     }
 
-    if (!waiterId) return null;
+    if (!data) {
+      console.warn("[WaiterService] waiterId es falsy:", data);
+      return null;
+    }
 
-    return waiterId.waiter_id;
+    console.log("[WaiterService] Valor devuelto será:", data);
+    return data as string;
   }
 }
