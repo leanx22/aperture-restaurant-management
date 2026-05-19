@@ -1,8 +1,14 @@
-import { Component, inject, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
+import { Component, inject, OnDestroy } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Router } from "@angular/router";
+import {
+  IonContent,
+  IonIcon,
+  IonModal,
+  ViewWillEnter,
+  IonSpinner,
+} from "@ionic/angular/standalone";
+import { addIcons } from "ionicons";
 import {
   alertCircleOutline,
   checkmarkCircleOutline,
@@ -10,25 +16,26 @@ import {
   refreshOutline,
   restaurantOutline,
   timeOutline,
-} from 'ionicons/icons';
-import { Subscription } from 'rxjs';
+} from "ionicons/icons";
+import { Subscription } from "rxjs";
 
-import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
-import { NotificationService } from 'src/app/services/notifications/notification-service';
-import { QRManager } from 'src/app/services/qr-manager/qrmanager';
-import { parseAppQRPayload } from 'src/app/services/qr-manager/QRPayloads';
-import { SoundService } from 'src/app/services/sound/sound-service';
-import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
-import { WaitlistService } from 'src/app/services/waitlist/waitlist-service';
-import { WaitlistEntry } from 'src/app/services/waitlist/WaitlistTypes';
+import { SupaAuthService } from "src/app/services/auth/supa-auth-service";
+import { NotificationService } from "src/app/services/notifications/notification-service";
+import { QRManager } from "src/app/services/qr-manager/qrmanager";
+import { parseAppQRPayload } from "src/app/services/qr-manager/QRPayloads";
+import { SoundService } from "src/app/services/sound/sound-service";
+import { UiFeedbackProcess } from "src/app/services/ui-feedback-process/ui-feedback-process";
+import { WaitlistService } from "src/app/services/waitlist/waitlist-service";
+import { WaitlistEntry } from "src/app/services/waitlist/WaitlistTypes";
 
-import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
-import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
+import { PrimaryButtonComponent } from "src/app/shared/ui/primary-button/primary-button.component";
+import { SecondaryButtonComponent } from "src/app/shared/ui/secondary-button/secondary-button.component";
+import { SessionOrquestator } from "src/app/services/session-orquestator/session-orquestator";
 
 @Component({
-  selector: 'app-cliente',
-  templateUrl: './cliente.page.html',
-  styleUrls: ['./cliente.page.scss'],
+  selector: "app-cliente",
+  templateUrl: "./cliente.page.html",
+  styleUrls: ["./cliente.page.scss"],
   standalone: true,
   imports: [
     CommonModule,
@@ -37,6 +44,7 @@ import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/sec
     IonModal,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
+    IonSpinner,
   ],
 })
 export class ClientePage implements ViewWillEnter, OnDestroy {
@@ -47,6 +55,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   private soundService = inject(SoundService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
+  protected orquestator = inject(SessionOrquestator);
 
   protected isLoading = true;
   protected isRefreshing = false;
@@ -58,7 +67,14 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   private notificationSub: Subscription | null = null;
 
   constructor() {
-    addIcons({ alertCircleOutline, checkmarkCircleOutline, qrCodeOutline, refreshOutline, restaurantOutline, timeOutline });
+    addIcons({
+      alertCircleOutline,
+      checkmarkCircleOutline,
+      qrCodeOutline,
+      refreshOutline,
+      restaurantOutline,
+      timeOutline,
+    });
   }
 
   async ionViewWillEnter() {
@@ -68,11 +84,13 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     // Si llega o se toca una push relacionada con la lista de espera, refrescamos
     // el estado para no quedar pegados en 'waiting' cuando el metre ya nos asigno mesa.
     this.notificationSub?.unsubscribe();
-    this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
-      if (kind === 'table_assigned' || kind === 'waitlist_new') {
-        this.loadActiveEntry();
-      }
-    });
+    this.notificationSub = this.notificationService.notificationData$.subscribe(
+      ({ kind }) => {
+        if (kind === "table_assigned" || kind === "waitlist_new") {
+          this.loadActiveEntry();
+        }
+      },
+    );
   }
 
   ngOnDestroy(): void {
@@ -80,7 +98,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   protected onIngresarPressed(): void {
-    this.router.navigateByUrl('/cliente/ingresar');
+    this.router.navigateByUrl("/cliente/ingresar");
   }
 
   protected async onRefreshPressed(): Promise<void> {
@@ -97,12 +115,14 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     const payload = parseAppQRPayload(text);
 
     if (!payload) {
-      await this.feedback.notifyError('No pudimos leer el QR. Intentalo de nuevo.');
+      await this.feedback.notifyError(
+        "No pudimos leer el QR. Intentalo de nuevo.",
+      );
       return;
     }
 
-    if (payload.type !== 'table') {
-      await this.feedback.notifyError('Ese no es un QR de mesa.');
+    if (payload.type !== "table") {
+      await this.feedback.notifyError("Ese no es un QR de mesa.");
       return;
     }
 
@@ -114,12 +134,12 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     }
 
     this.hasConfirmedSeating = true;
-    await this.feedback.notifySucess('Estás en tu mesa.');
-    this.router.navigateByUrl('/cliente/menu');
+    await this.feedback.notifySucess("Estás en tu mesa.");
+    this.router.navigateByUrl("/cliente/menu");
   }
 
   protected onVerMenuPressed(): void {
-    this.router.navigateByUrl('/cliente/menu');
+    this.router.navigateByUrl("/cliente/menu");
   }
 
   protected async onLogoutPressed(): Promise<void> {
@@ -127,12 +147,12 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       const session = await this.auth.getSession();
       const user = session?.user;
 
-      if (user?.is_anonymous && this.activeEntry?.status === 'waiting') {
+      if (user?.is_anonymous && this.activeEntry?.status === "waiting") {
         this.isGuestWaitingLogoutModalOpen = true;
         return;
       }
 
-      if (user?.is_anonymous && this.activeEntry?.status === 'assigned') {
+      if (user?.is_anonymous && this.activeEntry?.status === "assigned") {
         await this.feedback.notifyError(
           `No podés cerrar sesión ahora. Ya te asignamos la mesa ${this.activeEntry.assigned_table_id} y tenés que usar esa mesa para continuar.`,
         );
@@ -141,7 +161,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
       await this.performLogout();
     } catch (error) {
-      console.error('No se pudo cerrar sesion:', error);
+      console.error("No se pudo cerrar sesion:", error);
       await this.feedback.closeModal();
     }
   }
@@ -158,10 +178,14 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
     try {
       await this.feedback.openModal();
-      const cancelResult = await this.waitlist.cancelOwnEntry(this.activeEntry.id);
+      const cancelResult = await this.waitlist.cancelOwnEntry(
+        this.activeEntry.id,
+      );
 
       if (!cancelResult.success) {
-        await this.feedback.notifyError('No pudimos sacarte de la lista de espera. Intentalo de nuevo.');
+        await this.feedback.notifyError(
+          "No pudimos sacarte de la lista de espera. Intentalo de nuevo.",
+        );
         return;
       }
 
@@ -170,7 +194,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       await this.feedback.closeModal();
       await this.performLogout();
     } catch (error) {
-      console.error('No se pudo cancelar la espera y cerrar sesion:', error);
+      console.error("No se pudo cancelar la espera y cerrar sesion:", error);
       await this.feedback.closeModal();
     } finally {
       this.isProcessingLogout = false;
@@ -178,11 +202,11 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   private async performLogout(): Promise<void> {
-      this.soundService.playShutdownSound();
-      await this.feedback.openModal();
-      await this.auth.logOut();
-      await this.feedback.closeModal();
-      this.router.navigate(['/login']);
+    this.soundService.playShutdownSound();
+    await this.feedback.openModal();
+    await this.auth.logOut();
+    await this.feedback.closeModal();
+    this.router.navigate(["/login"]);
   }
 
   private async loadActiveEntry(): Promise<void> {
