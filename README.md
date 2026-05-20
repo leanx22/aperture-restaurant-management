@@ -120,11 +120,10 @@ Permite a un cliente registrado aprobado o a un cliente anónimo sumarse a la li
 
 Una vez que el metre asigna mesa, el cliente escanea el QR de su mesa para vincularse y acceder al menú. Los archivos siguientes corresponden a las primeras 5 mesas reales registradas.
 
-| Mesa | Tipo     | Capacidad | Payload                         | Archivo                                        |
-| ---- | -------- | --------- | ------------------------------- | ---------------------------------------------- |
-| 2    | VIP      | 4         | `{"type":"table","tableId":2}`  | [`docs/qr/table-2.png`](docs/qr/table-2.png)   |
-| 4    | Estándar | 8         | `{"type":"table","tableId":4}`  | [`docs/qr/table-4.png`](docs/qr/table-4.png)   |
-| ---- | -------- | --------- | ------------------------------- | ---------------------------------------------- |
-| 11   | Estándar | 12        | `{"type":"table","tableId":11}` | [`docs/qr/table-11.png`](docs/qr/table-11.png) |
-| 12   | Estándar | 1         | `{"type":"table","tableId":12}` | [`docs/qr/table-12.png`](docs/qr/table-12.png) |
-| 13   | VIP      | 8         | `{"type":"table","tableId":13}` | [`docs/qr/table-13.png`](docs/qr/table-13.png) |
+| Mesa | Tipo     | Capacidad | Payload                        | Archivo                                      |
+| ---- | -------- | --------- | ------------------------------ | -------------------------------------------- |
+| 1    | Estándar | 4         | `{"type":"table","tableId":1}` | [`docs/qr/mesa_01.png`](docs/qr/mesa_01.png) |
+| 2    | VIP      | 6         | `{"type":"table","tableId":2}` | [`docs/qr/mesa_02.png`](docs/qr/mesa_02.png) |
+| 3    | MOV_RED  | 4         | `{"type":"table","tableId":3}` | [`docs/qr/mesa_03.png`](docs/qr/mesa_03.png) |
+| 4    | Estándar | 8         | `{"type":"table","tableId":4}` | [`docs/qr/mesa_04.png`](docs/qr/mesa_04.png) |
+| 5    | VIP      | 10        | `{"type":"table","tableId":5}` | [`docs/qr/mesa_05.png`](docs/qr/mesa_05.png) |
