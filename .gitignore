@@ -62,3 +62,5 @@ backup
 
 # Debug helper para CDP del WebView en Android (ver skill capacitor-android-webview-debugging)
 cdp-inspect.js
+
+.geminiignore
