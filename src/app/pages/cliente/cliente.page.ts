@@ -6,6 +6,7 @@ import {
   IonIcon,
   IonModal,
   ViewWillEnter,
+  IonSpinner,
 } from "@ionic/angular/standalone";
 import { addIcons } from "ionicons";
 import {
@@ -29,6 +30,7 @@ import { WaitlistEntry } from "src/app/services/waitlist/WaitlistTypes";
 
 import { PrimaryButtonComponent } from "src/app/shared/ui/primary-button/primary-button.component";
 import { SecondaryButtonComponent } from "src/app/shared/ui/secondary-button/secondary-button.component";
+import { SessionOrquestator } from "src/app/services/session-orquestator/session-orquestator";
 
 @Component({
   selector: "app-cliente",
@@ -42,6 +44,7 @@ import { SecondaryButtonComponent } from "src/app/shared/ui/secondary-button/sec
     IonModal,
     PrimaryButtonComponent,
     SecondaryButtonComponent,
+    IonSpinner,
   ],
 })
 export class ClientePage implements ViewWillEnter, OnDestroy {
@@ -52,6 +55,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   private soundService = inject(SoundService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
+  protected orquestator = inject(SessionOrquestator);
 
   protected isLoading = true;
   protected isRefreshing = false;

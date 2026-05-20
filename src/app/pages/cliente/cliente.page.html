@@ -11,6 +11,13 @@
       >
     </header>
 
+    @if(orquestator.assigningWaiterSignal()){
+    <div class="cliente-assigning-banner">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <span>Buscando un mozo para tu mesa...</span>
+    </div>
+    }
+
     <main class="cliente-main">
       @if (isLoading) {
       <!-- modal spinner cubre la pantalla; no renderizamos contenido detras -->
@@ -136,8 +143,8 @@
             [disabled]="isProcessingLogout"
             (click)="onConfirmGuestWaitingLogout()"
           >
-            {{ isProcessingLogout ? 'Saliendo…' : 'Cerrar sesión y salir de
-            lalista' }}
+            {{ isProcessingLogout ? 'Saliendo…' : 'Cerrar sesión y salir de la
+            lista' }}
           </app-secondary-button>
         </div>
       </section>
