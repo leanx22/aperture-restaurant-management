@@ -61,7 +61,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected isRefreshing = false;
   protected activeEntry: WaitlistEntry | null = null;
   protected hasConfirmedSeating = false;
-  protected isGuestWaitingLogoutModalOpen = false;
+  protected isUserWaitingLogoutModalOpen = false;
   protected isProcessingLogout = false;
 
   private notificationSub: Subscription | null = null;
@@ -143,18 +143,21 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   protected async onLogoutPressed(): Promise<void> {
+    console.warn("Se pidió cerrar sesión.");
     try {
       const session = await this.auth.getSession();
       const user = session?.user;
 
-      if (user?.is_anonymous && this.activeEntry?.status === "waiting") {
-        this.isGuestWaitingLogoutModalOpen = true;
+      if (!user) throw new Error("Sesión inexistente!");
+
+      if (this.activeEntry?.status === "waiting") {
+        this.isUserWaitingLogoutModalOpen = true;
         return;
       }
 
-      if (user?.is_anonymous && this.activeEntry?.status === "assigned") {
+      if (this.activeEntry?.status === "assigned") {
         await this.feedback.notifyError(
-          `No podés cerrar sesión ahora. Ya te asignamos la mesa ${this.activeEntry.assigned_table_id} y tenés que usar esa mesa para continuar.`,
+          `No podés cerrar sesión ahora. La mesa ${this.activeEntry.assigned_table_id} ya te fué asignada. Si realmente necesitás salir contactá al metre.`,
         );
         return;
       }
@@ -168,7 +171,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
   protected onCloseGuestWaitingLogoutModal(): void {
     if (this.isProcessingLogout) return;
-    this.isGuestWaitingLogoutModalOpen = false;
+    this.isUserWaitingLogoutModalOpen = false;
   }
 
   protected async onConfirmGuestWaitingLogout(): Promise<void> {
@@ -190,7 +193,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       }
 
       this.activeEntry = null;
-      this.isGuestWaitingLogoutModalOpen = false;
+      this.isUserWaitingLogoutModalOpen = false;
       await this.feedback.closeModal();
       await this.performLogout();
     } catch (error) {
