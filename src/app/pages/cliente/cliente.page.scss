@@ -77,6 +77,14 @@
   font-size: 1rem; font-weight: 700;
 }
 
+.cliente-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  align-items: center;
+}
+
 .cliente-card__refresh {
   margin-top: 0.75rem;
   display: inline-flex; align-items: center; gap: 0.4rem;

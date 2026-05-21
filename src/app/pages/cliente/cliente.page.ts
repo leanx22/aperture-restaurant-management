@@ -12,6 +12,7 @@ import { addIcons } from "ionicons";
 import {
   alertCircleOutline,
   checkmarkCircleOutline,
+  chatbubblesOutline,
   qrCodeOutline,
   refreshOutline,
   restaurantOutline,
@@ -70,6 +71,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     addIcons({
       alertCircleOutline,
       checkmarkCircleOutline,
+      chatbubblesOutline,
       qrCodeOutline,
       refreshOutline,
       restaurantOutline,
@@ -140,6 +142,10 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
   protected onVerMenuPressed(): void {
     this.router.navigateByUrl("/cliente/menu");
+  }
+
+  protected onStartChatPressed(): void {
+    // Implementación futura
   }
 
   protected async onLogoutPressed(): Promise<void> {
