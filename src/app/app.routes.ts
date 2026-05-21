@@ -128,6 +128,10 @@ export const routes: Routes = [
       {
         path: 'menu',
         loadComponent: () => import('./features/client-menu/client-menu.page').then(m => m.ClientMenuPage)
+      },
+      {
+        path: 'chat',
+        loadComponent: () => import('./features/client-chat/client-chat.page').then(m => m.ClientChatPage)
       }
     ]
   },

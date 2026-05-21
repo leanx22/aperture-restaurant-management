@@ -76,4 +76,18 @@ export class ChatFacade {
       sender_id: waiterId, //Deberia ser id del usuario
     });
   }
+
+  public async isWaitingRequestAcceptance(dining_session: string): Promise<boolean> {    
+    return await this.chatRequestService.isSessionWaitingAcceptance(dining_session);
+  }
+
+  public async hasActiveConversation(chat_request_id: string): Promise<boolean> {
+    const conversations = await this.conversationService.getActiveConversationByRequest(chat_request_id);
+    return conversations.length > 0
+  }
+
+  public async getRequestFromSession(dining_session_id: string){
+    return await this.chatRequestService.getActiveSessionRequests(dining_session_id);
+  }
+
 }

@@ -15,7 +15,7 @@ export class MessageService {
       .select()
       .single();
 
-    if (error) throw new Error("No se pudo enviar el mensaje.");
+    if (error || !data) throw new Error("No se pudo enviar el mensaje.");
     return data;
   }
 
@@ -26,7 +26,7 @@ export class MessageService {
       .eq("conversation_id", conversationId);
 
     if (error) throw new Error("No se pudo obtener los mensajes.");
-    return data;
+    return data || [];
   }
 
   public listenMessages(

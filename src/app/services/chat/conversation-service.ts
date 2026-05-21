@@ -17,7 +17,7 @@ export class ConversationService {
       .select()
       .single();
 
-    if (error) throw new Error("No se pudo crear la conversación.");
+    if (error || !data) throw new Error("No se pudo crear la conversación.");
     return data;
   }
 
@@ -28,7 +28,7 @@ export class ConversationService {
       .eq("id", conversationId)
       .single();
 
-    if (error) throw new Error("No se pudo obtener la conversación.");
+    if (error || !data) throw new Error("No se pudo obtener la conversación.");
     return data;
   }
 
@@ -42,7 +42,7 @@ export class ConversationService {
       .is("closed_at", null);
 
     if (error) throw new Error("No se pudo obtener la conversación.");
-    return data;
+    return data || [];
   }
 
   public async closeConversation(
@@ -55,7 +55,7 @@ export class ConversationService {
       .select()
       .single();
 
-    if (error) throw new Error("No se pudo cerrar la conversación.");
+    if (error || !data) throw new Error("No se pudo cerrar la conversación.");
     return data;
   }
 }

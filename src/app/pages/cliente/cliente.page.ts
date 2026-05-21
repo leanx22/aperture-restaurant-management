@@ -145,7 +145,7 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   protected onStartChatPressed(): void {
-    // Implementación futura
+    this.router.navigateByUrl("/cliente/chat");
   }
 
   protected async onLogoutPressed(): Promise<void> {

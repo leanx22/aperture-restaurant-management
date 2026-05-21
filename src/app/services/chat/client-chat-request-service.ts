@@ -10,7 +10,7 @@ import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
 })
 export class ClientChatRequestService {
   private readonly supabase = inject(SUPABASE_CLIENT);
-  private readonly table = "client_chat_request";
+  private readonly table = "client_chat_requests";
 
   /**
    * Crea una nueva solicitud de chat.
@@ -31,7 +31,12 @@ export class ClientChatRequestService {
       .single();
 
     if (error) {
-      throw new Error("No se pudo crear la solicitud de consulta.");
+      console.error('Supabase INSERT error:', error);
+      throw new Error(`Failed to create request: ${error.message}`);
+    }
+
+    if (!data) {
+      throw new Error('Insert executed, but no data was returned.');
     }
 
     return data;
@@ -47,12 +52,22 @@ export class ClientChatRequestService {
       "get_pending_client_chat_requests",
     );
 
-    const request = data as PendingRequestRow[];
-
-    if (error)
+    if (error) {
       throw new Error("No se pudo obtener las solicitudes de chat pendientes.");
+    }
 
-    return data;
+    return (data as PendingRequestRow[]) || [];
+  }
+
+  public async getActiveSessionRequests(dining_session_id: string): Promise<ChatRequest[]>{
+    const { data, error } = await this.supabase
+      .from(this.table)
+      .select()
+      .eq("dining_session_id", dining_session_id)
+      .not("accepted_by_waiter_id", 'is',null);
+
+    if(error) throw new Error("No se pudo obtener las solicitudes activas.");
+    return data || [];
   }
 
   /**
@@ -73,11 +88,33 @@ export class ClientChatRequestService {
       .select()
       .single();
 
-    if (error) {
+    if (error || !data) {
       throw new Error("No se pudo aceptar la solicitud.");
     }
     return data;
   }
+
+public async isSessionWaitingAcceptance(
+  dining_session_id: string,
+): Promise<boolean> {
+  const { data, error } = await this.supabase
+    .from(this.table)
+    .select('id')
+    .eq('dining_session_id', dining_session_id)
+    .is('accepted_by_waiter_id', null)
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Fallo de supabase: ',error);
+    // throw new Error(
+    //   'No se pudo consultar si la sesión está esperando que acepten su solicitud.'
+    // );
+    throw new Error(`Database error checking session status: ${error.message}`);
+  }
+
+  return data !== null;
+}
 
   //public async closeRequest(requestId: string) {}
 }

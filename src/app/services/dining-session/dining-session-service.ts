@@ -133,4 +133,31 @@ export class DiningSessionService {
       data: queryResult.data,
     };
   }
+
+  /**
+   * Busca una dining_session ACTIVA que corresponda al usuario otorgado.
+   * @param userId Usuario del cual se quiere obtener su dining_session activa.
+   * @returns Toda la información de la dining session.
+   * @throws Error si ocurre un problema o si no existe una sesión activa.
+   */
+  async getClientActiveSession(userId: string): Promise<DiningSession> {
+    const { data, error } = await this.supabase
+      .from("dining_sessions")
+      .select("*")
+      .or(`client_id.eq.${userId},guest_id.eq.${userId}`)
+      .is("ended_at", null)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(
+        "Ocurrió un error al obtener la sesión de comida activa del usuario.",
+      );
+    }
+
+    if (!data) {
+      throw new Error("El cliente no tiene ninguna sesión de comida activa");
+    }
+
+    return data;
+  }
 }
