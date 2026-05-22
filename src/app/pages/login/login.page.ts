@@ -243,6 +243,12 @@ export class LoginPage implements OnInit, OnDestroy, ViewWillEnter {
 
       console.warn("EL ROL DEL USUARIO ES: "+role);
 
+      const isLoggedOnOneSignal = await this.notificationService.isUserLoggedIn();
+      if (isLoggedOnOneSignal) {
+        console.log("Se detectó una sesión previa en OneSignal. Deslogueando...");
+        this.notificationService.unbindUser();
+      }
+
       this.notificationService.bindUser(user.id, role);
       this.soundService.playStartupSound();
 

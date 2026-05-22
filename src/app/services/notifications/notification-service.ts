@@ -137,4 +137,30 @@ export class NotificationService {
     console.log("Sesión de OneSignal cerrada");
   }
 
+/**
+   * Obtiene el ID del usuario logueado actualmente en OneSignal.
+   * Al ser el plugin de Cordova, este método es asíncrono.
+   * @returns Una promesa con el ID externo del usuario o undefined si no está logueado.
+   */
+  async getExternalUserId(): Promise<string | undefined> {
+    if (!(this.platform.is('capacitor') || this.platform.is('cordova'))) {
+      return undefined;
+    }
+    try {
+      const externalId = await OneSignal.User.getExternalId();
+      return externalId || undefined;
+    } catch (error) {
+      console.error("Error al obtener el externalId de OneSignal:", error);
+      return undefined;
+    }
+  }
+
+  /**
+   * Verifica de forma asíncrona si el usuario ya está logueado en OneSignal.
+   * @returns Promesa que resuelve a verdadero si hay un ID de usuario vinculado.
+   */
+  async isUserLoggedIn(): Promise<boolean> {
+    const externalId = await this.getExternalUserId();
+    return externalId != null && externalId !== '';
+  }
 }
