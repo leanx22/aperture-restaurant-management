@@ -173,6 +173,56 @@ export class OrderService {
   }
 
   /**
+   * Trae el order activo (no-closed) más reciente de la sesión con items hidratados.
+   * Cubre tanto draft como sent/accepted/etc. para la vista de estado del cliente.
+   * Si no hay order activo, retorna order=null con success=true.
+   */
+  async getActiveOrderForSession(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
+    const orderQ = await this.supabase
+      .from('orders')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at')
+      .eq('dining_session_id', sessionId)
+      .neq('status', 'closed')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (orderQ.error) return { success: false, order: null };
+    if (!orderQ.data) return { success: true, order: null };
+
+    const order = orderQ.data as Omit<Order, 'items'>;
+
+    const itemsQ = await this.supabase
+      .from('order_items')
+      .select(`
+        id, order_id, product_id, qty, unit_price_snapshot, elaboration_time_snapshot,
+        products:product_id (
+          id, name, description, price, elaboration_time, type,
+          product_images(image_path)
+        )
+      `)
+      .eq('order_id', order.id)
+      .order('created_at', { ascending: true });
+
+    if (itemsQ.error || !itemsQ.data) return { success: false, order: null };
+
+    const items: OrderItem[] = itemsQ.data.map((row: any) => ({
+      id: row.id,
+      order_id: row.order_id,
+      product_id: row.product_id,
+      qty: row.qty,
+      unit_price_snapshot: row.unit_price_snapshot,
+      elaboration_time_snapshot: row.elaboration_time_snapshot,
+      product: row.products ? this.hydrateProduct(row.products) : undefined,
+    }));
+
+    return {
+      success: true,
+      order: { ...order, items },
+    };
+  }
+
+  /**
    * Pasa el draft a 'sent'. El trigger SQL notify_order_sent dispara la push a mozos.
    */
   async sendOrder(orderId: string): Promise<{ success: boolean; error?: string }> {

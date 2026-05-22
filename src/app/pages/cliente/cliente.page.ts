@@ -20,7 +20,9 @@ import {
 import { Subscription } from "rxjs";
 
 import { SupaAuthService } from "src/app/services/auth/supa-auth-service";
+import { DiningSessionService } from "src/app/services/dining-session/dining-session-service";
 import { NotificationService } from "src/app/services/notifications/notification-service";
+import { OrderService } from "src/app/services/order/order-service";
 import { QRManager } from "src/app/services/qr-manager/qrmanager";
 import { parseAppQRPayload } from "src/app/services/qr-manager/QRPayloads";
 import { SoundService } from "src/app/services/sound/sound-service";
@@ -50,6 +52,8 @@ import { SessionOrquestator } from "src/app/services/session-orquestator/session
 export class ClientePage implements ViewWillEnter, OnDestroy {
   private auth = inject(SupaAuthService);
   private waitlist = inject(WaitlistService);
+  private orderService = inject(OrderService);
+  private diningSessionService = inject(DiningSessionService);
   private qr = inject(QRManager);
   private feedback = inject(UiFeedbackProcess);
   private soundService = inject(SoundService);
@@ -134,8 +138,28 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     }
 
     this.hasConfirmedSeating = true;
+
+    // Si ya hay un pedido enviado (o más adelante aceptado/en preparación), el rescan
+    // lleva a la vista de estado en lugar del menú. PDF P12: "El cliente vuelve a
+    // escanear el código QR de la mesa y podrá acceder al estado de su pedido".
+    const destination = await this.resolveScanDestination();
     await this.feedback.notifySucess("Estás en tu mesa.");
-    this.router.navigateByUrl("/cliente/menu");
+    this.router.navigateByUrl(destination);
+  }
+
+  private async resolveScanDestination(): Promise<string> {
+    const session = await this.auth.getSession();
+    const userId = session?.user?.id;
+    if (!userId) return "/cliente/menu";
+
+    const sessionResult = await this.diningSessionService.getActiveSessionForUser(userId);
+    const sessionId = sessionResult.success ? sessionResult.data?.id : null;
+    if (!sessionId) return "/cliente/menu";
+
+    const orderResult = await this.orderService.getActiveOrderForSession(sessionId);
+    const order = orderResult.success ? orderResult.order : null;
+    if (order && order.status !== "draft") return "/cliente/pedido";
+    return "/cliente/menu";
   }
 
   protected onVerMenuPressed(): void {

@@ -8,7 +8,7 @@ import { bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline } f
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
-import { OrderService, Order, OrderItem } from 'src/app/services/order/order-service';
+import { OrderService, Order, OrderItem, OrderStatus } from 'src/app/services/order/order-service';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
@@ -47,6 +47,16 @@ export class ClientOrderPage implements ViewWillEnter {
   protected isEmpty = computed(() => this.items().length === 0);
   protected totalAmount = computed(() => this.draft()?.total_amount ?? 0);
   protected estimatedMinutes = computed(() => this.draft()?.estimated_minutes ?? 0);
+
+  // Read-only cuando el pedido ya fue enviado (o más adelante: aceptado, en
+  // preparación, etc.). PDF P12: rescan del QR de mesa muestra estado del pedido.
+  protected isReadOnly = computed(() => {
+    const status = this.draft()?.status;
+    return !!status && status !== 'draft';
+  });
+  protected backRoute = computed(() => this.isReadOnly() ? '/cliente' : '/cliente/menu');
+  protected statusLabel = computed(() => this.labelFor(this.draft()?.status));
+  protected statusDetail = computed(() => this.detailFor(this.draft()?.status));
 
   constructor() {
     addIcons({ bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline });
@@ -92,7 +102,7 @@ export class ClientOrderPage implements ViewWillEnter {
   }
 
   protected onSendPressed(): void {
-    if (this.isEmpty()) return;
+    if (this.isEmpty() || this.isReadOnly()) return;
     this.isConfirmOpen.set(true);
   }
 
@@ -141,6 +151,31 @@ export class ClientOrderPage implements ViewWillEnter {
     return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
   }
 
+  private labelFor(status: OrderStatus | undefined): string {
+    switch (status) {
+      case 'sent': return 'Pedido enviado';
+      case 'accepted': return 'Pedido aceptado';
+      case 'rejected': return 'Pedido rechazado';
+      case 'in_progress': return 'En preparación';
+      case 'ready': return 'Listo para entregar';
+      case 'delivered': return 'Pedido entregado';
+      case 'closed': return 'Pedido cerrado';
+      default: return 'Tu pedido';
+    }
+  }
+
+  private detailFor(status: OrderStatus | undefined): string {
+    switch (status) {
+      case 'sent': return 'Esperando que el mozo lo confirme.';
+      case 'accepted': return 'El mozo lo confirmó y lo derivó a cocina/bar.';
+      case 'rejected': return 'El mozo te pidió que lo revises.';
+      case 'in_progress': return 'Cocina y bar están preparando tus productos.';
+      case 'ready': return 'Tu pedido está listo, el mozo lo va a llevar a la mesa.';
+      case 'delivered': return 'Disfrutalo. Cuando termines, podés pedir la cuenta.';
+      default: return '';
+    }
+  }
+
   private async loadDraft(): Promise<void> {
     this.isLoading.set(true);
     await this.feedback.openModal();
@@ -150,7 +185,9 @@ export class ClientOrderPage implements ViewWillEnter {
         this.draft.set(null);
         return;
       }
-      const result = await this.orderService.getActiveDraft(sessionId);
+      // Trae cualquier order activo (draft o posterior). El modo read-only se
+      // resuelve en isReadOnly() según status.
+      const result = await this.orderService.getActiveOrderForSession(sessionId);
       this.draft.set(result.success ? result.order : null);
     } finally {
       await this.feedback.closeModal();
@@ -162,6 +199,8 @@ export class ClientOrderPage implements ViewWillEnter {
     const order = this.draft();
     const sessionId = order?.dining_session_id ?? (await this.resolveSessionId());
     if (!sessionId) return;
+    // Acá usamos getActiveDraft adrede: refresh sólo aplica a draft (cambios de qty),
+    // los estados posteriores son read-only y no se refrescan localmente.
     const result = await this.orderService.getActiveDraft(sessionId);
     this.draft.set(result.success ? result.order : null);
   }

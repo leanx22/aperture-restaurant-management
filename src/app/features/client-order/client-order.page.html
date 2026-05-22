@@ -1,15 +1,18 @@
 <ion-content [fullscreen]="true">
   <div class="order-scene app-safe-top">
     <div class="order-header px-4 pt-6">
-      <app-brand-back-header backRoute="/cliente/menu" backAriaLabel="Volver al menú"></app-brand-back-header>
+      <app-brand-back-header [backRoute]="backRoute()" [backAriaLabel]="isReadOnly() ? 'Volver a inicio' : 'Volver al menú'"></app-brand-back-header>
 
       <header class="text-center mb-1">
         <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
-          Mi pedido
+          {{ isReadOnly() ? statusLabel() : 'Mi pedido' }}
         </p>
         <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
-          Tu mesa
+          {{ isReadOnly() ? 'Tu mesa' : 'Tu mesa' }}
         </h1>
+        @if (isReadOnly()) {
+          <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">{{ statusDetail() }}</p>
+        }
       </header>
     </div>
 
@@ -48,14 +51,21 @@
               </div>
 
               <div class="order-item__bottom">
-                <app-qty-stepper
-                  size="md"
-                  [qty]="item.qty"
-                  [productName]="item.product?.name ?? ''"
-                  [loading]="updatingItemId() === item.id"
-                  (add)="onIncrement(item)"
-                  (remove)="onDecrement(item)"
-                ></app-qty-stepper>
+                @if (!isReadOnly()) {
+                  <app-qty-stepper
+                    size="md"
+                    [qty]="item.qty"
+                    [productName]="item.product?.name ?? ''"
+                    [loading]="updatingItemId() === item.id"
+                    (add)="onIncrement(item)"
+                    (remove)="onDecrement(item)"
+                  ></app-qty-stepper>
+                } @else {
+                  <span
+                    class="inline-flex items-center justify-center min-w-[2.75rem] h-9 px-2.5 rounded-[9999px] text-[0.95rem] font-extrabold tabular-nums bg-[rgba(var(--app-primary-rgb),0.14)] text-[color:var(--app-primary)]"
+                    [attr.aria-label]="'Cantidad: ' + item.qty"
+                  >x{{ item.qty }}</span>
+                }
                 <span class="order-item__subtotal tabular-nums">{{ formatPrice(subtotalFor(item)) }}</span>
               </div>
             </div>
@@ -76,14 +86,28 @@
           <span class="order-summary__value order-summary__value--total tabular-nums">{{ formatPrice(totalAmount()) }}</span>
         </div>
 
-        <app-primary-button
-          expand="block"
-          [disabled]="isEmpty() || isSending()"
-          (click)="onSendPressed()"
-        >
-          <ion-icon name="paper-plane-outline" slot="start" aria-hidden="true"></ion-icon>
-          Enviar al mozo
-        </app-primary-button>
+        @if (isReadOnly()) {
+          <div
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-[0.9rem] border bg-[rgba(var(--app-primary-rgb),0.12)] border-[rgba(var(--app-primary-rgb),0.22)]"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="w-3 h-3 rounded-[9999px] bg-[color:var(--app-primary)] animate-pulse shrink-0" aria-hidden="true"></span>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <p class="m-0 text-[0.92rem] font-extrabold tracking-tight text-[color:var(--app-text)]">{{ statusLabel() }}</p>
+              <p class="m-0 text-[0.82rem] leading-snug text-[color:var(--app-text-muted)]">{{ statusDetail() }}</p>
+            </div>
+          </div>
+        } @else {
+          <app-primary-button
+            expand="block"
+            [disabled]="isEmpty() || isSending()"
+            (click)="onSendPressed()"
+          >
+            <ion-icon name="paper-plane-outline" slot="start" aria-hidden="true"></ion-icon>
+            Enviar al mozo
+          </app-primary-button>
+        }
       </div>
     }
   </div>
