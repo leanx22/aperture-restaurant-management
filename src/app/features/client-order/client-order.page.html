@@ -52,6 +52,7 @@
                   size="md"
                   [qty]="item.qty"
                   [productName]="item.product?.name ?? ''"
+                  [loading]="updatingItemId() === item.id"
                   (add)="onIncrement(item)"
                   (remove)="onDecrement(item)"
                 ></app-qty-stepper>

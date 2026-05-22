@@ -41,6 +41,7 @@ export class ClientOrderPage implements ViewWillEnter {
   protected draft = signal<Order | null>(null);
   protected isConfirmOpen = signal(false);
   protected isSending = signal(false);
+  protected updatingItemId = signal<string | null>(null);
 
   protected items = computed(() => this.draft()?.items ?? []);
   protected isEmpty = computed(() => this.items().length === 0);
@@ -61,21 +62,33 @@ export class ClientOrderPage implements ViewWillEnter {
   }
 
   protected async onIncrement(item: OrderItem): Promise<void> {
-    const result = await this.orderService.addItem(item.order_id, item.product_id, 1);
-    if (!result.success) {
-      await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
-      return;
+    if (this.updatingItemId() !== null) return;
+    this.updatingItemId.set(item.id);
+    try {
+      const result = await this.orderService.addItem(item.order_id, item.product_id, 1);
+      if (!result.success) {
+        await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+        return;
+      }
+      await this.refreshDraft();
+    } finally {
+      this.updatingItemId.set(null);
     }
-    await this.refreshDraft();
   }
 
   protected async onDecrement(item: OrderItem): Promise<void> {
-    const result = await this.orderService.updateItemQty(item.id, item.qty - 1);
-    if (!result.success) {
-      await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
-      return;
+    if (this.updatingItemId() !== null) return;
+    this.updatingItemId.set(item.id);
+    try {
+      const result = await this.orderService.updateItemQty(item.id, item.qty - 1);
+      if (!result.success) {
+        await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+        return;
+      }
+      await this.refreshDraft();
+    } finally {
+      this.updatingItemId.set(null);
     }
-    await this.refreshDraft();
   }
 
   protected onSendPressed(): void {

@@ -97,3 +97,37 @@
 .qty-stepper[disabled] {
   opacity: 0.55;
 }
+
+.qty-stepper__spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: white;
+  animation: qty-stepper-spin 700ms linear infinite;
+}
+
+.qty-stepper--sm .qty-stepper__spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-width: 2px;
+}
+
+.qty-stepper--md .qty-stepper__spinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-width: 2px;
+}
+
+.qty-stepper__spinner--inline {
+  // Mismo ancho que el contador para que no salte el layout.
+  min-width: 1.2rem;
+}
+
+.qty-stepper--md .qty-stepper__spinner--inline {
+  min-width: 1.6rem;
+}
+
+@keyframes qty-stepper-spin {
+  to { transform: rotate(360deg); }
+}

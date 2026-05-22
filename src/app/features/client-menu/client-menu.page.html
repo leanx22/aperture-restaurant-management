@@ -91,6 +91,7 @@
                 size="sm"
                 [qty]="qtyOf(product.id)"
                 [productName]="product.name"
+                [loading]="updatingProductId() === product.id"
                 (add)="onAddProduct(product.id)"
                 (remove)="onRemoveProduct(product.id)"
               ></app-qty-stepper>

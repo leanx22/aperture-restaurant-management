@@ -74,6 +74,9 @@ export class ClientMenuPage implements ViewWillEnter {
   // Draft persistido en DB. Se hidrata en ionViewWillEnter junto al menú.
   protected draft = signal<Order | null>(null);
 
+  // product_id que tiene un call al backend en vuelo. Drive del spinner inline en el stepper.
+  protected updatingProductId = signal<number | null>(null);
+
   // qty por product_id derivada del draft.
   protected cartQtyByProduct = computed<Record<number, number>>(() => {
     const order = this.draft();
@@ -143,27 +146,39 @@ export class ClientMenuPage implements ViewWillEnter {
   }
 
   protected async onAddProduct(productId: number): Promise<void> {
-    const order = await this.ensureDraft();
-    if (!order) return;
-    const result = await this.orderService.addItem(order.id, productId, 1);
-    if (!result.success) {
-      await this.feedback.notifyError('No pudimos agregar el producto. Probá de nuevo.');
-      return;
+    if (this.updatingProductId() !== null) return;
+    this.updatingProductId.set(productId);
+    try {
+      const order = await this.ensureDraft();
+      if (!order) return;
+      const result = await this.orderService.addItem(order.id, productId, 1);
+      if (!result.success) {
+        await this.feedback.notifyError('No pudimos agregar el producto. Probá de nuevo.');
+        return;
+      }
+      await this.refreshDraft();
+    } finally {
+      this.updatingProductId.set(null);
     }
-    await this.refreshDraft();
   }
 
   protected async onRemoveProduct(productId: number): Promise<void> {
+    if (this.updatingProductId() !== null) return;
     const order = this.draft();
     if (!order) return;
     const item = order.items.find(i => i.product_id === productId);
     if (!item) return;
-    const result = await this.orderService.updateItemQty(item.id, item.qty - 1);
-    if (!result.success) {
-      await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
-      return;
+    this.updatingProductId.set(productId);
+    try {
+      const result = await this.orderService.updateItemQty(item.id, item.qty - 1);
+      if (!result.success) {
+        await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+        return;
+      }
+      await this.refreshDraft();
+    } finally {
+      this.updatingProductId.set(null);
     }
-    await this.refreshDraft();
   }
 
   protected onViewOrder(): void {
