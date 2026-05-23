@@ -132,6 +132,14 @@ export const routes: Routes = [
       {
         path: 'pedido',
         loadComponent: () => import('./features/client-order/client-order.page').then(m => m.ClientOrderPage)
+      },
+      {
+        path: 'hub',
+        loadComponent: () => import('./features/client-hub/client-hub.page').then(m => m.ClientHubPage)
+      },
+      {
+        path: 'juegos',
+        loadComponent: () => import('./features/client-games/client-games.page').then(m => m.ClientGamesPage)
       }
     ]
   },

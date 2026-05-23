@@ -161,6 +161,12 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
 
     const statusResult = await this.orderService.getActiveOrderStatusForSession(sessionId);
     const status = statusResult.success ? statusResult.status : null;
+    // PDF P14: una vez confirmado el pedido, el rescan ofrece elegir entre ver
+    // el estado del pedido y acceder a los juegos. Los estados intermedios
+    // (sent, rejected) o post-entrega siguen yendo directo a la vista de pedido.
+    if (status === "accepted" || status === "in_progress" || status === "ready") {
+      return "/cliente/hub";
+    }
     if (status && status !== "draft") return "/cliente/pedido";
     return "/cliente/menu";
   }

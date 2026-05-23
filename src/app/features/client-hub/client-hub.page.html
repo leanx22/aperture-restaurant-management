@@ -1,0 +1,37 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="hub-scene app-safe-top">
+    <div class="hub-header px-4 pt-6">
+      <app-brand-back-header backRoute="/cliente" backAriaLabel="Volver a inicio"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          En tu mesa
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          ¿Qué querés hacer?
+        </h1>
+        <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+          Tu pedido ya fue confirmado. Mientras lo preparan, podés revisarlo o ganar un descuento.
+        </p>
+      </header>
+    </div>
+
+    <div class="hub-grid">
+      <app-action-tile
+        title="Ver mi pedido"
+        icon="reader-outline"
+        subtitle="Mirá el estado actual y los productos que pediste."
+        (pressed)="onPedidoPressed()"
+      ></app-action-tile>
+
+      <app-action-tile
+        title="Jugar para ganar descuento"
+        icon="game-controller-outline"
+        [subtitle]="canPlay() ? '10%, 15% o 20% off ganando en el primer intento.' : 'Solo disponible para clientes registrados.'"
+        [subtitleIcon]="canPlay() ? null : 'lock-closed-outline'"
+        [disabled]="!canPlay()"
+        (pressed)="onJuegosPressed()"
+      ></app-action-tile>
+    </div>
+  </div>
+</ion-content>
