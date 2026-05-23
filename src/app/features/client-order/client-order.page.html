@@ -1,4 +1,4 @@
-<ion-content [fullscreen]="true">
+<ion-content [scrollY]="false" [fullscreen]="true">
   <div class="order-scene app-safe-top">
     <div class="order-header px-4 pt-6">
       <app-brand-back-header [backRoute]="backRoute()" [backAriaLabel]="isReadOnly() ? 'Volver a inicio' : 'Volver al menú'"></app-brand-back-header>
@@ -27,9 +27,9 @@
         <p class="order-empty__text">Volvé al menú para empezar a sumar productos.</p>
       </div>
     } @else {
-      <ul class="order-list" role="list">
+      <ul class="order-list snap-y snap-mandatory" role="list">
         @for (item of items(); track item.id) {
-          <li class="order-item" role="listitem">
+          <li class="order-item snap-start snap-always last:snap-end" role="listitem">
             <div class="order-item__photo">
               @if (item.product && item.product.imageUrls.length > 0) {
                 <img [src]="item.product.imageUrls[0]" [alt]="item.product?.name ?? 'Producto'" />
