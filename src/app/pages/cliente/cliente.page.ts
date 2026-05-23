@@ -137,12 +137,19 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       return;
     }
 
-    this.hasConfirmedSeating = true;
-
     // Si ya hay un pedido enviado (o más adelante aceptado/en preparación), el rescan
     // lleva a la vista de estado en lugar del menú. PDF P12: "El cliente vuelve a
     // escanear el código QR de la mesa y podrá acceder al estado de su pedido".
-    const destination = await this.resolveScanDestination();
+    // Mantenemos el spinner global tapando la pantalla durante el lookup para evitar
+    // que se renderice la card "Estás en tu mesa" como intermitencia visual.
+    await this.feedback.openModal();
+    let destination: string;
+    try {
+      destination = await this.resolveScanDestination();
+    } finally {
+      await this.feedback.closeModal();
+    }
+
     await this.feedback.notifySucess("Estás en tu mesa.");
     this.router.navigateByUrl(destination);
   }
