@@ -113,10 +113,12 @@
 .qty-stepper__spinner--inline {
   // Mismo ancho que el contador para que no salte el layout.
   min-width: 1.2rem;
+  min-height: 1.2rem;
 }
 
 .qty-stepper--md .qty-stepper__spinner--inline {
   min-width: 1.6rem;
+  min-height: 1.6rem;
 }
 
 @keyframes qty-stepper-spin {

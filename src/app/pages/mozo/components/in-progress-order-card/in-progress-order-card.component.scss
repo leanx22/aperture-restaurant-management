@@ -1,0 +1,72 @@
+:host { display: block; }
+
+.ip-card {
+  display: flex; flex-direction: column; gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(var(--app-primary-rgb), 0.18);
+  border-radius: 1.1rem;
+  background: var(--app-surface, #fff);
+  box-shadow: 0 12px 28px -22px rgba(20, 35, 50, 0.45);
+}
+
+.ip-card__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+}
+
+.ip-card__table {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 1rem; font-weight: 800; color: var(--app-text);
+
+  ion-icon { font-size: 1.1rem; color: var(--app-primary); }
+}
+
+.ip-card__elapsed {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.78rem; font-weight: 700; color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+.ip-card__sectors {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+}
+
+.ip-card__chip {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.78rem; font-weight: 700;
+  background: rgba(var(--app-text-muted-rgb, 100, 116, 139), 0.14);
+  color: var(--app-text);
+
+  ion-icon { font-size: 0.95rem; }
+
+  &[data-status='pending'] {
+    background: rgba(var(--app-primary-rgb), 0.12);
+    color: var(--app-primary);
+  }
+
+  &[data-status='in_progress'] {
+    background: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+  }
+
+  &[data-status='ready'] {
+    background: rgba(34, 197, 94, 0.18);
+    color: #15803d;
+  }
+}
+
+.ip-card__foot {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(20, 35, 50, 0.12);
+}
+
+.ip-card__items {
+  font-size: 0.88rem; font-weight: 600; color: var(--app-text-muted);
+}
+
+.ip-card__total {
+  font-size: 1.25rem; font-weight: 900; color: var(--app-primary);
+  letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}

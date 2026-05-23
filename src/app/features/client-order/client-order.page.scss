@@ -61,7 +61,7 @@
 .order-item {
   display: grid;
   grid-template-columns: 5rem 1fr;
-  gap: 0.85rem;
+  gap: 1.5rem;
   padding: 0.65rem;
   height: var(--order-card-h, 6.5rem);
   flex-shrink: 0;
@@ -72,11 +72,11 @@
 
 .order-item__photo {
   position: relative;
-  width: 5rem;
-  height: 5rem;
-  border-radius: 0.85rem;
+  width: 6rem;
+  height: 100%;
+  border-radius: .85rem;
   overflow: hidden;
-  background: rgba(var(--app-primary-rgb), 0.08);
+  background: rgba(var(--app-primary-rgb), .08);
 }
 
 .order-item__photo img {
@@ -119,8 +119,9 @@
 .order-item__meta {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: .5rem;
   flex-wrap: wrap;
+  justify-content: space-between;
 }
 
 .order-item__chip {
@@ -151,7 +152,7 @@
 }
 
 .order-item__subtotal {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 900;
   color: var(--app-primary);
 }

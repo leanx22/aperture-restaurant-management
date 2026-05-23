@@ -1,0 +1,150 @@
+<ion-content
+  [scrollY]="false"
+  [fullscreen]="true"
+>
+  <div class="detail-scene app-safe-top">
+    <div class="detail-header px-4 pt-3 pb-2">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold">
+            Pedido entrante
+          </p>
+          <h2 class="detail-title">Mesa {{ tableLabel() }}</h2>
+          @if (order()) {
+          <p class="detail-subtitle">
+            {{ items().length }} {{ items().length === 1 ? 'producto' : 'productos' }}
+          </p>
+          }
+        </div>
+        <button
+          type="button"
+          class="detail-close"
+          (click)="close.emit()"
+          [disabled]="isActing()"
+          aria-label="Cerrar"
+        >
+          <ion-icon
+            name="close-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+    <p class="text-center my-6 app-text-muted">Cargando detalle…</p>
+    } @else if (order()) {
+    <ng-template
+      #itemTpl
+      let-item
+    >
+      <li
+        class="detail-item"
+        role="listitem"
+      >
+        <div class="detail-item__photo">
+          @if (item.product && item.product.imageUrls.length > 0) {
+          <img
+            [src]="item.product.imageUrls[0]"
+            [alt]="item.product?.name ?? 'Producto'"
+          />
+          } @else {
+          <div
+            class="detail-item__photo-ph"
+            aria-hidden="true"
+          >
+            <ion-icon name="restaurant-outline"></ion-icon>
+          </div>
+          }
+        </div>
+
+        <div class="detail-item__body">
+          <div class="detail-item__top">
+            <h3 class="detail-item__name">{{ item.product?.name ?? 'Producto' }}</h3>
+            <div class="detail-item__meta flex">
+              <span class="detail-unit">{{ formatPrice(item.unit_price_snapshot) }} c/u</span>
+              <span class="detail-chip ml-auto">
+                <ion-icon
+                  name="time-outline"
+                  aria-hidden="true"
+                ></ion-icon>
+                {{ formatTime(item.elaboration_time_snapshot) }}
+              </span>
+            </div>
+          </div>
+          <div class="detail-item__bottom">
+            <span class="detail-qty">x{{ item.qty }}</span>
+            <span class="detail-subtotal">{{ formatPrice(subtotal(item.qty, item.unit_price_snapshot)) }}</span>
+          </div>
+        </div>
+      </li>
+    </ng-template>
+
+    <ul
+      class="detail-list"
+      role="list"
+    >
+      @if (kitchenItems().length > 0) {
+      <li
+        class="flex items-center gap-1.5 px-1 pt-2 pb-0.5 first:pt-0 text-[0.78rem] font-extrabold uppercase tracking-[0.08em] text-[color:var(--app-primary)] shrink-0"
+        role="presentation"
+      >
+        <ion-icon
+          name="restaurant-outline"
+          aria-hidden="true"
+          class="text-[1rem]"
+        ></ion-icon>
+        <span>Cocina</span>
+        <span class="ml-auto text-[0.75rem] font-bold tracking-normal normal-case text-[color:var(--app-text-muted)]">{{ kitchenItems().length }} {{ kitchenItems().length === 1 ? 'producto' : 'productos' }}</span>
+      </li>
+      @for (item of kitchenItems(); track item.id) {
+      <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item }"></ng-container>
+      }
+      }
+      @if (barItems().length > 0) {
+      <li
+        class="flex items-center gap-1.5 px-1 pt-2 pb-0.5 first:pt-0 text-[0.78rem] font-extrabold uppercase tracking-[0.08em] text-[color:var(--app-primary)] shrink-0"
+        role="presentation"
+      >
+        <ion-icon
+          name="wine-outline"
+          aria-hidden="true"
+          class="text-[1rem]"
+        ></ion-icon>
+        <span>Bar</span>
+        <span class="ml-auto text-[0.75rem] font-bold tracking-normal normal-case text-[color:var(--app-text-muted)]">{{ barItems().length }} {{ barItems().length === 1 ? 'producto' : 'productos' }}</span>
+      </li>
+      @for (item of barItems(); track item.id) {
+      <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item }"></ng-container>
+      }
+      }
+    </ul>
+
+    <div class="detail-summary">
+      <div class="detail-row">
+        <span class="detail-label">
+          Tiempo estimado
+        </span>
+        <span class="detail-value">{{ formatTime(order()!.estimated_minutes) }}</span>
+      </div>
+      <div class="detail-row detail-row--total">
+        <span class="detail-label">Total</span>
+        <span class="detail-value detail-value--total tabular-nums">{{ formatPrice(order()!.total_amount) }}</span>
+      </div>
+
+      <div class="detail-actions">
+        <app-secondary-button
+          expand="block"
+          [disabled]="isActing()"
+          (click)="reject.emit()"
+        >Rechazar</app-secondary-button>
+        <app-primary-button
+          expand="block"
+          [disabled]="isActing()"
+          (click)="accept.emit()"
+        >Aceptar y derivar</app-primary-button>
+      </div>
+    </div>
+    }
+  </div>
+</ion-content>

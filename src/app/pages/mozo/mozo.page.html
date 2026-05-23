@@ -1,3 +1,152 @@
-<ion-content [fullscreen]="true">
-  <app-actions-grid [visibleActions]="mozoActions"></app-actions-grid>
+<ion-content
+  [scrollY]="false"
+  [fullscreen]="true"
+>
+  <div class="mozo-scene app-safe-top">
+    <div class="mozo-header px-4 pt-4">
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <img
+          src="assets/images/Aperture_Laboratories.png"
+          alt="Aperture Laboratories"
+          class="mozo-brand-logo"
+        />
+        <app-secondary-button
+          (click)="onLogoutPressed()"
+          expand="block"
+        >Cerrar sesión</app-secondary-button>
+      </div>
+
+      <header class="text-center mb-2">
+        <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold">
+          Tablero · Mozo
+        </p>
+      </header>
+
+      <ion-segment
+        class="mozo-segment"
+        [value]="segment"
+        (ionChange)="onSegmentChanged($any($event).detail.value)"
+      >
+        <ion-segment-button value="pending">
+          <ion-label>Pendientes ({{ pendingOrders.length }})</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="in_progress">
+          <ion-label>En curso ({{ inProgressOrders.length }})</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      @if (!isLoading) {
+      <div class="mozo-stats">
+        <button
+          type="button"
+          class="mozo-stats__refresh"
+          (click)="onRefreshPressed()"
+          [disabled]="isRefreshing"
+          aria-label="Actualizar"
+        >
+          <ion-icon
+            name="refresh-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </button>
+      </div>
+      }
+    </div>
+
+    @if (isLoading) {
+    <!-- spinner global cubre la pantalla -->
+    } @else if (segment === 'pending') {
+      @if (pendingOrders.length === 0) {
+      <div class="empty-state">
+        <div class="aperture-card__icon aperture-card__icon--accent">
+          <ion-icon
+            name="restaurant-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </div>
+        <p class="empty-state__title">No hay pedidos pendientes</p>
+        <p class="empty-state__text">Cuando un cliente envíe un pedido va a aparecer acá.</p>
+        <button
+          type="button"
+          class="empty-state__refresh"
+          (click)="onRefreshPressed()"
+        >
+          <ion-icon
+            name="refresh-outline"
+            aria-hidden="true"
+          ></ion-icon>
+          Actualizar
+        </button>
+      </div>
+      } @else {
+      <ul
+        class="orders-list"
+        role="list"
+      >
+        @for (card of pendingOrders; track card.id) {
+        <li role="listitem">
+          <app-incoming-order-card
+            [order]="card"
+            [isProcessing]="processingId === card.id"
+            (pressed)="onOrderPressed(card)"
+          ></app-incoming-order-card>
+        </li>
+        }
+      </ul>
+      }
+    } @else {
+      @if (inProgressOrders.length === 0) {
+      <div class="empty-state">
+        <div class="aperture-card__icon aperture-card__icon--accent">
+          <ion-icon
+            name="restaurant-outline"
+            aria-hidden="true"
+          ></ion-icon>
+        </div>
+        <p class="empty-state__title">No tenés pedidos en curso</p>
+        <p class="empty-state__text">Las mesas que aceptes van a aparecer acá hasta que cocina y bar terminen.</p>
+        <button
+          type="button"
+          class="empty-state__refresh"
+          (click)="onRefreshPressed()"
+        >
+          <ion-icon
+            name="refresh-outline"
+            aria-hidden="true"
+          ></ion-icon>
+          Actualizar
+        </button>
+      </div>
+      } @else {
+      <ul
+        class="orders-list"
+        role="list"
+      >
+        @for (card of inProgressOrders; track card.id) {
+        <li role="listitem">
+          <app-in-progress-order-card [order]="card"></app-in-progress-order-card>
+        </li>
+        }
+      </ul>
+      }
+    }
+  </div>
+
+  <ion-modal
+    [isOpen]="isDetailOpen"
+    [backdropDismiss]="!isActing"
+    (didDismiss)="onCloseDetail()"
+  >
+    <ng-template>
+      <app-order-detail-modal
+        [tableLabel]="detailTableLabel"
+        [order]="detailOrder"
+        [isLoading]="isLoadingDetail"
+        [isActing]="isActing"
+        (close)="onCloseDetail()"
+        (accept)="onAcceptPressed()"
+        (reject)="onRejectPressed()"
+      ></app-order-detail-modal>
+    </ng-template>
+  </ion-modal>
 </ion-content>

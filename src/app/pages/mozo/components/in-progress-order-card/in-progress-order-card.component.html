@@ -1,0 +1,32 @@
+<article class="ip-card">
+  <header class="ip-card__head">
+    <span class="ip-card__table">
+      <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+      Mesa {{ order.tableLabel }}
+    </span>
+    <span class="ip-card__elapsed">
+      <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+      {{ order.elapsedLabel }}
+    </span>
+  </header>
+
+  <div class="ip-card__sectors">
+    @if (order.kitchen) {
+      <span class="ip-card__chip" [attr.data-status]="order.kitchen">
+        <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+        Cocina · {{ sectorLabel(order.kitchen) }}
+      </span>
+    }
+    @if (order.bar) {
+      <span class="ip-card__chip" [attr.data-status]="order.bar">
+        <ion-icon name="wine-outline" aria-hidden="true"></ion-icon>
+        Bar · {{ sectorLabel(order.bar) }}
+      </span>
+    }
+  </div>
+
+  <footer class="ip-card__foot">
+    <span class="ip-card__items">{{ order.itemCountLabel }}</span>
+    <span class="ip-card__total">{{ order.totalLabel }}</span>
+  </footer>
+</article>

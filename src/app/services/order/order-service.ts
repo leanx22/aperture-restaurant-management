@@ -12,6 +12,8 @@ export type OrderStatus =
   | 'delivered'
   | 'closed';
 
+export type SectorStatus = 'pending' | 'in_progress' | 'ready' | null;
+
 export interface OrderItem {
   id: string;
   order_id: string;
@@ -29,7 +31,33 @@ export interface Order {
   total_amount: number;
   estimated_minutes: number;
   sent_at: string | null;
+  accepted_by: string | null;
+  accepted_at: string | null;
+  kitchen_status: SectorStatus;
+  bar_status: SectorStatus;
   items: OrderItem[];
+}
+
+export interface PendingOrderSummary {
+  id: string;
+  dining_session_id: string;
+  table_id: number | null;
+  total_amount: number;
+  estimated_minutes: number;
+  sent_at: string | null;
+  item_count: number;
+}
+
+export interface InProgressOrderSummary {
+  id: string;
+  dining_session_id: string;
+  table_id: number | null;
+  status: OrderStatus;
+  total_amount: number;
+  accepted_at: string | null;
+  kitchen_status: SectorStatus;
+  bar_status: SectorStatus;
+  item_count: number;
 }
 
 @Injectable({
@@ -78,7 +106,7 @@ export class OrderService {
   async getActiveDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
       .eq('dining_session_id', sessionId)
       .eq('status', 'draft')
       .maybeSingle();
@@ -210,7 +238,7 @@ export class OrderService {
   async getActiveOrderForSession(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
       .eq('dining_session_id', sessionId)
       .neq('status', 'closed')
       .order('created_at', { ascending: false })
@@ -269,6 +297,177 @@ export class OrderService {
     if (update.error) return { success: false, error: update.error.message };
     if (!update.data || update.data.length === 0) {
       return { success: false, error: 'El pedido ya fue enviado o no se puede modificar.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Lista de pedidos pendientes para el mozo (status='sent'). Incluye table_id
+   * desde dining_sessions y un count de items para la card del tablero.
+   * Ordenados por sent_at asc para atender primero los más viejos.
+   */
+  async getPendingOrders(): Promise<{ success: boolean; data: PendingOrderSummary[] }> {
+    const q = await this.supabase
+      .from('orders')
+      .select(`
+        id, dining_session_id, total_amount, estimated_minutes, sent_at,
+        dining_sessions:dining_session_id ( table_id ),
+        order_items ( id )
+      `)
+      .eq('status', 'sent')
+      .order('sent_at', { ascending: true });
+
+    if (q.error || !q.data) return { success: false, data: [] };
+
+    const data: PendingOrderSummary[] = q.data.map((row: any) => ({
+      id: row.id,
+      dining_session_id: row.dining_session_id,
+      table_id: row.dining_sessions?.table_id ?? null,
+      total_amount: Number(row.total_amount ?? 0),
+      estimated_minutes: row.estimated_minutes ?? 0,
+      sent_at: row.sent_at,
+      item_count: Array.isArray(row.order_items) ? row.order_items.length : 0,
+    }));
+
+    return { success: true, data };
+  }
+
+  /**
+   * Lista de pedidos en curso (accepted/in_progress/ready) que aceptó este mozo.
+   * Usado por el segmento "En curso" del tablero del mozo para seguir las mesas
+   * que tomó hasta que se entreguen (P18). Trae kitchen_status / bar_status para
+   * que la card muestre el avance por sector.
+   */
+  async getInProgressOrdersForWaiter(
+    waiterId: string,
+  ): Promise<{ success: boolean; data: InProgressOrderSummary[] }> {
+    const q = await this.supabase
+      .from('orders')
+      .select(`
+        id, dining_session_id, status, total_amount, accepted_at, kitchen_status, bar_status,
+        dining_sessions:dining_session_id ( table_id ),
+        order_items ( id )
+      `)
+      .eq('accepted_by', waiterId)
+      .in('status', ['accepted', 'in_progress', 'ready'])
+      .order('accepted_at', { ascending: true });
+
+    if (q.error || !q.data) return { success: false, data: [] };
+
+    const data: InProgressOrderSummary[] = q.data.map((row: any) => ({
+      id: row.id,
+      dining_session_id: row.dining_session_id,
+      table_id: row.dining_sessions?.table_id ?? null,
+      status: row.status as OrderStatus,
+      total_amount: Number(row.total_amount ?? 0),
+      accepted_at: row.accepted_at,
+      kitchen_status: row.kitchen_status ?? null,
+      bar_status: row.bar_status ?? null,
+      item_count: Array.isArray(row.order_items) ? row.order_items.length : 0,
+    }));
+
+    return { success: true, data };
+  }
+
+  /**
+   * Trae una order específica con items hidratados. Usado por el mozo para
+   * mostrar el detalle antes de aceptar/rechazar.
+   */
+  async getOrderById(orderId: string): Promise<{ success: boolean; order: Order | null }> {
+    const orderQ = await this.supabase
+      .from('orders')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .eq('id', orderId)
+      .maybeSingle();
+
+    if (orderQ.error) return { success: false, order: null };
+    if (!orderQ.data) return { success: true, order: null };
+
+    const order = orderQ.data as Omit<Order, 'items'>;
+
+    const itemsQ = await this.supabase
+      .from('order_items')
+      .select(`
+        id, order_id, product_id, qty, unit_price_snapshot, elaboration_time_snapshot,
+        products:product_id (
+          id, name, description, price, elaboration_time, type,
+          product_images(image_path)
+        )
+      `)
+      .eq('order_id', order.id)
+      .order('created_at', { ascending: true });
+
+    if (itemsQ.error || !itemsQ.data) return { success: false, order: null };
+
+    const items: OrderItem[] = itemsQ.data.map((row: any) => ({
+      id: row.id,
+      order_id: row.order_id,
+      product_id: row.product_id,
+      qty: row.qty,
+      unit_price_snapshot: row.unit_price_snapshot,
+      elaboration_time_snapshot: row.elaboration_time_snapshot,
+      product: row.products ? this.hydrateProduct(row.products) : undefined,
+    }));
+
+    return { success: true, order: { ...order, items } };
+  }
+
+  /**
+   * Mozo acepta una order pendiente: status 'sent' → 'accepted'. El trigger SQL
+   * derive_sector_status_on_accept calcula kitchen_status/bar_status y los
+   * triggers notify_order_accepted_* disparan pushes condicionales a cocina y bar.
+   * El filtro por status='sent' protege contra carreras (otro mozo ya la tomó).
+   */
+  async acceptOrder(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'accepted' })
+      .eq('id', orderId)
+      .eq('status', 'sent')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido ya fue procesado por otro mozo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Mozo rechaza una order pendiente: status 'sent' → 'rejected'. El trigger SQL
+   * notify_order_rejected dispara push al cliente para que revise el pedido.
+   */
+  async rejectOrder(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'rejected' })
+      .eq('id', orderId)
+      .eq('status', 'sent')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido ya fue procesado por otro mozo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Cliente revierte un pedido rechazado a 'draft' para corregirlo. La policy
+   * orders_owner_update_draft_or_rejected admite esta transición; los items
+   * vuelven a ser editables porque order_items_owner_all exige status='draft'.
+   */
+  async revertRejectedToDraft(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'draft', sent_at: null })
+      .eq('id', orderId)
+      .eq('status', 'rejected')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'No pudimos reabrir el pedido. Refrescá y probá de nuevo.' };
     }
     return { success: true };
   }

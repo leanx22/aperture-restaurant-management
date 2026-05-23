@@ -1,0 +1,87 @@
+.mozo-scene {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background:
+    radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
+    radial-gradient(circle at right top, rgba(154, 144, 255, 0.18), transparent 30%),
+    linear-gradient(180deg, #ddeaf4 0%, #cfdfec 100%);
+}
+
+.mozo-header { flex-shrink: 0; }
+
+.mozo-brand-logo { height: clamp(2.2rem, 7vw, 2.6rem); width: auto; }
+
+.mozo-segment {
+  margin: 0.25rem 0 0.5rem;
+  --background: rgba(var(--app-primary-rgb), 0.08);
+  border-radius: 999px;
+}
+
+.mozo-stats {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.mozo-stats__refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 0.85rem;
+  background: rgba(var(--app-primary-rgb), 0.12);
+  color: var(--app-primary);
+  font-size: 1.2rem;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.5; }
+}
+
+.orders-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.25rem 1rem calc(1rem + env(safe-area-inset-bottom, 0));
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0));
+  text-align: center;
+}
+
+.empty-state__icon { font-size: 4.5rem; color: var(--app-text-muted); margin-bottom: 0.5rem; }
+.empty-state__title { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--app-text); }
+.empty-state__text { margin: 0; max-width: 32ch; font-size: 0.95rem; color: var(--app-text-muted); }
+
+.empty-state__refresh {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid rgba(var(--app-primary-rgb), 0.25);
+  border-radius: 999px;
+  background: rgba(var(--app-primary-rgb), 0.08);
+  color: var(--app-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
