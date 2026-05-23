@@ -43,6 +43,8 @@ export class OrderService {
   /**
    * Recupera el draft activo de la sesión, o crea uno si no existe.
    * Idempotente: gracias al UNIQUE INDEX one_draft_per_session, solo hay uno por sesión.
+   * Si dos clientes intentan crear en paralelo, el segundo cae con 23505 (unique_violation)
+   * y reintenta el SELECT para devolver el que ganó la carrera.
    */
   async getOrCreateDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const existing = await this.getActiveDraft(sessionId);
@@ -55,7 +57,14 @@ export class OrderService {
       .select('id')
       .single();
 
-    if (insert.error || !insert.data) {
+    if (insert.error) {
+      if (insert.error.code === '23505') {
+        // Otro flow ya creó el draft entre nuestro SELECT y este INSERT — lo traemos.
+        return this.getActiveDraft(sessionId);
+      }
+      return { success: false, order: null };
+    }
+    if (!insert.data) {
       return { success: false, order: null };
     }
 
@@ -170,6 +179,27 @@ export class OrderService {
       .eq('id', itemId);
 
     return { success: !update.error };
+  }
+
+  /**
+   * Versión liviana de getActiveOrderForSession para cuando solo necesitamos
+   * decidir routing/estado sin renderizar la pantalla del pedido. Evita el
+   * round-trip de items + join a products + URLs públicas de storage.
+   */
+  async getActiveOrderStatusForSession(
+    sessionId: string,
+  ): Promise<{ success: boolean; status: OrderStatus | null }> {
+    const orderQ = await this.supabase
+      .from('orders')
+      .select('status')
+      .eq('dining_session_id', sessionId)
+      .neq('status', 'closed')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (orderQ.error) return { success: false, status: null };
+    return { success: true, status: orderQ.data?.status ?? null };
   }
 
   /**

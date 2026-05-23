@@ -79,7 +79,7 @@
             <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
             Tiempo estimado
           </span>
-          <span class="order-summary__value">~{{ estimatedMinutes() }} min</span>
+          <span class="order-summary__value">{{ formatTime(estimatedMinutes()) }}</span>
         </div>
         <div class="order-summary__row order-summary__row--total">
           <span class="order-summary__label">Total</span>
@@ -126,7 +126,7 @@
         <h2 class="order-confirm-modal__title">¿Enviamos el pedido al mozo?</h2>
         <p class="order-confirm-modal__text">
           {{ items().length }} {{ items().length === 1 ? 'producto' : 'productos' }} ·
-          Total {{ formatPrice(totalAmount()) }} · Listo en ~{{ estimatedMinutes() }} min.
+          Total {{ formatPrice(totalAmount()) }} · Listo en {{ formatTime(estimatedMinutes()) }}.
         </p>
 
         <div class="order-confirm-modal__actions">

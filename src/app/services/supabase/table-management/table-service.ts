@@ -51,9 +51,10 @@ export class TableService {
 
     if (error) {
       // Limpieza condicional: solo borramos lo que efectivamente se subió en este request.
-      try {
-        await this.supaStorageService.deleteImages([uploadedFilePath], bucketName);
-      } catch {
+      // deleteImages devuelve { data, error } sin lanzar, hay que chequear .error explícitamente
+      // para no quedar con fotos huérfanas si la limpieza falló silenciosamente.
+      const cleanup = await this.supaStorageService.deleteImages([uploadedFilePath], bucketName);
+      if (cleanup.error) {
         return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };
       }
       return { success: false, data: error.message };

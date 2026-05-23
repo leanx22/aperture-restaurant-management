@@ -159,9 +159,9 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     const sessionId = sessionResult.success ? sessionResult.data?.id : null;
     if (!sessionId) return "/cliente/menu";
 
-    const orderResult = await this.orderService.getActiveOrderForSession(sessionId);
-    const order = orderResult.success ? orderResult.order : null;
-    if (order && order.status !== "draft") return "/cliente/pedido";
+    const statusResult = await this.orderService.getActiveOrderStatusForSession(sessionId);
+    const status = statusResult.success ? statusResult.status : null;
+    if (status && status !== "draft") return "/cliente/pedido";
     return "/cliente/menu";
   }
 
