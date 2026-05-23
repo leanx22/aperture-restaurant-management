@@ -1,4 +1,10 @@
-<button type="button" class="action-tile" (click)="pressed.emit()">
+<button
+  type="button"
+  class="action-tile"
+  [class.is-disabled]="disabled"
+  [disabled]="disabled"
+  (click)="onPress()"
+>
   <span class="action-tile__marker" aria-hidden="true"></span>
 
   <span class="action-tile__icon-wrap" aria-hidden="true">
@@ -6,4 +12,13 @@
   </span>
 
   <span class="action-tile__title">{{ title }}</span>
+
+  @if (subtitle) {
+    <span class="action-tile__subtitle">
+      @if (subtitleIcon) {
+        <ion-icon [name]="subtitleIcon" aria-hidden="true"></ion-icon>
+      }
+      {{ subtitle }}
+    </span>
+  }
 </button>
