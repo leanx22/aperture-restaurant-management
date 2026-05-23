@@ -27,7 +27,7 @@
         <p class="order-empty__text">Volvé al menú para empezar a sumar productos.</p>
       </div>
     } @else {
-      <ul class="order-list snap-y snap-mandatory" role="list">
+      <ul #listEl class="order-list snap-y snap-mandatory" role="list">
         @for (item of items(); track item.id) {
           <li class="order-item snap-start snap-always last:snap-end" role="listitem">
             <div class="order-item__photo">

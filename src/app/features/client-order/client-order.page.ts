@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
@@ -13,6 +13,9 @@ import { DiningSessionService } from 'src/app/services/dining-session/dining-ses
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { QtyStepperComponent } from '../client-menu/components/qty-stepper/qty-stepper.component';
+
+const CARDS_PER_VIEW = 3;
+const CARD_GAP_PX = 12;
 
 @Component({
   selector: 'app-client-order',
@@ -58,8 +61,30 @@ export class ClientOrderPage implements ViewWillEnter {
   protected statusLabel = computed(() => this.labelFor(this.draft()?.status));
   protected statusDetail = computed(() => this.detailFor(this.draft()?.status));
 
+  private listRef = viewChild<ElementRef<HTMLUListElement>>('listEl');
+
   constructor() {
     addIcons({ bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline });
+    effect((onCleanup) => {
+      const ref = this.listRef();
+      if (!ref) return;
+      const el = ref.nativeElement;
+      const observer = new ResizeObserver(() => this.updateCardHeight(el));
+      observer.observe(el);
+      this.updateCardHeight(el);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  private updateCardHeight(el: HTMLElement): void {
+    const h = el.clientHeight;
+    if (h <= 0) return;
+    const style = getComputedStyle(el);
+    const pt = parseFloat(style.paddingTop) || 0;
+    const pb = parseFloat(style.paddingBottom) || 0;
+    const usable = h - pt - pb;
+    const cardH = Math.floor((usable - (CARDS_PER_VIEW - 1) * CARD_GAP_PX) / CARDS_PER_VIEW);
+    if (cardH > 0) el.style.setProperty('--order-card-h', `${cardH}px`);
   }
 
   async ionViewWillEnter() {
