@@ -73,11 +73,25 @@ export class OrderService {
    * Idempotente: gracias al UNIQUE INDEX one_draft_per_session, solo hay uno por sesión.
    * Si dos clientes intentan crear en paralelo, el segundo cae con 23505 (unique_violation)
    * y reintenta el SELECT para devolver el que ganó la carrera.
+   *
+   * Si hay una order no-cerrada en otro estado (sent/accepted/.../rejected), no
+   * creamos un draft fantasma — devolvemos error para que el caller redirija al
+   * usuario al pedido activo. Reabrir un rejected pasa por revertRejectedToDraft.
    */
-  async getOrCreateDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
-    const existing = await this.getActiveDraft(sessionId);
-    if (!existing.success) return { success: false, order: null };
-    if (existing.order) return existing;
+  async getOrCreateDraft(sessionId: string): Promise<{ success: boolean; order: Order | null; error?: string }> {
+    const active = await this.getActiveOrderStatusForSession(sessionId);
+    if (!active.success) return { success: false, order: null };
+
+    if (active.status === 'draft') {
+      return this.getActiveDraft(sessionId);
+    }
+    if (active.status) {
+      return {
+        success: false,
+        order: null,
+        error: 'Ya tenés un pedido activo en esta mesa. Revisalo desde tu mesa.',
+      };
+    }
 
     const insert = await this.supabase
       .from('orders')
