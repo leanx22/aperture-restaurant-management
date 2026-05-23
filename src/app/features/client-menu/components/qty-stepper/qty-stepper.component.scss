@@ -73,15 +73,6 @@
   transition: transform 120ms ease;
 }
 
-.qty-stepper__btn--minus {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.qty-stepper__btn--plus {
-  background: white;
-  color: var(--app-primary);
-}
-
 .qty-stepper__btn:active:not([disabled]),
 .qty-stepper--add:active:not([disabled]) {
   transform: scale(0.85);
@@ -129,5 +120,7 @@
 }
 
 @keyframes qty-stepper-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
