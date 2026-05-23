@@ -224,15 +224,22 @@ export class OrderService {
 
   /**
    * Pasa el draft a 'sent'. El trigger SQL notify_order_sent dispara la push a mozos.
+   * El .eq('status','draft') previene re-envíos: si el order ya está en sent (race con
+   * otro tab o doble tap) el UPDATE matchea 0 filas y reportamos error en vez de
+   * fingir éxito.
    */
   async sendOrder(orderId: string): Promise<{ success: boolean; error?: string }> {
     const update = await this.supabase
       .from('orders')
       .update({ status: 'sent', sent_at: new Date().toISOString() })
       .eq('id', orderId)
-      .eq('status', 'draft');
+      .eq('status', 'draft')
+      .select('id');
 
     if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido ya fue enviado o no se puede modificar.' };
+    }
     return { success: true };
   }
 

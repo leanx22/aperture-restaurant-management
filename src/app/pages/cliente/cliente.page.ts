@@ -11,7 +11,6 @@ import {
 import { addIcons } from "ionicons";
 import {
   alertCircleOutline,
-  checkmarkCircleOutline,
   qrCodeOutline,
   refreshOutline,
   restaurantOutline,
@@ -64,7 +63,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected isLoading = true;
   protected isRefreshing = false;
   protected activeEntry: WaitlistEntry | null = null;
-  protected hasConfirmedSeating = false;
   protected isUserWaitingLogoutModalOpen = false;
   protected isProcessingLogout = false;
 
@@ -73,7 +71,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   constructor() {
     addIcons({
       alertCircleOutline,
-      checkmarkCircleOutline,
       qrCodeOutline,
       refreshOutline,
       restaurantOutline,
@@ -82,7 +79,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   async ionViewWillEnter() {
-    this.hasConfirmedSeating = false;
     await this.loadActiveEntry();
 
     // Si llega o se toca una push relacionada con la lista de espera, refrescamos
@@ -167,10 +163,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     const order = orderResult.success ? orderResult.order : null;
     if (order && order.status !== "draft") return "/cliente/pedido";
     return "/cliente/menu";
-  }
-
-  protected onVerMenuPressed(): void {
-    this.router.navigateByUrl("/cliente/menu");
   }
 
   protected async onLogoutPressed(): Promise<void> {

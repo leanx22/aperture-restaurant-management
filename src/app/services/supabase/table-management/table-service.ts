@@ -24,36 +24,38 @@ export class TableService {
   private supabase = inject(SUPABASE_CLIENT);
   private supaStorageService = inject(SupaStorageService);
   private productsTableName = "tables"
-  private uploadedFilePath = "";
 
   async createNewTable(request: TableCreateRequest, bucketName: string, photoFileName: string): Promise<{ success: boolean; data: Table | string }> {
+    // Local al request: el servicio es singleton (providedIn: 'root') y dos altas
+    // concurrentes con un campo de instancia se pisarían el path.
+    let uploadedFilePath = "";
+
     try {
       const fileName = `${photoFileName}_${Date.now()}`;
       const uploadResponse = await this.supaStorageService.uploadImage(bucketName, request.photo, fileName);
-      this.uploadedFilePath = uploadResponse.path;
-
+      uploadedFilePath = uploadResponse.path;
     } catch (error) {
-      try {
-        await this.supaStorageService.deleteImages([this.uploadedFilePath], bucketName);
-        return { success: false, data: "Error al intentar subir la foto" };
-      } catch (deleteError) {
-        return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };
-      }
+      return { success: false, data: "Error al intentar subir la foto" };
     }
 
     const tableToInsert: Table = {
       ...request,
-      photo: this.uploadedFilePath
+      photo: uploadedFilePath
     };
-
 
     const { data, error } = await this.supabase
       .from(this.productsTableName)
-      .insert([tableToInsert]) // Supabase espera un array de objetos
+      .insert([tableToInsert])
       .select()
       .single();
 
     if (error) {
+      // Limpieza condicional: solo borramos lo que efectivamente se subió en este request.
+      try {
+        await this.supaStorageService.deleteImages([uploadedFilePath], bucketName);
+      } catch {
+        return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };
+      }
       return { success: false, data: error.message };
     }
 
@@ -121,7 +123,7 @@ export class TableService {
    * @param type Tipo de mesa buscada.
    * @returns Lista con todas las mesas que cumplan los requisitos, ordenadas por capacidad.
    */
-  async findAvilableTable(party_size: number, type: TableType): Promise<Table[]> {
+  async findAvailableTable(party_size: number, type: TableType): Promise<Table[]> {
     const { data, error } = await this.supabase
       .from(this.productsTableName)
       .select('*')
