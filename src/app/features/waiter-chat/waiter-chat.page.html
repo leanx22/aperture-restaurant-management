@@ -1,0 +1,58 @@
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header backRoute="/cliente"></app-brand-back-header>
+    </div>
+    
+    <!-- Wrapper limits the height to the remaining screen space reliably -->
+    <div class="flex-1 relative w-full min-h-0 mt-2">
+      <section
+        class="absolute inset-0 m-auto w-full max-w-[42rem] rounded-[1.75rem] app-surface-raised flex flex-col overflow-hidden"
+      >
+        <div class="w-full flex justify-center p-5 pb-4 shrink-0 relative z-10 bg-inherit shadow-[0_4px_10px_-4px_rgba(0,0,0,0.05)]">
+          <ion-segment
+            mode="ios"
+            class="bg-[var(--app-surface)] rounded-[1.25rem] p-1 shadow-sm w-full max-w-[400px]"
+            [value]="selectedTab()"
+            (ionChange)="onTabChange($event)"
+          >
+            <ion-segment-button value="solicitudes">
+              <ion-label>Solicitudes</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="chats">
+              <ion-label>Chats</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="cerrados">
+              <ion-label>Cerrados</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+        </div>
+
+        <div class="flex-1 relative w-full bg-[var(--app-surface-raised)]">
+          <ion-content class="absolute inset-0 bg-transparent" style="--background: transparent;">
+            <div class="px-5 pb-5 pt-2 min-h-full flex flex-col">
+              @if (selectedTab() === 'solicitudes') {
+                <app-chat-requests-list 
+                  [requests]="filteredRequests()" 
+                  (action)="handleRequestAction($event)"
+                  class="flex-1 flex flex-col min-h-0 block"
+                ></app-chat-requests-list>
+              }
+            </div>
+
+            <ion-infinite-scroll (ionInfinite)="onIonInfinite($event)">
+              <ion-infinite-scroll-content
+                loadingSpinner="bubbles"
+                loadingText="Cargando más solicitudes..."
+              ></ion-infinite-scroll-content>
+            </ion-infinite-scroll>
+          </ion-content>
+        </div>
+      </section>
+    </div>
+  </app-auth-shell>
+</ion-content>

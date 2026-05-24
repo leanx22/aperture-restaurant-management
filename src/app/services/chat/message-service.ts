@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { Message, MessageSendPayload } from "src/app/shared/types/chat/message";
+import { MessageDB, MessageCreatePayload } from "src/app/shared/types/chat/message";
 import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
 
 @Injectable({
@@ -8,48 +8,42 @@ import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
 export class MessageService {
   private readonly supabase = inject(SUPABASE_CLIENT);
 
-  public async sendMessage(payload: MessageSendPayload) {
+  /**
+   * Crea e inserta el mensaje en la base de datos.
+   * @param payload Datos necesarios para la operación.
+   * @returns El mensaje creado en la base de datos.
+   * @throws Error de supabase al realizar INSERT o si no puede obtener el mensaje creado.
+   */
+  public async sendMessage(payload: MessageCreatePayload): Promise<MessageDB> {
     const { data, error } = await this.supabase
       .from("chat_messages")
       .insert(payload)
       .select()
       .single();
 
-    if (error || !data) throw new Error("No se pudo enviar el mensaje.");
+    if(error){
+      console.error("Error en el INSERT del mensaje en supabase");
+      console.error('message:', error.message);
+      console.error('code:', error.code);
+      console.error('details:', error.details);
+      console.error('hint:', error.hint);
+      throw new Error("No se pudo enviar el mensaje.");
+    }
+
+    if (!data){
+      console.warn("Se realizó el INSERT del mensaje, pero no se pudo obtener los datos para el retorno.");
+      throw new Error("Mensaje enviado. Pero no se pudo obtener los datos.");
+    }
     return data;
   }
 
-  public async getMessages(conversationId: string): Promise<Message[]> {
+  public async getMessages(request_id: string): Promise<MessageDB[]> {
     const { data, error } = await this.supabase
       .from("chat_messages")
       .select()
-      .eq("conversation_id", conversationId);
+      .eq("request_id", request_id);
 
     if (error) throw new Error("No se pudo obtener los mensajes.");
     return data || [];
   }
-
-  public listenMessages(
-    conversationId: string,
-    callback: (payload: any) => void,
-  ) {
-    const channel = this.supabase
-      .channel(`room_${conversationId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "chat_messages",
-          filter: `conversation_id=eq.${conversationId}`,
-        },
-        (payload) => {
-          callback(payload);
-        },
-      )
-      .subscribe();
-
-    return channel;
-  }
-  //public async markAsRead(messageId: string) {}
 }

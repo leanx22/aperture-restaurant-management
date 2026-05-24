@@ -1,11 +1,10 @@
-export interface MessageSendPayload {
-  conversation_id: string;
-  content: string;
-  sender_type: string;
-  sender_id: string;
+export type MessageDB = {
+  id: string,
+  created_at: string,
+  sender_id: string,
+  content: string,
+  request_id: string,
+  sender_type: 'mozo' | 'cliente',
 }
 
-export interface Message extends MessageSendPayload {
-  id: string;
-  created_at: string;
-}
+export type MessageCreatePayload = Omit<MessageDB, 'id' | 'created_at'>;

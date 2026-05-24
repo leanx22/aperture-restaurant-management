@@ -9,7 +9,8 @@ import { ConsultasComponent } from "./consultas/consultas.component";
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
-
+import { DiningSession } from 'src/app/services/dining-session/SessionTypes';
+import { Session } from '@supabase/supabase-js';
 @Component({
   selector: 'app-client-chat',
   templateUrl: './client-chat.page.html',
@@ -36,6 +37,9 @@ export class ClientChatPage implements OnInit {
   hasActiveConversation = signal<boolean>(false);
   isLoading = signal<boolean>(true);
 
+  current_dining_session: DiningSession | undefined;
+  current_session: Session | null = null;
+
   constructor() { }
 
   ngOnInit() {}
@@ -43,14 +47,15 @@ export class ClientChatPage implements OnInit {
   async ionViewWillEnter(){
     this.isLoading.set(true);
     try {
-      const session = await this.authService.getSession();
-      if(!session) throw new Error("No hay una sesión de usuario activa!");
+      this.current_session = await this.authService.getSession();
+      if(!this.current_session) throw new Error("No hay una sesión de usuario activa!");
       
       const role = await this.authService.getUserRole();
       if(role !== "cliente" && role !== "invitado") throw new Error("¡Esto es solo para clientes!");
       
-      const current_dining_session = await this.diningService.getClientActiveSession(session.user.id);
-      await this.updateStatus(current_dining_session.id);
+      this.current_dining_session = await this.diningService.getClientActiveSession(this.current_session.user.id);
+      
+      await this.updateStatus(this.current_dining_session.id);
     } catch(error: any) {
       this.feedbackService.notifyError(error.message);
     } finally {
@@ -59,36 +64,36 @@ export class ClientChatPage implements OnInit {
   }
 
   async updateStatus(dining_session_id: string){
-    const waitingAcceptance = await this.chatFacade.isWaitingRequestAcceptance(dining_session_id);
-    this.isWaitingForWaiterResponse.set(waitingAcceptance);
+    const hasPendingRequests = await this.chatFacade.hasAPendingRequest(dining_session_id);
+    this.isWaitingForWaiterResponse.set(hasPendingRequests);
 
-    const activeRequests = await this.chatFacade.getRequestFromSession(dining_session_id);
-    
-    let hasActive = false;
-    for (const request of activeRequests) {
-      const isConvActive = await this.chatFacade.hasActiveConversation(request.id);
-      if (isConvActive) {
-        hasActive = true;
-        break;
-      }
-    }
-    
-    this.hasActiveConversation.set(hasActive);
+    const hasActiveRequests = await this.chatFacade.hasActiveRequest(dining_session_id);
+    this.hasActiveConversation.set(hasActiveRequests);
   }
 
   async onNewRequest(message: string){
-    this.feedbackService.openModal();
-    const user = await this.authService.getUser();
-    if(!user){
-      console.error("Esto no tendria que pasar nunca. ¡Estás intentando crear una consulta al mozo sin estar logueado!");
-      this.feedbackService.closeModal();
-      return;
-    }
     
+    if(!this.current_session) throw new Error("Se necesita una sesión activa para enviar la solicitud de chat!");
+    
+    const user = this.current_session.user;
+    if(!user) throw new Error ("Esto no tendria que pasar nunca. ¡Estás intentando crear una consulta al mozo sin estar logueado!");
+
+    if(!this.current_dining_session) throw new Error("Se necesita tener una dining_session activa para enviar la solicitud de chat");
+
+    this.feedbackService.openModal();
+
     try{
-      const client_dining_session = await this.diningService.getClientActiveSession(user.id);
-      await this.chatFacade.createChatRequest(client_dining_session.id, message);
-      await this.updateStatus(client_dining_session.id);
+      const newRequest = await this.chatFacade.createChatRequest({
+        dining_session_id: this.current_dining_session.id,
+        main_message: message
+      });
+      await this.chatFacade.sendMessage({
+        content: message,
+        sender_id: user.id,
+        request_id: newRequest.id,
+        sender_type: 'cliente'
+      })
+      await this.updateStatus(this.current_dining_session.id);
     }catch(error: any){
       this.feedbackService.notifyError(error.message);
     }finally{

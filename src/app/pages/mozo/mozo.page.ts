@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { IonContent } from '@ionic/angular/standalone';
 import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-grid/actions-grid.component';
+import { addIcons } from 'ionicons';
+import { chatbubbleEllipsesOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-mozo',
@@ -11,9 +13,16 @@ import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-gri
 })
 export class MozoPage implements OnInit {
   protected readonly mozoActions: HomeAction[] = [
-    ];
+    {
+      title:"Consulta de clientes",
+      icon:"chatbubble-ellipses-outline",
+      urlRedirect:"/mozo/consultas"
+    }
+  ];
   
-  constructor() { }
+  constructor() {
+    addIcons({ chatbubbleEllipsesOutline })
+  }
 
   ngOnInit() {
   }
