@@ -2,6 +2,7 @@ import { inject, Injectable } from "@angular/core";
 import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
 import { NewWaitlistEntryPayload, WaitlistEntry } from "./WaitlistTypes";
 import { SessionOrquestator } from "../session-orquestator/session-orquestator";
+import { DiningSessionService } from "../dining-session/dining-session-service";
 
 @Injectable({
   providedIn: "root",
@@ -10,6 +11,7 @@ export class WaitlistService {
   private supabase = inject(SUPABASE_CLIENT);
   private tableName = "waitlist_entries";
   private orquestator = inject(SessionOrquestator);
+  private diningSessionService = inject(DiningSessionService);
 
   /**
    * Suma un cliente registrado o un invitado a la lista de espera del local.
@@ -122,15 +124,19 @@ export class WaitlistService {
 
   /**
    * Asigna una mesa disponible a una entrada de la lista de espera.
-   * Estrategia (Opción B):
+   * Orden de operaciones (importante para evitar pushes prematuras):
    *   1. UPDATE condicional sobre tables: solo cambia a 'waiting' si seguía en 'available'.
-   *      El UPDATE conditional es atómico a nivel row, por lo que si dos metres intentan
-   *      asignar la misma mesa al mismo tiempo, exactamente uno gana.
-   *   2. UPDATE de la entrada de la lista: pasa a 'assigned' y guarda mesa + timestamp.
-   *   3. INSERT en dining_sessions con la información del sujeto. waiter_id se deja
-   *      en null y se llena cuando el mozo tome la mesa, igual que en session-orquestator.
-   * Si una etapa posterior falla, intenta rollback best-effort para no dejar la mesa
-   * marcada con sesión iniciada sin sesión asociada.
+   *      Atómico a nivel row, garantiza que dos metres no asignen la misma mesa.
+   *   2. SELECT (sin escritura) de client_id/guest_id de la entrada. No dispara
+   *      ningún trigger, sólo lee el sujeto que va a sentarse.
+   *   3. INSERT en dining_sessions vía orquestator. Si esto falla, no llegamos
+   *      al UPDATE de la entrada y por lo tanto el trigger notify_waitlist_assigned
+   *      no se dispara: el cliente NO recibe una push falsa de "tu mesa está lista".
+   *   4. UPDATE condicional de la entrada a 'assigned'. Recién acá se dispara la
+   *      push, cuando la sesión ya existe.
+   *
+   * Cualquier falla en pasos 2-4 hace rollback best-effort de lo creado hasta el
+   * momento (release mesa, hard-delete sesión).
    */
   async assignTable(
     entryId: string,
@@ -140,8 +146,7 @@ export class WaitlistService {
     data: { sessionId: string } | null;
     message: string | null;
   }> {
-    // 'waiting' alinea con la convencion de session-orquestator: mesa con sesion iniciada,
-    // esperando atencion del mozo. No es 'occupied' para no generar dos convenciones paralelas.
+    // Paso 1: claim atómico de la mesa.
     const claim = await this.supabase
       .from("tables")
       .update({ table_state_type: "waiting" })
@@ -161,6 +166,43 @@ export class WaitlistService {
       };
     }
 
+    // Paso 2: lookup de la entrada sin escribir (no dispara push).
+    const entryLookup = await this.supabase
+      .from(this.tableName)
+      .select("client_id, guest_id")
+      .eq("id", entryId)
+      .eq("status", "waiting")
+      .maybeSingle();
+
+    if (entryLookup.error || !entryLookup.data) {
+      await this.releaseTable(tableId);
+      return {
+        success: false,
+        data: null,
+        message: "La entrada ya no está en espera.",
+      };
+    }
+
+    // Paso 3: crear la sesión. Si falla, rollback de la mesa y salimos sin push.
+    let sessionId: string;
+    try {
+      sessionId = await this.orquestator.startNewSession({
+        table_id: tableId,
+        client_id: entryLookup.data.client_id,
+        guest_id: entryLookup.data.guest_id,
+      });
+    } catch (error: any) {
+      await this.releaseTable(tableId);
+      return {
+        success: false,
+        data: null,
+        message: error.message ?? "No se pudo crear la sesión.",
+      };
+    }
+
+    // Paso 4: finalizar la entrada como assigned. El UPDATE condicional protege
+    // contra una cancelación del cliente entre el lookup y este punto. La push
+    // notify_waitlist_assigned se dispara recién acá, con la sesión ya creada.
     const closeEntry = await this.supabase
       .from(this.tableName)
       .update({
@@ -170,10 +212,16 @@ export class WaitlistService {
       })
       .eq("id", entryId)
       .eq("status", "waiting")
-      .select("client_id, guest_id")
+      .select("id")
       .maybeSingle();
 
     if (closeEntry.error || !closeEntry.data) {
+      // La entrada fue cancelada entre el lookup y ahora. Tiramos la sesión
+      // recién creada y liberamos la mesa para no dejar estado huérfano.
+      const cleanup = await this.diningSessionService.hardDeleteSession(sessionId);
+      if (!cleanup.success) {
+        console.error("[WaitlistService.assignTable] No se pudo limpiar la sesión huérfana", { sessionId });
+      }
       await this.releaseTable(tableId);
       return {
         success: false,
@@ -182,27 +230,11 @@ export class WaitlistService {
       };
     }
 
-    try {
-      const sessionId = await this.orquestator.startNewSession({
-        table_id: tableId,
-        client_id: closeEntry.data.client_id,
-        guest_id: closeEntry.data.guest_id,
-      });
-
-      return {
-        success: true,
-        data: { sessionId },
-        message: null,
-      };
-    } catch (error: any) {
-      await this.releaseTable(tableId);
-      await this.reopenEntry(entryId);
-      return {
-        success: false,
-        data: null,
-        message: error.message ?? "No se pudo crear la sesión.",
-      };
-    }
+    return {
+      success: true,
+      data: { sessionId },
+      message: null,
+    };
   }
 
   private async releaseTable(tableId: number) {
@@ -210,16 +242,5 @@ export class WaitlistService {
       .from("tables")
       .update({ table_state_type: "available" })
       .eq("id", tableId);
-  }
-
-  private async reopenEntry(entryId: string) {
-    await this.supabase
-      .from(this.tableName)
-      .update({
-        status: "waiting",
-        assigned_table_id: null,
-        assigned_at: null,
-      })
-      .eq("id", entryId);
   }
 }
