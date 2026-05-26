@@ -1,28 +1,37 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { IonContent, IonIcon, IonModal, IonSegment, IonSegmentButton, IonLabel, ViewWillEnter } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonSegment, IonSegmentButton, IonLabel, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refreshOutline, restaurantOutline } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { NotificationService } from 'src/app/services/notifications/notification-service';
-import { InProgressOrderSummary, Order, OrderService, PendingOrderSummary, SectorStatus } from 'src/app/services/order/order-service';
+import {
+  InProgressOrderSummary,
+  OrderItemBrief,
+  OrderService,
+  PendingOrderSummary,
+  SectorStatus,
+} from 'src/app/services/order/order-service';
 import { SoundService } from 'src/app/services/sound/sound-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 
 import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
+import { RefreshIconButtonComponent } from 'src/app/shared/ui/refresh-icon-button/refresh-icon-button.component';
 
 import {
   IncomingOrderCardComponent,
   IncomingOrderCardModel,
+  IncomingOrderCardSector,
 } from './components/incoming-order-card/incoming-order-card.component';
 import {
   InProgressOrderCardComponent,
   InProgressOrderCardModel,
+  InProgressOrderCardSector,
+  SectorChipKey,
 } from './components/in-progress-order-card/in-progress-order-card.component';
-import { OrderDetailModalComponent } from './components/order-detail-modal/order-detail-modal.component';
 
 type MozoSegment = 'pending' | 'in_progress';
 
@@ -35,14 +44,13 @@ type MozoSegment = 'pending' | 'in_progress';
     CommonModule,
     IonContent,
     IonIcon,
-    IonModal,
     IonSegment,
     IonSegmentButton,
     IonLabel,
     IncomingOrderCardComponent,
     InProgressOrderCardComponent,
-    OrderDetailModalComponent,
     SecondaryButtonComponent,
+    RefreshIconButtonComponent,
   ],
 })
 export class MozoPage implements ViewWillEnter, OnDestroy {
@@ -59,14 +67,8 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
   protected inProgressOrders: InProgressOrderCardModel[] = [];
   protected processingId: string | null = null;
   protected segment: MozoSegment = 'pending';
+  protected currentIndex = 0;
 
-  protected isDetailOpen = false;
-  protected detailOrder: Order | null = null;
-  protected detailTableLabel = '';
-  protected isLoadingDetail = false;
-  protected isActing = false;
-
-  private rawById = new Map<string, PendingOrderSummary>();
   private notificationSub: Subscription | null = null;
   private currentUserId: string | null = null;
 
@@ -81,6 +83,7 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
   }
 
   async ionViewWillEnter() {
+    await this.feedback.openModal();
     const session = await this.auth.getSession();
     this.currentUserId = session?.user?.id ?? null;
 
@@ -94,22 +97,38 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
         this.loadPending();
       }
     });
+
+    await this.feedback.closeModal();
   }
 
   ngOnDestroy(): void {
     this.notificationSub?.unsubscribe();
   }
 
+  protected get visibleCount(): number {
+    return this.segment === 'pending' ? this.pendingOrders.length : this.inProgressOrders.length;
+  }
+
+  protected onScroll(event: Event): void {
+    const container = event.target as HTMLElement;
+    const slideHeight = container.clientHeight;
+    if (slideHeight === 0) return;
+    this.currentIndex = Math.round(container.scrollTop / slideHeight);
+  }
+
   protected async onRefreshPressed(): Promise<void> {
     if (this.isRefreshing) return;
+    await this.feedback.openModal();
     this.isRefreshing = true;
     await (this.segment === 'pending' ? this.loadPending() : this.loadInProgress());
     this.isRefreshing = false;
+    await this.feedback.closeModal();
   }
 
   protected onSegmentChanged(value: string | number | undefined): void {
     if (value === 'pending' || value === 'in_progress') {
       this.segment = value;
+      this.currentIndex = 0;
     }
   }
 
@@ -126,62 +145,22 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     }
   }
 
-  protected async onOrderPressed(card: IncomingOrderCardModel): Promise<void> {
-    const raw = this.rawById.get(card.id);
-    if (!raw) return;
+  protected async onAcceptPressed(orderId: string): Promise<void> {
+    if (this.processingId) return;
 
-    this.detailTableLabel = raw.table_id?.toString() ?? '?';
-    this.isDetailOpen = true;
-    this.isLoadingDetail = true;
-    this.detailOrder = null;
+    const card = this.pendingOrders.find((c) => c.id === orderId);
+    if (!card) return;
 
-    const result = await this.orderService.getOrderById(card.id);
-    this.isLoadingDetail = false;
+    const kitchenCount = card.sectors.find((s) => s.label === 'Cocina')?.items.length ?? 0;
+    const barCount = card.sectors.find((s) => s.label === 'Bar')?.items.length ?? 0;
+    const tableLabel = card.tableLabel;
 
-    if (!result.success || !result.order) {
-      await this.feedback.notifyError('No pudimos cargar el detalle del pedido.');
-      this.isDetailOpen = false;
-      return;
-    }
-
-    if (result.order.status !== 'sent') {
-      // Otra sesión del mozo (u otro mozo) ya tomó el pedido entre el listado
-      // y el tap. Cerramos el modal y refrescamos para que el listado quede
-      // consistente.
-      await this.feedback.notifyError('Otro mozo ya procesó este pedido.');
-      this.isDetailOpen = false;
-      await this.loadPending();
-      return;
-    }
-
-    this.detailOrder = result.order;
-  }
-
-  protected onCloseDetail(): void {
-    if (this.isActing) return;
-    this.isDetailOpen = false;
-    this.detailOrder = null;
-    this.detailTableLabel = '';
-  }
-
-  protected async onAcceptPressed(): Promise<void> {
-    const order = this.detailOrder;
-    if (!order || this.isActing) return;
-
-    // Calculamos los sectores antes de aceptar para reflejarlos en el toast.
-    // Mantiene paridad con derive_sector_status_on_accept (dish/dessert -> cocina, drink -> bar).
-    const kitchenCount = order.items.filter((i) => i.product?.type === 'dish' || i.product?.type === 'dessert').length;
-    const barCount = order.items.filter((i) => i.product?.type === 'drink').length;
-    const tableLabel = this.detailTableLabel;
-
-    this.isActing = true;
-    this.processingId = order.id;
+    this.processingId = orderId;
     await this.feedback.openModal();
 
-    const result = await this.orderService.acceptOrder(order.id);
+    const result = await this.orderService.acceptOrder(orderId);
 
     await this.feedback.closeModal();
-    this.isActing = false;
     this.processingId = null;
 
     if (!result.success) {
@@ -190,12 +169,34 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     }
 
     await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} derivado a ${this.formatSectors(kitchenCount, barCount)}.`);
-    this.isDetailOpen = false;
-    this.detailOrder = null;
-    this.detailTableLabel = '';
-    // El pedido sale de "pendientes" y entra en "en curso", así que refrescamos
-    // ambos listados para que el mozo lo vea en la pestaña en curso al cambiar.
+    // El pedido sale de "pendientes" y entra en "en curso"; refrescamos ambos
+    // listados para que el mozo lo vea al cambiar de tab.
     await Promise.all([this.loadPending(), this.loadInProgress()]);
+  }
+
+  protected async onRejectPressed(orderId: string): Promise<void> {
+    if (this.processingId) return;
+
+    const card = this.pendingOrders.find((c) => c.id === orderId);
+    if (!card) return;
+
+    const tableLabel = card.tableLabel;
+
+    this.processingId = orderId;
+    await this.feedback.openModal();
+
+    const result = await this.orderService.rejectOrder(orderId);
+
+    await this.feedback.closeModal();
+    this.processingId = null;
+
+    if (!result.success) {
+      await this.feedback.notifyError(result.error ?? 'No pudimos rechazar el pedido.');
+      return;
+    }
+
+    await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} devuelto al cliente.`);
+    await this.loadPending();
   }
 
   private formatSectors(kitchenCount: number, barCount: number): string {
@@ -205,62 +206,19 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     return parts.length > 0 ? parts.join(' y ') : 'los sectores';
   }
 
-  protected async onRejectPressed(): Promise<void> {
-    const order = this.detailOrder;
-    if (!order || this.isActing) return;
-
-    this.isActing = true;
-    this.processingId = order.id;
-    await this.feedback.openModal();
-
-    const result = await this.orderService.rejectOrder(order.id);
-
-    await this.feedback.closeModal();
-    this.isActing = false;
-    this.processingId = null;
-
-    if (!result.success) {
-      await this.feedback.notifyError(result.error ?? 'No pudimos rechazar el pedido.');
-      return;
-    }
-
-    await this.feedback.notifySucess(`Pedido de mesa ${this.detailTableLabel} devuelto al cliente.`);
-    this.isDetailOpen = false;
-    this.detailOrder = null;
-    this.detailTableLabel = '';
-    await this.loadPending();
-  }
-
-  private formatPrice(value: number): string {
-    return this.priceFmt.format(value);
-  }
-
-  private formatTime(minutes: number): string {
-    if (!minutes || minutes <= 0) return 'A la vista';
-    if (minutes < 60) return `${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
-  }
-
   private async loadPending(): Promise<void> {
     this.isLoading = true;
-    await this.feedback.openModal();
-
     try {
       const result = await this.orderService.getPendingOrders();
       if (!result.success) {
         this.pendingOrders = [];
-        this.rawById.clear();
         await this.feedback.notifyError('No pudimos cargar los pedidos pendientes.');
         return;
       }
-
       const now = Date.now();
-      this.rawById = new Map(result.data.map((o) => [o.id, o]));
-      this.pendingOrders = result.data.map((o) => this.toCardModel(o, now));
+      this.pendingOrders = result.data.map((o) => this.toIncomingCardModel(o, now));
+      this.currentIndex = Math.min(this.currentIndex, Math.max(this.visibleCount - 1, 0));
     } finally {
-      await this.feedback.closeModal();
       this.isLoading = false;
     }
   }
@@ -277,18 +235,20 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     }
     const now = Date.now();
     this.inProgressOrders = result.data.map((o) => this.toInProgressCardModel(o, now));
+    this.currentIndex = Math.min(this.currentIndex, Math.max(this.visibleCount - 1, 0));
   }
 
-  private toCardModel(o: PendingOrderSummary, now: number): IncomingOrderCardModel {
+  private toIncomingCardModel(o: PendingOrderSummary, now: number): IncomingOrderCardModel {
     const sentMs = o.sent_at ? new Date(o.sent_at).getTime() : now;
     const minutes = Math.max(0, Math.round((now - sentMs) / 60000));
     return {
       id: o.id,
       tableLabel: o.table_id?.toString() ?? '?',
-      totalLabel: this.formatPrice(o.total_amount),
-      estimatedLabel: this.formatTime(o.estimated_minutes),
-      itemCountLabel: `${o.item_count} ${o.item_count === 1 ? 'producto' : 'productos'}`,
-      waitingLabel: this.formatWaitingLabel(minutes),
+      tablePhotoUrl: o.table_photo_url,
+      sentAtLabel: this.formatElapsedLabel(minutes, o.sent_at),
+      estimatedTimeLabel: this.formatTime(o.estimated_minutes),
+      totalLabel: this.priceFmt.format(o.total_amount),
+      sectors: this.groupItemsForIncoming(o.items),
     };
   }
 
@@ -298,33 +258,107 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     return {
       id: o.id,
       tableLabel: o.table_id?.toString() ?? '?',
-      totalLabel: this.formatPrice(o.total_amount),
-      itemCountLabel: `${o.item_count} ${o.item_count === 1 ? 'producto' : 'productos'}`,
-      elapsedLabel: this.formatElapsedLabel(minutes),
-      kitchen: this.sectorChip(o.kitchen_status),
-      bar: this.sectorChip(o.bar_status),
+      tablePhotoUrl: o.table_photo_url,
+      elapsedLabel: this.formatElapsedLabel(minutes, o.accepted_at),
+      totalLabel: this.priceFmt.format(o.total_amount),
+      sectors: this.groupItemsForInProgress(o.items, o.kitchen_status, o.bar_status),
     };
   }
 
-  private sectorChip(status: SectorStatus): 'pending' | 'in_progress' | 'ready' | null {
-    return status ?? null;
+  private groupItemsForIncoming(items: OrderItemBrief[]): IncomingOrderCardSector[] {
+    const kitchen = items.filter((i) => i.type === 'dish' || i.type === 'dessert');
+    const bar = items.filter((i) => i.type === 'drink');
+    const sectors: IncomingOrderCardSector[] = [];
+    if (kitchen.length > 0) {
+      sectors.push({
+        label: 'Cocina',
+        icon: 'restaurant-outline',
+        items: kitchen.map((i) => ({ name: i.name, qty: i.qty, imageUrl: i.image_url })),
+      });
+    }
+    if (bar.length > 0) {
+      sectors.push({
+        label: 'Bar',
+        icon: 'wine-outline',
+        items: bar.map((i) => ({ name: i.name, qty: i.qty, imageUrl: i.image_url })),
+      });
+    }
+    return sectors;
   }
 
-  private formatWaitingLabel(minutes: number): string {
-    if (minutes <= 0) return 'recién enviado';
-    if (minutes < 60) return `hace ${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    const remaining = minutes % 60;
-    if (remaining === 0) return `hace ${hours} h`;
-    return `hace ${hours} h ${remaining} min`;
+  private groupItemsForInProgress(
+    items: OrderItemBrief[],
+    kitchenStatus: SectorStatus,
+    barStatus: SectorStatus,
+  ): InProgressOrderCardSector[] {
+    const sectors: InProgressOrderCardSector[] = [];
+    if (kitchenStatus) {
+      const kitchen = items.filter((i) => i.type === 'dish' || i.type === 'dessert');
+      sectors.push({
+        label: 'Cocina',
+        icon: 'restaurant-outline',
+        status: kitchenStatus as SectorChipKey,
+        statusLabel: this.sectorStatusLabel(kitchenStatus as SectorChipKey),
+        items: kitchen.map((i) => ({ name: i.name, qty: i.qty, imageUrl: i.image_url })),
+      });
+    }
+    if (barStatus) {
+      const bar = items.filter((i) => i.type === 'drink');
+      sectors.push({
+        label: 'Bar',
+        icon: 'wine-outline',
+        status: barStatus as SectorChipKey,
+        statusLabel: this.sectorStatusLabel(barStatus as SectorChipKey),
+        items: bar.map((i) => ({ name: i.name, qty: i.qty, imageUrl: i.image_url })),
+      });
+    }
+    return sectors;
   }
 
-  private formatElapsedLabel(minutes: number): string {
-    if (minutes <= 0) return 'recién aceptado';
+  private sectorStatusLabel(status: SectorChipKey): string {
+    switch (status) {
+      case 'pending': return 'en cola';
+      case 'in_progress': return 'preparando';
+      case 'ready': return 'listo';
+    }
+  }
+
+  private formatTime(minutes: number): string {
+    if (!minutes || minutes <= 0) return 'A la vista';
+    if (minutes < 60) return `${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  }
+
+  private formatElapsedLabel(minutes: number, ref: string | null): string {
+    if (!ref) return this.formatElapsed(minutes);
+
+    const date = new Date(ref);
+    const hh = date.getHours().toString().padStart(2, '0');
+    const mm = date.getMinutes().toString().padStart(2, '0');
+
+    const today = new Date();
+    const isToday =
+      date.getFullYear() === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate();
+
+    if (isToday) {
+      return `Hoy ${hh}:${mm} · ${this.formatElapsed(minutes)}`;
+    }
+
+    const dd = date.getDate().toString().padStart(2, '0');
+    const mn = (date.getMonth() + 1).toString().padStart(2, '0');
+    return `${dd}/${mn} ${hh}:${mm}`;
+  }
+
+  private formatElapsed(minutes: number): string {
+    if (minutes <= 0) return 'recién';
     if (minutes < 60) return `hace ${minutes} min`;
     const hours = Math.floor(minutes / 60);
-    const remaining = minutes % 60;
-    if (remaining === 0) return `hace ${hours} h`;
-    return `hace ${hours} h ${remaining} min`;
+    const rest = minutes % 60;
+    if (rest === 0) return `hace ${hours} h`;
+    return `hace ${hours} h ${rest} min`;
   }
 }

@@ -2,15 +2,31 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { cashOutline, restaurantOutline, timeOutline } from 'ionicons/icons';
+import { restaurantOutline, timeOutline, wineOutline } from 'ionicons/icons';
+
+import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
+
+export interface IncomingOrderCardItem {
+  name: string;
+  qty: number;
+  imageUrl: string | null;
+}
+
+export interface IncomingOrderCardSector {
+  label: 'Cocina' | 'Bar';
+  icon: 'restaurant-outline' | 'wine-outline';
+  items: IncomingOrderCardItem[];
+}
 
 export interface IncomingOrderCardModel {
   id: string;
   tableLabel: string;
+  tablePhotoUrl: string | null;
+  sentAtLabel: string;
+  estimatedTimeLabel: string;
   totalLabel: string;
-  estimatedLabel: string;
-  itemCountLabel: string;
-  waitingLabel: string;
+  sectors: IncomingOrderCardSector[];
 }
 
 @Component({
@@ -18,20 +34,26 @@ export interface IncomingOrderCardModel {
   templateUrl: './incoming-order-card.component.html',
   styleUrl: './incoming-order-card.component.scss',
   standalone: true,
-  imports: [CommonModule, IonIcon],
+  imports: [CommonModule, IonIcon, PrimaryButtonComponent, SecondaryButtonComponent],
 })
 export class IncomingOrderCardComponent {
   @Input() order!: IncomingOrderCardModel;
   @Input() isProcessing = false;
 
-  @Output() pressed = new EventEmitter<IncomingOrderCardModel>();
+  @Output() accept = new EventEmitter<string>();
+  @Output() reject = new EventEmitter<string>();
 
   constructor() {
-    addIcons({ cashOutline, restaurantOutline, timeOutline });
+    addIcons({ restaurantOutline, timeOutline, wineOutline });
   }
 
-  onPress(): void {
+  onAccept(): void {
     if (this.isProcessing) return;
-    this.pressed.emit(this.order);
+    this.accept.emit(this.order.id);
+  }
+
+  onReject(): void {
+    if (this.isProcessing) return;
+    this.reject.emit(this.order.id);
   }
 }
