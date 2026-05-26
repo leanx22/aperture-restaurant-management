@@ -30,6 +30,7 @@ import {
   InProgressOrderCardComponent,
   InProgressOrderCardModel,
   InProgressOrderCardSector,
+  InProgressOrderStatus,
   SectorChipKey,
 } from './components/in-progress-order-card/in-progress-order-card.component';
 
@@ -91,10 +92,13 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
 
     this.notificationSub?.unsubscribe();
     this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
-      // El trigger SQL notify_order_sent dispara kind='order_sent' a roles=['mozo'].
-      // Si la app está abierta en /mozo, refrescamos el listado sin tocar nada.
+      // notify_order_sent (P12) → kind='order_sent' a roles=['mozo'].
+      // notify_order_ready (P18) → kind='order_ready' al mozo via accepted_by;
+      // refresca la pestaña En curso para que la card marque el badge "Listo".
       if (kind === 'order_sent') {
         this.loadPending();
+      } else if (kind === 'order_ready') {
+        this.loadInProgress();
       }
     });
 
@@ -264,6 +268,7 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
       tablePhotoUrl: o.table_photo_url,
       elapsedLabel: this.formatElapsedLabel(minutes, o.accepted_at),
       totalLabel: this.priceFmt.format(o.total_amount),
+      status: o.status as InProgressOrderStatus,
       sectors: this.groupItemsForInProgress(o.items, o.kitchen_status, o.bar_status),
     };
   }

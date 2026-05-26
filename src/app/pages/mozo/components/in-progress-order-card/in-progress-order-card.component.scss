@@ -7,6 +7,7 @@
 }
 
 .ip-card {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -17,6 +18,31 @@
   background: var(--app-surface, #ffffff);
   box-shadow: 0 12px 28px -22px rgba(20, 35, 50, 0.45);
   min-height: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ip-card.is-ready {
+  border-color: rgba(34, 197, 94, 0.55);
+  border-width: 2px;
+  box-shadow: 0 12px 32px -20px rgba(34, 197, 94, 0.55);
+}
+
+.ip-card__ready-badge {
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 0.32rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(34, 197, 94, 0.95);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -10px rgba(34, 197, 94, 0.65);
 }
 
 .ip-card__head {
