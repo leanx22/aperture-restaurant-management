@@ -12,9 +12,14 @@ import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-gri
 export class CocineroPage implements OnInit {
   protected readonly cocineroActions: HomeAction[] = [
     {
-      title:"Nueva preparación",
+      title: "Pedidos pendientes",
+      icon: "restaurant-outline",
+      urlRedirect: "/cocinero/pedidos"
+    },
+    {
+      title: "Nueva preparación",
       icon: "pizza-outline",
-      urlRedirect:"/cocinero/new-product"
+      urlRedirect: "/cocinero/new-product"
     }
   ];
   constructor() { }
