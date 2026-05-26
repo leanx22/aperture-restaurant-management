@@ -16,30 +16,6 @@
   border-radius: 999px;
 }
 
-.sector-stats {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 0.4rem;
-  padding: 0 0.25rem;
-}
-
-.sector-stats__refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: none;
-  border-radius: 0.85rem;
-  background: rgba(var(--app-primary-rgb), 0.12);
-  color: var(--app-primary);
-  font-size: 1.2rem;
-  cursor: pointer;
-
-  &:disabled { opacity: 0.5; }
-}
-
 .cards-scroll {
   flex: 1;
   min-height: 0;

@@ -18,30 +18,6 @@
   border-radius: 999px;
 }
 
-.mozo-stats {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.mozo-stats__refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: none;
-  border-radius: 0.85rem;
-  background: rgba(var(--app-primary-rgb), 0.12);
-  color: var(--app-primary);
-  font-size: 1.2rem;
-  cursor: pointer;
-
-  &:disabled { opacity: 0.5; }
-}
-
 .cards-scroll {
   flex: 1;
   min-height: 0;

@@ -207,7 +207,10 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
   }
 
   private async loadPending(): Promise<void> {
-    this.isLoading = true;
+    // isLoading arranca en true por default del field; el primer load lo deja
+    // en false. Reloads posteriores (accept/reject/push) no lo re-tocan para
+    // que el template no oculte la vista en blanco (el feedback modal sólo
+    // está abierto durante la API call, no durante el siguiente fetch).
     try {
       const result = await this.orderService.getPendingOrders();
       if (!result.success) {

@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { refreshOutline } from 'ionicons/icons';
 
 @Component({
     selector: 'app-refresh-icon-button',
@@ -11,4 +13,8 @@ import { IonIcon } from '@ionic/angular/standalone';
 export class RefreshIconButtonComponent {
     @Input() disabled = false;
     @Output() refresh = new EventEmitter<void>();
+
+    constructor() {
+        addIcons({ refreshOutline });
+    }
 }
