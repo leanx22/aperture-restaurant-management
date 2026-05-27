@@ -3,7 +3,7 @@ import { RealtimeChannel } from '@supabase/supabase-js';
 import { MessageDB } from 'src/app/shared/types/chat/messageTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { ChatRequestDB } from 'src/app/shared/types/chat/chatRoomTypes';
-import { ChatRequestService } from './client-chat-request-service';
+import { ChatRequestService } from './database/chatroom-service';
 
 @Injectable({
   providedIn: 'root',
