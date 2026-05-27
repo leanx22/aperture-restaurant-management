@@ -63,13 +63,17 @@ export class RequestRealtimeService {
         }
 
         if (payload.eventType === 'UPDATE') {
-          // acá deberías actualizar el request existente
-          console.log('Hubo un update de request');
+          const updatedRequest = payload.new as ChatRequestDB;
+          this.chatRequests.update(current => 
+            current.map(req => req.id === updatedRequest.id ? updatedRequest : req)
+          );
         }
 
         if (payload.eventType === 'DELETE') {
-          // acá deberías removerlo
-          console.log('Hubo un delete de request');
+          const deletedRequest = payload.old as { id: string };
+          this.chatRequests.update(current => 
+            current.filter(req => req.id !== deletedRequest.id)
+          );
         }
       }
     ).subscribe();
