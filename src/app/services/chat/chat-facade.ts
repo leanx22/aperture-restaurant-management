@@ -2,10 +2,10 @@ import { inject, Injectable, signal } from "@angular/core";
 import { ChatRequestService } from "./client-chat-request-service";
 import { MessageService } from "./message-service";
 import { SupaStorageService } from "../supabase/storage/supa-storage-service";
-import { ChatRequestDB, ChatRequestCreationPayload, ChatRequestCardView } from "src/app/shared/types/chat/chatRequest";
+import { ChatRequestDB, ChatRequestCreationPayload, ChatRequestCardView } from "src/app/shared/types/chat/chatRoomTypes";
 import { DiningSessionService } from "../dining-session/dining-session-service";
 import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
-import { MessageCreatePayload, MessageDB } from "src/app/shared/types/chat/message";
+import { MessageCreatePayload, MessageDB } from "src/app/shared/types/chat/messageTypes";
 
 @Injectable({
   providedIn: "root",

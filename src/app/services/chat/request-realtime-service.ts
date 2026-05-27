@@ -1,8 +1,8 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { RealtimeChannel } from '@supabase/supabase-js';
-import { MessageDB } from 'src/app/shared/types/chat/message';
+import { MessageDB } from 'src/app/shared/types/chat/messageTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
-import { ChatRequestDB } from 'src/app/shared/types/chat/chatRequest';
+import { ChatRequestDB } from 'src/app/shared/types/chat/chatRoomTypes';
 import { ChatRequestService } from './client-chat-request-service';
 
 @Injectable({

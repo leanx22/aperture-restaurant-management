@@ -9,7 +9,7 @@ import { DiningSessionService } from 'src/app/services/dining-session/dining-ses
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { ChatRequestsListComponent } from './components/chat-requests-list/chat-requests-list.component';
-import { ChatRequestCardView, ChatRequestDB } from 'src/app/shared/types/chat/chatRequest';
+import { ChatRequestCardView, ChatRequestDB } from 'src/app/shared/types/chat/chatRoomTypes';
 import { RequestRealtimeService } from 'src/app/services/chat/request-realtime-service';
 
 @Component({

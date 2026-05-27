@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import {ChatRequestDB, ChatRequestCreationPayload} from "src/app/shared/types/chat/chatRequest";
+import {ChatRequestDB, ChatRequestCreationPayload} from "src/app/shared/types/chat/chatRoomTypes";
 import { SUPABASE_CLIENT } from "src/app/tokens/supabase/supabase.token";
 
 @Injectable({

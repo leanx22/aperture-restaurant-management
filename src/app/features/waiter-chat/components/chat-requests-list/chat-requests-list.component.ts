@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonIcon, IonButton } from '@ionic/angular/standalone';
-import {ChatRequestCardView} from '../../../../shared/types/chat/chatRequest'
+import {ChatRequestCardView} from '../../../../shared/types/chat/chatRoomTypes'
 
 @Component({
   selector: 'app-chat-requests-list',
