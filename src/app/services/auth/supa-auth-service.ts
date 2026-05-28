@@ -60,8 +60,12 @@ export class SupaAuthService {
    * Consulta el rol del negocio del usuario al JWT de la sesión.
    * @returns El rol de negocio del usuario
    */
-  async getUserRole(){
+  async getUserRole():Promise<'admin' | 'supervisor' | 'metre' |'mozo' | 'cocinero' | 'cantinero' | 'cliente' | 'invitado'|'no_role_defined'>{
     const session = await this.getSession();
+    if(session?.user.is_anonymous){
+      return 'invitado';
+    }
+
     const accessToken = session?.access_token;
 
     if(!accessToken) return "no_role_defined";
