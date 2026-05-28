@@ -45,8 +45,8 @@ export class MessageService {
 
     let query = this.SUPA.from(this.TNAME).select();
     
-    if(filters?.room_id){
-      query = query.eq('room_id', filters.room_id);
+    if (filters?.room_ids?.length) {
+      query = query.in("room_id", filters.room_ids);
     }
 
     if(filters?.sender_id){
@@ -55,6 +55,14 @@ export class MessageService {
 
     if(filters?.sender_role){
       query = query.eq('sender_role', filters.sender_role);
+    }
+
+    if (filters?.created_at_gte) {
+      query = query.gte('created_at', filters.created_at_gte);
+    }
+
+    if (filters?.created_at_lte) {
+      query = query.lte('created_at', filters.created_at_lte);
     }
 
     if(order){
