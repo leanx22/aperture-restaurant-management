@@ -140,7 +140,7 @@ export class DiningSessionService {
    * @returns Toda la información de la dining session.
    * @throws Error si ocurre un problema o si no existe una sesión activa.
    */
-  async getClientActiveSession(userId: string): Promise<DiningSession> {
+  async getClientActiveSession(userId: string): Promise<DiningSession|null> {
     const { data, error } = await this.supabase
       .from("dining_sessions")
       .select("*")
@@ -155,9 +155,9 @@ export class DiningSessionService {
     }
 
     if (!data) {
-      throw new Error("El cliente no tiene ninguna sesión de comida activa");
+      return null;
     }
 
-    return data;
+    return data as DiningSession;
   }
 }

@@ -9,20 +9,15 @@
     </div>
     <section
       class="entry-shell flex-1 m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-5 app-surface-raised flex flex-col"
-      [ngClass]="{'justify-center': isLoading() || isWaitingForWaiterResponse() || hasActiveConversation()}"
+      [ngClass]="{'justify-center': (currentUserChatroomStatus()==='active') || (currentUserChatroomStatus()==='pending')}"
     >
-      @if (isLoading()) {
-        <div class="flex flex-col items-center justify-center gap-4 text-center text-[var(--ion-color-medium)]">
-          <ion-spinner name="crescent"></ion-spinner>
-          <p>Cargando estado...</p>
-        </div>
-      } @else if (hasActiveConversation()) {
+      @if (currentUserChatroomStatus()==='active') {
         <div class="flex flex-col items-center justify-center gap-4 text-center">
           <ion-icon name="chatbubbles-outline" class="text-4xl text-[var(--ion-color-primary)]"></ion-icon>
           <h2 class="text-xl font-bold">Conversación Activa</h2>
           <p class="text-[var(--ion-color-medium)]">Ya tenés un chat abierto con el mozo. (Acá iría el componente de chat)</p>
         </div>
-      } @else if (isWaitingForWaiterResponse()) {
+      } @else if ((currentUserChatroomStatus()==='pending')) {
         <div class="flex flex-col items-center justify-center gap-4 text-center">
           <ion-icon name="time-outline" class="text-4xl text-[var(--ion-color-warning)]"></ion-icon>
           <h2 class="text-xl font-bold">Aguardando respuesta</h2>
