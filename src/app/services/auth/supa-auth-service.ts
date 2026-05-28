@@ -25,6 +25,7 @@ export class SupaAuthService {
       const user = session?.user;
 
       this.notification.unbindUser();
+      this.supabase.removeAllChannels(); //Utilizado para cerrar todos los realtime.
 
       if(user?.is_anonymous){
         const {error} = await this.supabase.rpc('delete_current_user');
