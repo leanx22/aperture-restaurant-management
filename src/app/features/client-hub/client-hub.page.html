@@ -53,9 +53,10 @@
       ></app-action-tile>
 
       <app-action-tile
-        title="Pedir cuenta"
-        icon="receipt-outline"
-        subtitle="Generá el detalle de tu mesa y la propina."
+        [title]="billRequested() ? 'Cuenta solicitada' : 'Pedir cuenta'"
+        [icon]="billRequested() ? 'checkmark-circle-outline' : 'receipt-outline'"
+        [subtitle]="billRequested() ? 'El mozo está al tanto. Volvé escaneando el QR de la mesa.' : 'Generá el detalle de tu mesa y la propina.'"
+        [disabled]="billRequested()"
         (pressed)="onCuentaPressed()"
       ></app-action-tile>
       }

@@ -38,6 +38,10 @@ export class ClientHubPage implements ViewWillEnter {
   protected orderAcknowledged = signal(false);
   // P20: una encuesta por estadía. Si ya respondió, el tile queda informativo.
   protected surveyAlreadyDone = signal(false);
+  // P21: una vez que pidió la cuenta el tile "Pedir cuenta" pasa a informativo
+  // (mismo patrón que encuesta post-respuesta). El cliente sigue navegando
+  // a /cliente/cuenta para completar el flujo de tip/pago.
+  protected billRequested = signal(false);
   // isLoading arranca en true para que el template no renderice la grilla con
   // un valor stale de orderAcknowledged mientras resuelven session/order. El
   // feedback modal global cubre la pantalla durante ese tiempo. Sin esto se
@@ -54,27 +58,33 @@ export class ClientHubPage implements ViewWillEnter {
     try {
       const r = await this.auth.getUserRole();
       this.role.set(r ?? null);
-      const { acknowledged, surveyed } = await this.resolveOrderAndSurveyState();
-      this.orderAcknowledged.set(acknowledged);
-      this.surveyAlreadyDone.set(surveyed);
+      const state = await this.resolveOrderAndSurveyState();
+      this.orderAcknowledged.set(state.postDelivery);
+      this.surveyAlreadyDone.set(state.surveyed);
+      this.billRequested.set(state.billRequested);
     } finally {
       await this.feedback.closeModal();
       this.isLoading.set(false);
     }
   }
 
-  private async resolveOrderAndSurveyState(): Promise<{ acknowledged: boolean; surveyed: boolean }> {
+  private async resolveOrderAndSurveyState(): Promise<{ postDelivery: boolean; surveyed: boolean; billRequested: boolean }> {
     const session = await this.auth.getSession();
     const userId = session?.user?.id;
-    if (!userId) return { acknowledged: false, surveyed: false };
+    if (!userId) return { postDelivery: false, surveyed: false, billRequested: false };
     const sessionResult = await this.diningSessionService.getActiveSessionForUser(userId);
     const sessionId = sessionResult.success ? sessionResult.data?.id : null;
-    if (!sessionId) return { acknowledged: false, surveyed: false };
+    if (!sessionId) return { postDelivery: false, surveyed: false, billRequested: false };
     const statusResult = await this.orderService.getActiveOrderStatusForSession(sessionId);
-    const acknowledged = statusResult.success && statusResult.status === 'acknowledged';
-    if (!acknowledged) return { acknowledged: false, surveyed: false };
+    const status = statusResult.success ? statusResult.status : null;
+    // El hub muestra los tiles post-entrega tanto en acknowledged como cuando
+    // el cliente ya pidió cuenta (bill_requested/paid). Eso permite que el tile
+    // de encuesta siga accesible mientras el flujo de pago avanza.
+    const postDelivery = status === 'acknowledged' || status === 'bill_requested' || status === 'paid';
+    const billRequested = status === 'bill_requested' || status === 'paid';
+    if (!postDelivery) return { postDelivery: false, surveyed: false, billRequested: false };
     const existing = await this.surveyService.getMySurveyForSession(sessionId);
-    return { acknowledged: true, surveyed: !!existing };
+    return { postDelivery, surveyed: !!existing, billRequested };
   }
 
   protected onPedidoPressed(): void {
@@ -92,7 +102,7 @@ export class ClientHubPage implements ViewWillEnter {
   }
 
   protected onCuentaPressed(): void {
-    if (!this.orderAcknowledged()) return;
+    if (!this.orderAcknowledged() || this.billRequested()) return;
     this.router.navigateByUrl('/cliente/cuenta');
   }
 }
