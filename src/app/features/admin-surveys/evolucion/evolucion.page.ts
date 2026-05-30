@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { trendingUpOutline } from 'ionicons/icons';
@@ -33,7 +34,7 @@ Chart.register(
 );
 
 @Component({
-  selector: 'app-admin-surveys-evolucion',
+  selector: 'app-surveys-evolucion',
   templateUrl: './evolucion.page.html',
   styleUrls: ['../chart-shared.scss'],
   standalone: true,
@@ -42,7 +43,9 @@ Chart.register(
 export class AdminSurveysEvolucionPage implements ViewWillEnter {
   private surveyService = inject(SurveyService);
   private feedback = inject(UiFeedbackProcess);
+  private route = inject(ActivatedRoute);
 
+  protected backRoute = (this.route.snapshot.data['backRoute'] as string) ?? '/admin/encuestas';
   protected isLoading = signal(true);
   protected hasData = signal(false);
 
@@ -71,7 +74,8 @@ export class AdminSurveysEvolucionPage implements ViewWillEnter {
     this.isLoading.set(true);
     await this.feedback.openModal();
     try {
-      const entries = await this.surveyService.getDailyAvgRating(30);
+      const summary = await this.surveyService.getFullSummary();
+      const entries = summary.daily_avg;
       this.hasData.set(entries.length > 0);
 
       this.chartData.set({

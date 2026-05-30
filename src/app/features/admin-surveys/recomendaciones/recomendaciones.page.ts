@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { pieChartOutline } from 'ionicons/icons';
@@ -27,7 +28,7 @@ const COLOR_BY_KEY: Record<SurveyRecommends, string> = {
 };
 
 @Component({
-  selector: 'app-admin-surveys-recomendaciones',
+  selector: 'app-surveys-recomendaciones',
   templateUrl: './recomendaciones.page.html',
   styleUrls: ['../chart-shared.scss'],
   standalone: true,
@@ -36,7 +37,9 @@ const COLOR_BY_KEY: Record<SurveyRecommends, string> = {
 export class AdminSurveysRecomendacionesPage implements ViewWillEnter {
   private surveyService = inject(SurveyService);
   private feedback = inject(UiFeedbackProcess);
+  private route = inject(ActivatedRoute);
 
+  protected backRoute = (this.route.snapshot.data['backRoute'] as string) ?? '/admin/encuestas';
   protected isLoading = signal(true);
   protected hasData = signal(false);
   protected total = signal(0);
@@ -63,10 +66,10 @@ export class AdminSurveysRecomendacionesPage implements ViewWillEnter {
     this.isLoading.set(true);
     await this.feedback.openModal();
     try {
-      const entries = await this.surveyService.getRecommendationsBreakdown();
+      const summary = await this.surveyService.getFullSummary();
       const ordered: SurveyRecommends[] = ['si', 'quizas', 'no'];
       const filtered = ordered
-        .map(key => ({ key, count: entries.find(e => e.key === key)?.count ?? 0 }))
+        .map(key => ({ key, count: summary.recommends[key] ?? 0 }))
         .filter(e => e.count > 0);
 
       const total = filtered.reduce((acc, e) => acc + e.count, 0);

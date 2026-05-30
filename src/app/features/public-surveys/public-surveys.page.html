@@ -1,67 +1,42 @@
-<ion-content [fullscreen]="true">
+<ion-content [scrollY]="false" [fullscreen]="true">
   <div class="public-scene app-safe-top">
     <div class="public-header px-4 pt-6">
       <app-brand-back-header backRoute="/login" backAriaLabel="Volver"></app-brand-back-header>
 
-      <header class="text-center mb-2">
+      <header class="text-center mb-1">
         <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
           Encuestas anteriores
         </p>
         <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
           ¿Qué dicen quienes vinieron?
         </h1>
+        <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+          Elegí qué gráfico ver.
+        </p>
       </header>
     </div>
 
-    @if (!isLoading()) {
-    <div class="public-body">
-      @if (hasData()) {
-        <section class="public-card">
-          <p class="public-card__eyebrow">Calificación promedio</p>
-          <div class="public-stars" aria-hidden="true">
-            @for (position of starPositions; track position) {
-              <ion-icon [name]="isStarFilled(position) ? 'star' : 'star-outline'"></ion-icon>
-            }
-          </div>
-          <p class="public-card__big">{{ avgRating() ?? '—' }}</p>
-          <p class="public-card__text">
-            Sobre {{ total() }} encuesta{{ total() === 1 ? '' : 's' }} recibida{{ total() === 1 ? '' : 's' }}.
-          </p>
-        </section>
+    <div class="public-grid">
+      <app-action-tile
+        title="Recomendaciones"
+        icon="pie-chart-outline"
+        subtitle="Distribución de quienes nos recomiendan."
+        (pressed)="onRecomendacionesPressed()"
+      ></app-action-tile>
 
-        <section class="public-card">
-          <p class="public-card__eyebrow">¿Recomendarían el lugar?</p>
-          <div class="public-bars">
-            @for (row of rows(); track row.key) {
-              <div class="public-bar">
-                <div class="public-bar__head">
-                  <span class="public-bar__label">{{ row.label }}</span>
-                  <span class="public-bar__count">{{ row.count }} · {{ row.pct }}%</span>
-                </div>
-                <div class="public-bar__track">
-                  <div
-                    class="public-bar__fill"
-                    [style.width.%]="row.pct"
-                    [style.background]="row.color"
-                  ></div>
-                </div>
-              </div>
-            }
-          </div>
-        </section>
-      } @else {
-        <section class="public-empty">
-          <p class="public-empty__title">Todavía no hay encuestas</p>
-          <p class="public-empty__text">
-            Cuando los clientes empiecen a responder vas a ver acá un resumen de su experiencia.
-          </p>
-        </section>
-      }
+      <app-action-tile
+        title="Destacados"
+        icon="bar-chart-outline"
+        subtitle="Qué destaca la gente de la experiencia."
+        (pressed)="onDestacadosPressed()"
+      ></app-action-tile>
 
-      <div class="public-actions">
-        <app-primary-button (click)="onBackPressed()">Volver</app-primary-button>
-      </div>
+      <app-action-tile
+        title="Evolución"
+        icon="trending-up-outline"
+        subtitle="Promedio diario en los últimos 30 días."
+        (pressed)="onEvolucionPressed()"
+      ></app-action-tile>
     </div>
-    }
   </div>
 </ion-content>

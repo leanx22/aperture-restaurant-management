@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { barChartOutline } from 'ionicons/icons';
@@ -30,7 +31,7 @@ const LABEL_BY_KEY: Record<SurveyHighlight, string> = {
 };
 
 @Component({
-  selector: 'app-admin-surveys-destacados',
+  selector: 'app-surveys-destacados',
   templateUrl: './destacados.page.html',
   styleUrls: ['../chart-shared.scss'],
   standalone: true,
@@ -39,7 +40,9 @@ const LABEL_BY_KEY: Record<SurveyHighlight, string> = {
 export class AdminSurveysDestacadosPage implements ViewWillEnter {
   private surveyService = inject(SurveyService);
   private feedback = inject(UiFeedbackProcess);
+  private route = inject(ActivatedRoute);
 
+  protected backRoute = (this.route.snapshot.data['backRoute'] as string) ?? '/admin/encuestas';
   protected isLoading = signal(true);
   protected hasData = signal(false);
 
@@ -69,7 +72,8 @@ export class AdminSurveysDestacadosPage implements ViewWillEnter {
     this.isLoading.set(true);
     await this.feedback.openModal();
     try {
-      const entries = await this.surveyService.getHighlightsBreakdown();
+      const summary = await this.surveyService.getFullSummary();
+      const entries = this.surveyService.toHighlightsBreakdown(summary);
       const filtered = entries.filter(e => e.count > 0);
       this.hasData.set(filtered.length > 0);
 
