@@ -1,13 +1,47 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>higher-lower</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div *ngIf="currentItem && nextItem" class="flex flex-col h-full w-full">
+    
+    <div class="flex-1 flex flex-col justify-center items-center text-center p-6 bg-black/5">
+      <p class="app-eyebrow app-text-primary text-xs mb-2">Actual</p>
+      <h2 class="text-2xl font-black mb-3 text-[color:var(--app-text)] opacity-90">
+        {{ currentItem.title }}
+      </h2>
+      <p class="text-5xl font-extrabold tracking-tight app-text-primary my-1">
+        {{ currentItem.count | number }}
+      </p>
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">higher-lower</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <div class="relative flex items-center justify-center h-0 z-10 w-full border-t border-black/10">
+      <div class="absolute app-surface-raised px-5 py-2 rounded-full flex items-center gap-2 shadow-xl backdrop-blur-md border border-[color:var(--app-primary)]/20">
+        <span class="text-xs font-bold uppercase tracking-wider app-text-muted">Ronda:</span>
+        <span class="text-base font-black app-text-primary">{{ roundLabel }}</span>
+      </div>
+    </div>
+
+    <div class="flex-1 flex flex-col justify-center items-center text-center p-6 bg-slate-700/40 backdrop-blur-[3px]">
+      <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-slate-400 mb-2">¿Tiene mayor o menor número?</p>
+      
+      <h2 class="text-3xl font-black mb-6 text-amber-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)] tracking-tight max-w-sm">
+        {{ nextItem.title }}
+      </h2>
+      
+      <div class="flex flex-col gap-3.5 w-full max-w-xs mt-1">
+        
+        <app-secondary-button (click)="onGuess('higher')" [disabled]="isGameOver" class="w-full">
+          <span>
+            ▲ Número mayor
+          </span>
+        </app-secondary-button>
+
+        <app-secondary-button (click)="onGuess('lower')" [disabled]="isGameOver" class="w-full">
+          <span>
+            ▼ Número menor
+          </span>
+        </app-secondary-button>
+        
+      </div>
+
+    </div>
+
+  </div>
 </ion-content>

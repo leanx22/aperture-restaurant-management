@@ -54,7 +54,6 @@ export class ClientGamesPage implements OnInit {
           if (result.success && result.order) {
             let discountData = result.order.discount;
 
-            // 🛡️ Parseo seguro por si la base de datos devuelve el JSON como string
             if (typeof discountData === 'string') {
               try {
                 discountData = JSON.parse(discountData);
