@@ -24,9 +24,6 @@
               Escanear QR de ingreso
             </span>
           </app-primary-button>
-          <app-secondary-button (click)="onPreviousSurveysPressed()">
-            Ver encuestas anteriores
-          </app-secondary-button>
         </div>
       }
 
@@ -57,6 +54,9 @@
           <app-primary-button [disabled]="isSubmitDisabled" (click)="onSubmitPressed()">
             Sumarme a la lista
           </app-primary-button>
+          <app-secondary-button (click)="onPreviousSurveysPressed()">
+            Ver encuestas anteriores
+          </app-secondary-button>
         </div>
       }
 
