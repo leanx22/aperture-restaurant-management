@@ -11,7 +11,11 @@ export type OrderStatus =
   | 'ready'
   | 'delivered'
   | 'acknowledged'
+  | 'bill_requested'
+  | 'paid'
   | 'closed';
+
+export type TipPct = 0 | 5 | 10 | 15 | 20;
 
 export type SectorStatus = 'pending' | 'in_progress' | 'ready' | null;
 
@@ -36,6 +40,10 @@ export interface Order {
   accepted_at: string | null;
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
+  discount: number | null;
+  tip_pct: TipPct | null;
+  paid_at: string | null;
+  closed_at: string | null;
   items: OrderItem[];
 }
 
@@ -67,6 +75,8 @@ export interface InProgressOrderSummary {
   accepted_at: string | null;
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
+  tip_pct: TipPct | null;
+  discount: number | null;
   items: OrderItemBrief[];
 }
 
@@ -150,7 +160,7 @@ export class OrderService {
   async getActiveDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount, tip_pct, paid_at, closed_at')
       .eq('dining_session_id', sessionId)
       .eq('status', 'draft')
       .maybeSingle();
@@ -282,7 +292,7 @@ export class OrderService {
   async getActiveOrderForSession(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount, tip_pct, paid_at, closed_at')
       .eq('dining_session_id', sessionId)
       .neq('status', 'closed')
       .order('created_at', { ascending: false })
@@ -399,7 +409,7 @@ export class OrderService {
     const q = await this.supabase
       .from('orders')
       .select(`
-        id, dining_session_id, status, total_amount, accepted_at, kitchen_status, bar_status,
+        id, dining_session_id, status, total_amount, accepted_at, kitchen_status, bar_status, discount, tip_pct,
         dining_sessions:dining_session_id (
           table_id,
           tables:table_id ( photo )
@@ -413,7 +423,7 @@ export class OrderService {
         )
       `)
       .eq('accepted_by', waiterId)
-      .in('status', ['accepted', 'in_progress', 'ready'])
+      .in('status', ['accepted', 'in_progress', 'ready', 'bill_requested', 'paid'])
       .order('accepted_at', { ascending: true });
 
     if (q.error || !q.data) return { success: false, data: [] };
@@ -428,6 +438,8 @@ export class OrderService {
       accepted_at: row.accepted_at,
       kitchen_status: row.kitchen_status ?? null,
       bar_status: row.bar_status ?? null,
+      tip_pct: (row.tip_pct ?? null) as TipPct | null,
+      discount: row.discount ?? null,
       items: this.mapOrderItems(row.order_items),
     }));
 
@@ -457,7 +469,7 @@ export class OrderService {
   async getOrderById(orderId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount, tip_pct, paid_at, closed_at')
       .eq('id', orderId)
       .maybeSingle();
 
@@ -573,6 +585,86 @@ export class OrderService {
     if (update.error) return { success: false, error: update.error.message };
     if (!update.data || update.data.length === 0) {
       return { success: false, error: 'El pedido todavía no fue entregado. Refrescá y probá de nuevo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * P21: cliente pide la cuenta. status 'acknowledged' → 'bill_requested'.
+   * Dispara notify_bill_requested (mozo by_user + admin/supervisor by_role).
+   */
+  async requestBill(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'bill_requested' })
+      .eq('id', orderId)
+      .eq('status', 'acknowledged')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'No pudimos pedir la cuenta. Refrescá y probá de nuevo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * P21: cliente escanea QR de propina. setea tip_pct sin cambiar status.
+   * La RLS orders_owner_set_tip filtra por status='bill_requested' + tip_pct null.
+   */
+  async setTip(orderId: string, pct: TipPct): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ tip_pct: pct })
+      .eq('id', orderId)
+      .eq('status', 'bill_requested')
+      .is('tip_pct', null)
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'La propina ya quedó registrada. Refrescá la pantalla.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * P21: cliente confirma pago simulado. status 'bill_requested' → 'paid'.
+   * RLS orders_owner_pay exige tip_pct seteado. Dispara notify_order_paid
+   * (mozo + admin/supervisor). El BEFORE trigger set_bill_timestamps setea paid_at.
+   */
+  async markPaid(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'paid' })
+      .eq('id', orderId)
+      .eq('status', 'bill_requested')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'No pudimos registrar el pago. Refrescá y probá de nuevo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * P22: mozo confirma pago y libera mesa. status 'paid' → 'closed'.
+   * RLS orders_waiter_close exige accepted_by=auth.uid(). El AFTER trigger
+   * release_table_on_close pasa la mesa a 'available' y cierra dining_session.
+   * Dispara notify_order_closed (cliente by_user + admin/supervisor).
+   */
+  async confirmPaymentAndClose(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'closed' })
+      .eq('id', orderId)
+      .eq('status', 'paid')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido ya cambió de estado. Refrescá la lista.' };
     }
     return { success: true };
   }
