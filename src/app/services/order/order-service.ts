@@ -40,10 +40,12 @@ export interface Order {
   accepted_at: string | null;
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
-  discount: number | null;
   tip_pct: TipPct | null;
   paid_at: string | null;
   closed_at: string | null;
+  // TODO P15: cuando el integrante de P15 defina la columna `discount`,
+  // sumar `discount: number | null` acá + al SELECT + al cálculo del neto
+  // en client-bill.page.ts.
   items: OrderItem[];
 }
 
@@ -76,7 +78,8 @@ export interface InProgressOrderSummary {
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
   tip_pct: TipPct | null;
-  discount: number | null;
+  // TODO P15: sumar `discount: number | null` acá cuando P15 defina la
+  // columna y la card del mozo necesite mostrarla.
   items: OrderItemBrief[];
 }
 
@@ -160,7 +163,7 @@ export class OrderService {
   async getActiveDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount, tip_pct, paid_at, closed_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at')
       .eq('dining_session_id', sessionId)
       .eq('status', 'draft')
       .maybeSingle();
@@ -292,7 +295,7 @@ export class OrderService {
   async getActiveOrderForSession(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount, tip_pct, paid_at, closed_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at')
       .eq('dining_session_id', sessionId)
       .neq('status', 'closed')
       .order('created_at', { ascending: false })
@@ -409,7 +412,7 @@ export class OrderService {
     const q = await this.supabase
       .from('orders')
       .select(`
-        id, dining_session_id, status, total_amount, accepted_at, kitchen_status, bar_status, discount, tip_pct,
+        id, dining_session_id, status, total_amount, accepted_at, kitchen_status, bar_status, tip_pct,
         dining_sessions:dining_session_id (
           table_id,
           tables:table_id ( photo )
@@ -439,7 +442,6 @@ export class OrderService {
       kitchen_status: row.kitchen_status ?? null,
       bar_status: row.bar_status ?? null,
       tip_pct: (row.tip_pct ?? null) as TipPct | null,
-      discount: row.discount ?? null,
       items: this.mapOrderItems(row.order_items),
     }));
 
@@ -469,7 +471,7 @@ export class OrderService {
   async getOrderById(orderId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount, tip_pct, paid_at, closed_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at')
       .eq('id', orderId)
       .maybeSingle();
 
