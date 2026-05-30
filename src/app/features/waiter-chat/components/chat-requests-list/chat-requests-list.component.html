@@ -34,22 +34,36 @@
 
       <!-- Actions -->
       <div class="flex gap-3 mt-1">
-        <ion-button 
-          fill="outline" 
-          color="danger" 
-          class="flex-1 m-0 font-bold h-11"
-          style="--border-radius: 1rem; --border-width: 1.5px;"
-          (click)="onReject(req.chat_room_id)"
-        >
-          Rechazar
-        </ion-button>
-        <ion-button 
-          class="button-solid flex-1 m-0 font-bold h-11"
-          style="--border-radius: 1rem;"
-          (click)="onAccept(req.chat_room_id)"
-        >
-          Aceptar
-        </ion-button>
+        @if (req.status === 'pending') {
+          <ion-button 
+            fill="outline" 
+            color="danger" 
+            class="flex-1 m-0 font-bold h-11"
+            style="--border-radius: 1rem; --border-width: 1.5px;"
+            (click)="onReject(req.chat_room_id)"
+          >
+            Rechazar
+          </ion-button>
+          <ion-button 
+            class="button-solid flex-1 m-0 font-bold h-11"
+            style="--border-radius: 1rem;"
+            (click)="onAccept(req.chat_room_id)"
+          >
+            Aceptar
+          </ion-button>
+        } @else if (req.status === 'active') {
+          <ion-button 
+            class="button-solid flex-1 m-0 font-bold h-11"
+            style="--border-radius: 1rem;"
+            (click)="onOpen(req.chat_room_id)"
+          >
+            Abrir Chat
+          </ion-button>
+        } @else if (req.status === 'closed') {
+          <div class="flex-1 text-center py-2 text-[var(--app-text-muted)] font-medium bg-[var(--app-surface)] rounded-[1rem]">
+            Chat cerrado
+          </div>
+        }
       </div>
     </div>
   }

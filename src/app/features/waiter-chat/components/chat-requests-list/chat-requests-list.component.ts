@@ -13,6 +13,7 @@ import { ChatRoomCardView } from 'src/app/shared/types/chat/chatRoomTypes';
 export class ChatRequestsListComponent {
   @Input() requests: ChatRoomCardView[] = [];
   @Output() action = new EventEmitter<{ id: string, accepted: boolean }>();
+  @Output() openChat = new EventEmitter<string>();
 
   onAccept(id: string) {
     this.action.emit({ id, accepted: true });
@@ -20,5 +21,9 @@ export class ChatRequestsListComponent {
 
   onReject(id: string) {
     this.action.emit({ id, accepted: false });
+  }
+
+  onOpen(id: string) {
+    this.openChat.emit(id);
   }
 }

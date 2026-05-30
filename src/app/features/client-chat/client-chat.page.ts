@@ -5,12 +5,14 @@ import { IonContent, IonSpinner, IonIcon } from '@ionic/angular/standalone';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { ConsultasComponent } from "./consultas/consultas.component";
+import { ChatWindowComponent } from 'src/app/components/chat-window/chat-window.component';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { Session } from '@supabase/supabase-js';
 import { ChatRoomService } from 'src/app/services/chat/database/chatroom-service';
 import { MessageService } from 'src/app/services/chat/database/message-service';
+
 @Component({
   selector: 'app-client-chat',
   templateUrl: './client-chat.page.html',
@@ -23,7 +25,8 @@ import { MessageService } from 'src/app/services/chat/database/message-service';
     IonContent,
     IonIcon,
     BrandBackHeaderComponent,
-    ConsultasComponent
+    ConsultasComponent,
+    ChatWindowComponent
   ]
 })
 export class ClientChatPage implements OnInit {
@@ -33,9 +36,10 @@ export class ClientChatPage implements OnInit {
   private authService = inject(SupaAuthService);
   private diningSessionService = inject(DiningSessionService);
 
-
   current_session: Session | null = null;
-  currentUserChatroomStatus = signal<'active' | 'pending' | 'closed'| null>(null);
+  currentUserRole: any = null;
+  currentUserChatroomStatus = signal<'active' | 'pending' | 'closed' | null>(null);
+  currentRoomId = signal<string | null>(null);
 
   ngOnInit() {}
 
@@ -44,6 +48,7 @@ export class ClientChatPage implements OnInit {
     try {
       this.current_session = await this.authService.getSession();
       if(!this.current_session) throw new Error("No se puede acceder a las consultas sin una sesión activa.");   
+      this.currentUserRole = await this.authService.getUserRole();
       await this.updateStatus(this.current_session.user.id, this.current_session.user.is_anonymous ? true:false);
     } catch(error: any) {
       this.feedbackService.notifyError(error.message);
@@ -53,7 +58,9 @@ export class ClientChatPage implements OnInit {
   }
 
   async updateStatus(user_id: string, is_guest: boolean){    
-    this.currentUserChatroomStatus.set(await this.chatRoomService.getUserRoomStatus(user_id, is_guest));
+    const room = await this.chatRoomService.getActiveOrPendingRoom(user_id, is_guest);
+    this.currentUserChatroomStatus.set(room?.status ?? null);
+    this.currentRoomId.set(room?.id ?? null);
   }
 
   async onNewRequest(message: string){
@@ -73,18 +80,31 @@ export class ClientChatPage implements OnInit {
         head_message: message,
         table_id: dining_session.table_id
       })
-      const userRole = await this.authService.getUserRole();
-      if(userRole === 'no_role_defined') throw new Error("El usuario no tiene un rol definido.");
+      if(this.currentUserRole === 'no_role_defined') throw new Error("El usuario no tiene un rol definido.");
       await this.messageService.createMessage({
         content: message,
         sender_id: user.id,
-        sender_role: userRole,
+        sender_role: this.currentUserRole,
         room_id: chatRoom.id
       })
       await this.updateStatus(user.id, user.is_anonymous ? true:false);
     }catch(error: any){
       this.feedbackService.notifyError(error.message);
     }finally{
+      this.feedbackService.closeModal();
+    }
+  }
+
+  async closeActiveChat() {
+    const roomId = this.currentRoomId();
+    if (!roomId || !this.current_session) return;
+    this.feedbackService.openModal();
+    try {
+      await this.chatRoomService.updateRequestStatus(roomId, 'closed');
+      await this.updateStatus(this.current_session.user.id, this.current_session.user.is_anonymous ? true : false);
+    } catch (error: any) {
+      this.feedbackService.notifyError(error.message);
+    } finally {
       this.feedbackService.closeModal();
     }
   }

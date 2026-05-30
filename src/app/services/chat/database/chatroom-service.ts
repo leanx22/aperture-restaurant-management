@@ -164,6 +164,15 @@ export class ChatRoomService {
       
   }
 
+  public async getActiveOrPendingRoom(user_id: string, is_guest: boolean): Promise<ChatRoom | null> {
+    const userRooms = is_guest
+      ? await this.getChatRooms({ guest: user_id })
+      : await this.getChatRooms({ user: user_id });
+
+    const room = userRooms.find((room) => room.status === 'active' || room.status === 'pending');
+    return room ?? null;
+  }
+
   public async getUserRoomStatus(user_id:string, is_guest:boolean): Promise<'active' | 'pending' | 'closed'| null> {
     const userRooms = is_guest
       ? await this.getChatRooms({ guest: user_id })

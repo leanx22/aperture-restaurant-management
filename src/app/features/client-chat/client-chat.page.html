@@ -12,10 +12,16 @@
       [ngClass]="{'justify-center': (currentUserChatroomStatus()==='active') || (currentUserChatroomStatus()==='pending')}"
     >
       @if (currentUserChatroomStatus()==='active') {
-        <div class="flex flex-col items-center justify-center gap-4 text-center">
-          <ion-icon name="chatbubbles-outline" class="text-4xl text-[var(--ion-color-primary)]"></ion-icon>
-          <h2 class="text-xl font-bold">Conversación Activa</h2>
-          <p class="text-[var(--ion-color-medium)]">Ya tenés un chat abierto con el mozo. (Acá iría el componente de chat)</p>
+        <div class="flex-1 w-full h-full min-h-[400px]">
+          @if (currentRoomId()) {
+            <app-chat-window
+              [roomId]="currentRoomId()!"
+              [currentUserId]="current_session!.user.id"
+              [currentUserRole]="currentUserRole"
+              [showBackButton]="false"
+              (closeChat)="closeActiveChat()"
+            ></app-chat-window>
+          }
         </div>
       } @else if ((currentUserChatroomStatus()==='pending')) {
         <div class="flex flex-col items-center justify-center gap-4 text-center">

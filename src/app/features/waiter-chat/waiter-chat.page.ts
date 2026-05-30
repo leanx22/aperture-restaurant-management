@@ -11,11 +11,13 @@ import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.comp
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { RequestRealtimeService } from 'src/app/services/chat/realtime/chatroom-realtime-service';
 import { ChatRequestsListComponent } from './components/chat-requests-list/chat-requests-list.component';
+import { ChatWindowComponent } from 'src/app/components/chat-window/chat-window.component';
 import { ChatRoomCardView, ChatRoom } from 'src/app/shared/types/chat/chatRoomTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
 import { ChatRoomService } from 'src/app/services/chat/database/chatroom-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 
 @Component({
   selector: 'app-waiter-chat',
@@ -31,7 +33,8 @@ import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
     IonSegmentButton,
     IonLabel,
     BrandBackHeaderComponent,
-    ChatRequestsListComponent
+    ChatRequestsListComponent,
+    ChatWindowComponent
   ]
 })
 export class WaiterChatPage implements OnInit {
@@ -40,8 +43,12 @@ export class WaiterChatPage implements OnInit {
   private readonly supabase = inject(SUPABASE_CLIENT);
   private readonly authService = inject(SupaAuthService);
   private readonly storageService = inject(SupaStorageService);
+  private readonly feedbackService = inject(UiFeedbackProcess);
 
   selectedTab = signal<'solicitudes' | 'chats' | 'cerrados'>('solicitudes');
+  activeChatRoomId = signal<string | null>(null);
+  currentUserId: string | null = null;
+  currentUserRole: any = null;
 
   chatRequestsCardViews = signal<ChatRoomCardView[]>([]);
   
@@ -60,6 +67,14 @@ export class WaiterChatPage implements OnInit {
     effect(() => {
       const requests = this.requestRealtimeService.chatRoomList();
       this.loadCardViews(requests);
+      // If the active chat is closed by the client, we might want to close the window
+      const activeId = this.activeChatRoomId();
+      if (activeId) {
+        const room = requests.find(r => r.id === activeId);
+        if (room && room.status === 'closed') {
+          this.activeChatRoomId.set(null);
+        }
+      }
     });
   }
 
@@ -111,6 +126,8 @@ export class WaiterChatPage implements OnInit {
   }
 
   async ionViewWillEnter() {
+    this.currentUserId = (await this.authService.getUser())?.id ?? null;
+    this.currentUserRole = await this.authService.getUserRole();
     await this.requestRealtimeService.loadChatRooms();
     this.requestRealtimeService.connect();
   }
@@ -121,6 +138,7 @@ export class WaiterChatPage implements OnInit {
 
   onTabChange(event: any) {
     this.selectedTab.set(event.detail.value);
+    this.activeChatRoomId.set(null); // Close active chat window when switching tabs
   }
 
   async handleRequestAction(event: { id: string, accepted: boolean }) {
@@ -131,11 +149,35 @@ export class WaiterChatPage implements OnInit {
     try {
       if(event.accepted){
         await this.chatRoomService.assignWaiterToRoom(event.id, u.id);
+        this.selectedTab.set('chats');
+        this.activeChatRoomId.set(event.id);
       } else {
         await this.chatRoomService.updateRequestStatus(event.id, 'closed');
       }
     } catch (error) {
       console.error('Error handling request action:', error);
+    }
+  }
+
+  openChat(roomId: string) {
+    this.activeChatRoomId.set(roomId);
+  }
+
+  closeChatWindow() {
+    this.activeChatRoomId.set(null);
+  }
+
+  async closeChatRoom() {
+    const roomId = this.activeChatRoomId();
+    if (!roomId) return;
+    this.feedbackService.openModal();
+    try {
+      await this.chatRoomService.updateRequestStatus(roomId, 'closed');
+      this.activeChatRoomId.set(null);
+    } catch (error: any) {
+      this.feedbackService.notifyError(error.message);
+    } finally {
+      this.feedbackService.closeModal();
     }
   }
 
