@@ -54,9 +54,6 @@
           <app-primary-button [disabled]="isSubmitDisabled" (click)="onSubmitPressed()">
             Sumarme a la lista
           </app-primary-button>
-          <app-secondary-button (click)="onPreviousSurveysPressed()">
-            Ver encuestas anteriores
-          </app-secondary-button>
         </div>
       }
 
@@ -70,6 +67,9 @@
             El metre te avisará cuando tu mesa esté lista.
           </p>
           <app-primary-button (click)="onBackPressed()">Volver al inicio</app-primary-button>
+          <app-secondary-button (click)="onPreviousSurveysPressed()">
+            Ver encuestas anteriores
+          </app-secondary-button>
         </div>
       }
     </section>
