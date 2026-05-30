@@ -173,6 +173,16 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     // recepción (acknowledged), el hub habilita además encuesta y pedir cuenta.
     // Los estados intermedios (sent, rejected, delivered) siguen yendo directo
     // a la vista de pedido para que el cliente vea/actúe sobre el banner.
+    // P21: si ya pidió la cuenta o pagó, el rescan vuelve directo a /cliente/cuenta
+    // para que retome el flujo (escanear tip, pagar o esperar confirmación).
+    // P22: si la mesa ya cerró, volvemos a /cliente (home) — la mesa ya está
+    // liberada y la dining_session terminada.
+    if (status === "bill_requested" || status === "paid") {
+      return "/cliente/cuenta";
+    }
+    if (status === "closed") {
+      return "/cliente";
+    }
     if (
       status === "accepted" ||
       status === "in_progress" ||
