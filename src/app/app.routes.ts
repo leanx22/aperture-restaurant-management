@@ -27,6 +27,12 @@ export const routes: Routes = [
     path: 'anon-login',
     canActivate:[publicGuard],
     loadComponent: () => import('./pages/anon-login/anon-login.page').then( m => m.AnonLoginPage)
+  },
+  {
+    // Acceso público a encuestas anteriores (agregadas, sin auth).
+    // Cierra deuda fina de P9: el invitado las ve sin poder responder.
+    path: 'encuestas-previas',
+    loadComponent: () => import('./features/public-surveys/public-surveys.page').then(m => m.PublicSurveysPage)
   }
   ,
   // --- SECCIÓN ADMINISTRATIVA ---
@@ -50,6 +56,27 @@ export const routes: Routes = [
       {
         path: 'mesas',
         loadComponent: () => import('./features/table-management/table-management.page').then( m => m.TableManagementPage)
+      },
+      {
+        path: 'encuestas',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/admin-surveys/admin-surveys.page').then(m => m.AdminSurveysPage)
+          },
+          {
+            path: 'recomendaciones',
+            loadComponent: () => import('./features/admin-surveys/recomendaciones/recomendaciones.page').then(m => m.AdminSurveysRecomendacionesPage)
+          },
+          {
+            path: 'destacados',
+            loadComponent: () => import('./features/admin-surveys/destacados/destacados.page').then(m => m.AdminSurveysDestacadosPage)
+          },
+          {
+            path: 'evolucion',
+            loadComponent: () => import('./features/admin-surveys/evolucion/evolucion.page').then(m => m.AdminSurveysEvolucionPage)
+          }
+        ]
       }
     ]
   },

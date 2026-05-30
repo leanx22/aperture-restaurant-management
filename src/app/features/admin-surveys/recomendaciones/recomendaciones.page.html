@@ -1,0 +1,44 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="chart-scene app-safe-top">
+    <div class="chart-header px-4 pt-6">
+      <app-brand-back-header backRoute="/admin/encuestas" backAriaLabel="Volver a encuestas"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Recomendaciones
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          ¿Nos recomiendan?
+        </h1>
+        @if (!isLoading() && hasData()) {
+        <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+          Sobre {{ total() }} respuesta{{ total() === 1 ? '' : 's' }}.
+        </p>
+        }
+      </header>
+    </div>
+
+    @if (!isLoading()) {
+      @if (hasData()) {
+        <div class="chart-stage">
+          <canvas
+            baseChart
+            type="pie"
+            [data]="chartData()"
+            [options]="chartOptions"
+          ></canvas>
+        </div>
+      } @else {
+        <div class="chart-empty">
+          <div class="chart-empty__icon" aria-hidden="true">
+            <ion-icon name="pie-chart-outline"></ion-icon>
+          </div>
+          <p class="chart-empty__title">Todavía no hay encuestas</p>
+          <p class="chart-empty__text">
+            Cuando los clientes empiecen a responder vas a ver la distribución acá.
+          </p>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

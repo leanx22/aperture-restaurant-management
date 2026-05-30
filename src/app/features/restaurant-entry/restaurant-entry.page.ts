@@ -17,6 +17,7 @@ import { NewWaitlistEntryPayload } from 'src/app/services/waitlist/WaitlistTypes
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
+import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 
 type EntryState = 'idle' | 'configuring' | 'done';
@@ -35,6 +36,7 @@ type SubjectSnapshot = Omit<NewWaitlistEntryPayload, 'party_size'>;
     AuthShellComponent,
     BrandBackHeaderComponent,
     PrimaryButtonComponent,
+    SecondaryButtonComponent,
     FormFieldComponent,
   ],
 })
@@ -129,6 +131,10 @@ export class RestaurantEntryPage implements OnInit {
 
   protected onBackPressed(): void {
     this.router.navigateByUrl('/cliente');
+  }
+
+  protected onPreviousSurveysPressed(): void {
+    this.router.navigateByUrl('/encuestas-previas');
   }
 
   private parsedPartySize(): number | null {
