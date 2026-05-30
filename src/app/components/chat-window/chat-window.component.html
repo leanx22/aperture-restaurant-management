@@ -10,7 +10,11 @@
     </div>
     <ion-button fill="clear" color="danger" (click)="onCloseChat()">
       <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-      Cerrar
+      @if (isChatClosed()) {
+        Salir
+      } @else {
+        Cerrar
+      }
     </ion-button>
   </div>
 
@@ -21,12 +25,18 @@
       </div>
     } @else {
       @for (msg of messages(); track msg.id) {
-        <div class="message-wrapper" [class.mine]="msg.sender_id === currentUserId">
-          <div class="message-bubble">
-            <span class="message-content">{{ msg.content }}</span>
-            <span class="message-time">{{ msg.created_at | date:'shortTime' }}</span>
+        @if (msg.content.startsWith('[[SYSTEM_CHAT_CLOSED:')) {
+          <div class="system-message">
+            {{ getSystemMessageText(msg.content) }}
           </div>
-        </div>
+        } @else {
+          <div class="message-wrapper" [class.mine]="msg.sender_id === currentUserId">
+            <div class="message-bubble">
+              <span class="message-content">{{ msg.content }}</span>
+              <span class="message-time">{{ msg.created_at | date:'shortTime' }}</span>
+            </div>
+          </div>
+        }
       }
       @if (messages().length === 0) {
         <div class="empty-state">
@@ -43,8 +53,9 @@
       placeholder="Escribe un mensaje..."
       (keyup.enter)="sendMessage()"
       class="message-input"
+      [disabled]="isChatClosed()"
     ></ion-input>
-    <ion-button fill="clear" [disabled]="!newMessage().trim()" (click)="sendMessage()">
+    <ion-button fill="clear" [disabled]="!newMessage().trim() || isChatClosed()" (click)="sendMessage()">
       <ion-icon slot="icon-only" name="send"></ion-icon>
     </ion-button>
   </div>

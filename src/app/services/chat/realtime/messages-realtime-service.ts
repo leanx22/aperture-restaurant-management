@@ -74,7 +74,7 @@ export class ChatRealtimeService {
       {
         event: 'INSERT',
         schema: 'chat',
-        table: 'chat_messages'
+        table: 'room_messages'
       },
       (payload)=>{
         const message = payload.new as Message;

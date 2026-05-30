@@ -16,6 +16,7 @@ import { ChatRoomCardView, ChatRoom } from 'src/app/shared/types/chat/chatRoomTy
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
 import { ChatRoomService } from 'src/app/services/chat/database/chatroom-service';
+import { MessageService } from 'src/app/services/chat/database/message-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 
@@ -40,6 +41,7 @@ import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedb
 export class WaiterChatPage implements OnInit {
   protected readonly requestRealtimeService = inject(RequestRealtimeService);
   private readonly chatRoomService = inject(ChatRoomService);
+  private readonly messageService = inject(MessageService);
   private readonly supabase = inject(SUPABASE_CLIENT);
   private readonly authService = inject(SupaAuthService);
   private readonly storageService = inject(SupaStorageService);
@@ -172,8 +174,21 @@ export class WaiterChatPage implements OnInit {
     if (!roomId) return;
     this.feedbackService.openModal();
     try {
-      await this.chatRoomService.updateRequestStatus(roomId, 'closed');
-      this.activeChatRoomId.set(null);
+      const requests = this.requestRealtimeService.chatRoomList();
+      const room = requests.find(r => r.id === roomId);
+      
+      if (room && room.status !== 'closed') {
+        await this.messageService.createMessage({
+          content: `[[SYSTEM_CHAT_CLOSED:${this.currentUserRole}]]`,
+          sender_id: this.currentUserId!,
+          sender_role: this.currentUserRole,
+          room_id: roomId
+        });
+        await this.chatRoomService.updateRequestStatus(roomId, 'closed');
+      } else {
+        // If it's already closed, just exit the window
+        this.activeChatRoomId.set(null);
+      }
     } catch (error: any) {
       this.feedbackService.notifyError(error.message);
     } finally {

@@ -11,11 +11,11 @@
     <!-- Wrapper limits the height to the remaining screen space reliably -->
     <div class="flex-1 relative w-full min-h-0 mt-2">
       <section
-        class="absolute inset-0 m-auto w-full max-w-[42rem] rounded-[1.75rem] app-surface-raised flex flex-col overflow-hidden"
+        class="absolute inset-0 mx-auto w-full max-w-[42rem] rounded-[1.75rem] app-surface-raised flex flex-col overflow-hidden"
       >
         @if (activeChatRoomId()) {
           <app-chat-window
-            class="flex-1 w-full h-full"
+            class="flex-1 w-full h-full min-h-0"
             [roomId]="activeChatRoomId()!"
             [currentUserId]="currentUserId!"
             [currentUserRole]="currentUserRole"

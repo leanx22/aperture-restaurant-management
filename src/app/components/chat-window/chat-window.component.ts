@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, inject, signal, OnChanges, SimpleChanges, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, inject, signal, OnChanges, SimpleChanges, ViewChild, ElementRef, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonIcon, IonSpinner, IonButton, IonInput } from '@ionic/angular/standalone';
@@ -34,8 +34,28 @@ export class ChatWindowComponent implements OnInit, OnDestroy, OnChanges {
   newMessage = signal<string>('');
   isLoading = signal<boolean>(true);
 
+  isChatClosed = computed(() => {
+    return this.messages().some(m => m.content.startsWith('[[SYSTEM_CHAT_CLOSED:'));
+  });
+
   constructor() {
     addIcons({ send, closeOutline, chevronBackOutline });
+
+    effect(() => {
+      const msgs = this.messages();
+      if (msgs && msgs.length > 0) {
+        setTimeout(() => this.scrollToBottom(), 100);
+      }
+    });
+  }
+
+  getSystemMessageText(content: string): string {
+    try {
+      const role = content.split(':')[1].replace(']]', '');
+      return `El ${role} cerró esta consulta.`;
+    } catch {
+      return 'Esta consulta fue cerrada.';
+    }
   }
 
   ngOnInit() {}
@@ -65,7 +85,7 @@ export class ChatWindowComponent implements OnInit, OnDestroy, OnChanges {
 
   async sendMessage() {
     const text = this.newMessage().trim();
-    if (!text) return;
+    if (!text || this.isChatClosed()) return;
 
     try {
       this.newMessage.set('');

@@ -8,11 +8,11 @@
       <app-brand-back-header backRoute="/cliente"></app-brand-back-header>
     </div>
     <section
-      class="entry-shell flex-1 m-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-5 app-surface-raised flex flex-col"
-      [ngClass]="{'justify-center': (currentUserChatroomStatus()==='active') || (currentUserChatroomStatus()==='pending')}"
+      class="entry-shell flex-1 min-h-0 mx-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-5 app-surface-raised flex flex-col"
+      [ngClass]="{'justify-center': currentUserChatroomStatus() === 'pending'}"
     >
       @if (currentUserChatroomStatus()==='active') {
-        <div class="flex-1 w-full h-full min-h-[400px]">
+        <div class="flex-1 w-full h-full min-h-0 relative">
           @if (currentRoomId()) {
             <app-chat-window
               [roomId]="currentRoomId()!"

@@ -100,7 +100,18 @@ export class ClientChatPage implements OnInit {
     if (!roomId || !this.current_session) return;
     this.feedbackService.openModal();
     try {
-      await this.chatRoomService.updateRequestStatus(roomId, 'closed');
+      const room = await this.chatRoomService.getActiveOrPendingRoom(this.current_session.user.id, this.current_session.user.is_anonymous ? true : false);
+      
+      if (room && room.status !== 'closed') {
+        await this.messageService.createMessage({
+          content: `[[SYSTEM_CHAT_CLOSED:${this.currentUserRole}]]`,
+          sender_id: this.current_session.user.id,
+          sender_role: this.currentUserRole,
+          room_id: roomId
+        });
+        await this.chatRoomService.updateRequestStatus(roomId, 'closed');
+      }
+
       await this.updateStatus(this.current_session.user.id, this.current_session.user.is_anonymous ? true : false);
     } catch (error: any) {
       this.feedbackService.notifyError(error.message);
