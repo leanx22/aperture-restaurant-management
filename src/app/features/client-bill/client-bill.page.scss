@@ -1,0 +1,30 @@
+.bill-scene {
+  display: flex; flex-direction: column;
+  height: 100dvh;
+  background:
+    radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
+    radial-gradient(circle at right top, rgba(154, 144, 255, 0.18), transparent 30%),
+    linear-gradient(180deg, #ddeaf4 0%, #cfdfec 100%);
+}
+
+.bill-header { flex-shrink: 0; }
+
+.bill-empty {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.55rem; padding: 1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0));
+  text-align: center;
+}
+
+.bill-empty__icon {
+  font-size: 4.5rem; color: var(--app-text-muted); margin-bottom: 0.5rem;
+}
+
+.bill-empty__title {
+  margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--app-text);
+}
+
+.bill-empty__text {
+  margin: 0; max-width: 36ch;
+  font-size: 0.95rem; color: var(--app-text-muted); line-height: 1.4;
+}

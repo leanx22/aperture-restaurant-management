@@ -10,6 +10,7 @@ export type OrderStatus =
   | 'in_progress'
   | 'ready'
   | 'delivered'
+  | 'acknowledged'
   | 'closed';
 
 export type SectorStatus = 'pending' | 'in_progress' | 'ready' | null;
@@ -528,6 +529,50 @@ export class OrderService {
     if (update.error) return { success: false, error: update.error.message };
     if (!update.data || update.data.length === 0) {
       return { success: false, error: 'El pedido ya fue procesado por otro mozo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Mozo marca el pedido como entregado: status 'ready' → 'delivered'. La RLS
+   * orders_waiter_deliver exige que sea el mozo del accepted_by. El trigger
+   * SQL notify_order_delivered dispara push al cliente para que confirme la
+   * recepción. El filtro .eq('status','ready') protege contra carreras (dos
+   * mozos entregando en simultáneo, o doble tap sobre la misma card).
+   */
+  async markOrderDelivered(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'delivered' })
+      .eq('id', orderId)
+      .eq('status', 'ready')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido ya cambió de estado. Refrescá la lista.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Cliente confirma la recepción: status 'delivered' → 'acknowledged'. La RLS
+   * orders_owner_acknowledge exige ser dueño de la dining_session. A partir
+   * de acknowledged se habilitan encuesta (P20) y pedir cuenta (P21) en el
+   * hub. El filtro .eq('status','delivered') asegura que el cliente no pueda
+   * confirmar antes de que el mozo haya marcado entregado.
+   */
+  async acknowledgeDelivery(orderId: string): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ status: 'acknowledged' })
+      .eq('id', orderId)
+      .eq('status', 'delivered')
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido todavía no fue entregado. Refrescá y probá de nuevo.' };
     }
     return { success: true };
   }

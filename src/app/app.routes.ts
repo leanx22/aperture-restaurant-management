@@ -155,6 +155,18 @@ export const routes: Routes = [
         canActivate: [authenticationGuard],
         data: { roles: ['cliente'] },
         loadComponent: () => import('./features/client-games/client-games.page').then(m => m.ClientGamesPage)
+      },
+      {
+        // P19: stub habilitado para cliente e invitado. P20 ajusta el acceso
+        // del invitado a encuestas previas si hace falta.
+        path: 'encuesta',
+        loadComponent: () => import('./features/client-survey/client-survey.page').then(m => m.ClientSurveyPage)
+      },
+      {
+        // P19: stub habilitado para cliente e invitado. P21 reemplaza con el
+        // detalle de mesa, QR de propina y pago simulado.
+        path: 'cuenta',
+        loadComponent: () => import('./features/client-bill/client-bill.page').then(m => m.ClientBillPage)
       }
     ]
   },

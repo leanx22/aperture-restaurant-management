@@ -185,6 +185,37 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     }
   }
 
+  protected async onDeliverPressed(orderId: string): Promise<void> {
+    if (this.processingId) return;
+
+    const card = this.inProgressOrders.find((c) => c.id === orderId);
+    if (!card) return;
+
+    const tableLabel = card.tableLabel;
+
+    this.processingId = orderId;
+    await this.feedback.openModal();
+
+    try {
+      const result = await this.orderService.markOrderDelivered(orderId);
+
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos marcar el pedido como entregado.');
+        return;
+      }
+
+      await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} entregado.`);
+      // El pedido sale de "En curso" porque getInProgressOrdersForWaiter filtra
+      // accepted/in_progress/ready. Recargamos para que el index se reacomode.
+      await this.loadInProgress();
+    } catch (error) {
+      console.error('No pudimos marcar el pedido como entregado:', error);
+      await this.feedback.notifyError('No pudimos marcar el pedido como entregado. Probá de nuevo.');
+    } finally {
+      this.processingId = null;
+    }
+  }
+
   protected async onRejectPressed(orderId: string): Promise<void> {
     if (this.processingId) return;
 

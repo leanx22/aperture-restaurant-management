@@ -9,7 +9,8 @@
 
 .hub-header { flex-shrink: 0; }
 
-// Mismo grid double del home en mobile: 1 columna, 2 filas estiradas.
+// Base: 1 columna, 2 filas estiradas (Ver pedido + Jugar).
+// Expandido (status='acknowledged'): 2x2 con los tiles de encuesta y cuenta.
 .hub-grid {
   flex: 1 1 auto; min-height: 0;
   display: grid;
@@ -17,4 +18,8 @@
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0));
+}
+
+.hub-grid--expanded {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
