@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline } from 'ionicons/icons';
+import { bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline, wineOutline } from 'ionicons/icons';
 
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
-import { OrderService, Order, OrderItem, OrderStatus } from 'src/app/services/order/order-service';
+import { OrderService, Order, OrderItem, OrderStatus, SectorStatus } from 'src/app/services/order/order-service';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
@@ -45,6 +45,7 @@ export class ClientOrderPage implements ViewWillEnter {
   protected isConfirmOpen = signal(false);
   protected isSending = signal(false);
   protected updatingItemId = signal<string | null>(null);
+  protected isReverting = signal(false);
 
   protected items = computed(() => this.draft()?.items ?? []);
   protected isEmpty = computed(() => this.items().length === 0);
@@ -57,14 +58,35 @@ export class ClientOrderPage implements ViewWillEnter {
     const status = this.draft()?.status;
     return !!status && status !== 'draft';
   });
+  protected isRejected = computed(() => this.draft()?.status === 'rejected');
   protected backRoute = computed(() => this.isReadOnly() ? '/cliente' : '/cliente/menu');
   protected statusLabel = computed(() => this.labelFor(this.draft()?.status));
   protected statusDetail = computed(() => this.detailFor(this.draft()?.status));
 
+  // Banner por sectores: solo durante accepted/in_progress/ready, cuando cocina
+  // y/o bar tienen un status que mostrar. Para los otros estados (sent, rejected,
+  // delivered) seguimos con el statusDetail genérico.
+  protected showSectors = computed(() => {
+    const status = this.draft()?.status;
+    if (status !== 'accepted' && status !== 'in_progress' && status !== 'ready') return false;
+    return !!this.draft()?.kitchen_status || !!this.draft()?.bar_status;
+  });
+  protected kitchenStatus = computed<SectorStatus>(() => this.draft()?.kitchen_status ?? null);
+  protected barStatus = computed<SectorStatus>(() => this.draft()?.bar_status ?? null);
+
+  protected sectorLabel(status: SectorStatus): string {
+    switch (status) {
+      case 'pending': return 'en cola';
+      case 'in_progress': return 'preparando';
+      case 'ready': return 'listo';
+      default: return '';
+    }
+  }
+
   private listRef = viewChild<ElementRef<HTMLUListElement>>('listEl');
 
   constructor() {
-    addIcons({ bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline });
+    addIcons({ bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline, wineOutline });
     effect((onCleanup) => {
       const ref = this.listRef();
       if (!ref) return;
@@ -134,6 +156,28 @@ export class ClientOrderPage implements ViewWillEnter {
   protected onCloseConfirm(): void {
     if (this.isSending()) return;
     this.isConfirmOpen.set(false);
+  }
+
+  protected async onRevisarPressed(): Promise<void> {
+    const order = this.draft();
+    if (!order || this.isReverting() || order.status !== 'rejected') return;
+
+    this.isReverting.set(true);
+    await this.feedback.openModal();
+
+    try {
+      const result = await this.orderService.revertRejectedToDraft(order.id);
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos reabrir el pedido.');
+        return;
+      }
+      // El UPDATE volvió la order a draft. Releemos el draft hidratado para
+      // que la pantalla salga del modo read-only y los steppers vuelvan.
+      await this.refreshDraft();
+    } finally {
+      this.isReverting.set(false);
+      await this.feedback.closeModal();
+    }
   }
 
   protected async onConfirmSend(): Promise<void> {
@@ -213,7 +257,24 @@ export class ClientOrderPage implements ViewWillEnter {
       // Trae cualquier order activo (draft o posterior). El modo read-only se
       // resuelve en isReadOnly() según status.
       const result = await this.orderService.getActiveOrderForSession(sessionId);
-      this.draft.set(result.success ? result.order : null);
+      const order = result.success ? result.order : null;
+
+      // P13: si la order viene rechazada, no se muestra como vista de estado.
+      // Se auto-revierte a draft y se redirige al menú para que el cliente
+      // edite/sume productos directamente. El feedback modal sigue abierto
+      // durante el revert para enmascarar el flash de la pantalla del pedido.
+      if (order && order.status === 'rejected') {
+        const revertResult = await this.orderService.revertRejectedToDraft(order.id);
+        if (revertResult.success) {
+          await this.router.navigateByUrl('/cliente/menu');
+          await this.feedback.notifySucess('El mozo te pidió que revises el pedido. Editalo desde el menú.');
+          return;
+        }
+        // Si el revert falla (red, RLS, etc.) caemos al render normal: la CTA
+        // "Revisar mi pedido" actúa como fallback manual.
+      }
+
+      this.draft.set(order);
     } finally {
       await this.feedback.closeModal();
       this.isLoading.set(false);

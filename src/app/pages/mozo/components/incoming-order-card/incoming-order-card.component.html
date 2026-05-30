@@ -1,0 +1,28 @@
+<button
+  type="button"
+  class="order-card"
+  [class.is-processing]="isProcessing"
+  [disabled]="isProcessing"
+  (click)="onPress()"
+>
+  <header class="order-card__head">
+    <span class="order-card__table">
+      <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+      Mesa {{ order.tableLabel }}
+    </span>
+    <span class="order-card__waiting">{{ order.waitingLabel }}</span>
+  </header>
+
+  <div class="order-card__body">
+    <p class="order-card__items">{{ order.itemCountLabel }}</p>
+    <p class="order-card__total">{{ order.totalLabel }}</p>
+  </div>
+
+  <footer class="order-card__foot">
+    <span class="order-card__chip">
+      <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+      {{ order.estimatedLabel }}
+    </span>
+    <span class="order-card__cta">Ver detalle</span>
+  </footer>
+</button>

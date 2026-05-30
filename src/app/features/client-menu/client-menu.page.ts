@@ -261,7 +261,7 @@ export class ClientMenuPage implements ViewWillEnter {
 
     const result = await this.orderService.getOrCreateDraft(sessionId);
     if (!result.success || !result.order) {
-      await this.feedback.notifyError('No pudimos abrir el pedido. Probá de nuevo.');
+      await this.feedback.notifyError(result.error ?? 'No pudimos abrir el pedido. Probá de nuevo.');
       return null;
     }
     this.draft.set(result.order);

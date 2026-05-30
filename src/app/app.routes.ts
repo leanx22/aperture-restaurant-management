@@ -132,6 +132,19 @@ export const routes: Routes = [
       {
         path: 'pedido',
         loadComponent: () => import('./features/client-order/client-order.page').then(m => m.ClientOrderPage)
+      },
+      {
+        path: 'hub',
+        loadComponent: () => import('./features/client-hub/client-hub.page').then(m => m.ClientHubPage)
+      },
+      {
+        path: 'juegos',
+        // El padre /cliente admite 'cliente' e 'invitado', pero los juegos son
+        // solo para registrados (PDF P14). Volvemos a aplicar el guard acá
+        // para que el rol se valide sobre la data más restrictiva de esta hija.
+        canActivate: [authenticationGuard],
+        data: { roles: ['cliente'] },
+        loadComponent: () => import('./features/client-games/client-games.page').then(m => m.ClientGamesPage)
       }
     ]
   },

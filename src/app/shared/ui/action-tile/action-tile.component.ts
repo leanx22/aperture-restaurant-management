@@ -19,7 +19,15 @@ import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
 export class ActionTileComponent {
   @Input() title = '';
   @Input() icon = 'menu-outline';
+  @Input() subtitle = '';
+  @Input() subtitleIcon: string | null = null;
+  @Input() disabled = false;
   @Output() pressed = new EventEmitter<void>();
+
+  onPress(): void {
+    if (this.disabled) return;
+    this.pressed.emit();
+  }
 
   constructor() {
     addIcons({ menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline,
