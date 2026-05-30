@@ -134,6 +134,7 @@
             [order]="card"
             [isProcessing]="processingId === card.id"
             (deliver)="onDeliverPressed($event)"
+            (confirmPayment)="onConfirmPaymentPressed($event)"
           ></app-in-progress-order-card>
         </div>
       </div>

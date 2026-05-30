@@ -1,6 +1,8 @@
 <article
   class="ip-card"
   [class.is-ready]="isReady"
+  [class.is-paid]="isPaid"
+  [class.is-bill-requested]="isBillRequested"
 >
   @if (isReady) {
   <div
@@ -8,6 +10,20 @@
     aria-label="Pedido listo para entregar"
   >
     Listo para entregar
+  </div>
+  } @else if (isPaid) {
+  <div
+    class="ip-card__ready-badge ip-card__ready-badge--paid"
+    aria-label="Cliente pagó, confirmar"
+  >
+    PAGÓ — Confirmar
+  </div>
+  } @else if (isBillRequested) {
+  <div
+    class="ip-card__ready-badge ip-card__ready-badge--info"
+    aria-label="Cliente pidió la cuenta"
+  >
+    Pidió la cuenta
   </div>
   }
 
@@ -97,6 +113,15 @@
       (click)="onDeliver()"
     >
       {{ isProcessing ? 'Entregando…' : 'Marcar entregado' }}
+    </app-primary-button>
+    } @else if (isPaid) {
+    <app-primary-button
+      class="ip-card__deliver"
+      expand="block"
+      [disabled]="isProcessing"
+      (click)="onConfirmPayment()"
+    >
+      {{ isProcessing ? 'Confirmando…' : 'Confirmar pago' }}
     </app-primary-button>
     }
   </div>
