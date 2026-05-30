@@ -7,7 +7,6 @@ import {
   cardOutline,
   cashOutline,
   checkmarkCircleOutline,
-  pricetagOutline,
   qrCodeOutline,
   receiptOutline,
   restaurantOutline,
@@ -74,12 +73,12 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
   });
 
   protected subtotal = computed(() => Number(this.order()?.total_amount ?? 0));
-  protected discountPct = computed(() => Number(this.order()?.discount ?? 0));
-  protected discountAmount = computed(() => this.subtotal() * (this.discountPct() / 100));
-  protected netAmount = computed(() => this.subtotal() - this.discountAmount());
   protected tipPct = computed<TipPct | null>(() => (this.order()?.tip_pct ?? null) as TipPct | null);
-  protected tipAmount = computed(() => this.netAmount() * ((this.tipPct() ?? 0) / 100));
-  protected finalTotal = computed(() => this.netAmount() + this.tipAmount());
+  protected tipAmount = computed(() => this.subtotal() * ((this.tipPct() ?? 0) / 100));
+  protected finalTotal = computed(() => this.subtotal() + this.tipAmount());
+  // TODO P15: cuando se integre `orders.discount`, sumar `discountPct`,
+  // `discountAmount` y `netAmount` y aplicar la propina sobre el neto en
+  // vez del subtotal. Plan: total = (subtotal - descuento) × (1 + tip).
 
   protected items = computed<OrderItem[]>(() => this.order()?.items ?? []);
   protected backRoute = computed(() => (this.stage() === 'viewing' ? '/cliente/hub' : null));
@@ -96,7 +95,6 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
       cardOutline,
       cashOutline,
       checkmarkCircleOutline,
-      pricetagOutline,
       qrCodeOutline,
       receiptOutline,
       restaurantOutline,

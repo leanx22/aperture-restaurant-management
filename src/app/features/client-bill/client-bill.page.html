@@ -46,23 +46,10 @@
                 }
               </ul>
               <dl class="bill-summary">
-                <div class="bill-summary__row">
+                <div class="bill-summary__row bill-summary__row--strong">
                   <dt>Subtotal</dt>
                   <dd>{{ formatPrice(subtotal()) }}</dd>
                 </div>
-                @if (discountPct() > 0) {
-                  <div class="bill-summary__row bill-summary__row--accent">
-                    <dt>
-                      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
-                      Descuento ({{ discountPct() }}%)
-                    </dt>
-                    <dd>-{{ formatPrice(discountAmount()) }}</dd>
-                  </div>
-                  <div class="bill-summary__row bill-summary__row--strong">
-                    <dt>Neto</dt>
-                    <dd>{{ formatPrice(netAmount()) }}</dd>
-                  </div>
-                }
               </dl>
             </section>
 
@@ -85,22 +72,12 @@
               <p class="bill-card__title">Escaneá un QR de propina</p>
               <p class="bill-card__text">
                 El local tiene 5 QR según tu satisfacción: 0%, 5%, 10%, 15% o 20%. La propina
-                se aplica sobre el neto.
+                se aplica sobre el subtotal.
               </p>
               <dl class="bill-summary bill-summary--compact">
-                <div class="bill-summary__row">
+                <div class="bill-summary__row bill-summary__row--strong">
                   <dt>Subtotal</dt>
                   <dd>{{ formatPrice(subtotal()) }}</dd>
-                </div>
-                @if (discountPct() > 0) {
-                  <div class="bill-summary__row bill-summary__row--accent">
-                    <dt>Descuento ({{ discountPct() }}%)</dt>
-                    <dd>-{{ formatPrice(discountAmount()) }}</dd>
-                  </div>
-                }
-                <div class="bill-summary__row bill-summary__row--strong">
-                  <dt>Neto</dt>
-                  <dd>{{ formatPrice(netAmount()) }}</dd>
                 </div>
               </dl>
             </section>
@@ -122,19 +99,6 @@
                 <div class="bill-summary__row">
                   <dt>Subtotal</dt>
                   <dd>{{ formatPrice(subtotal()) }}</dd>
-                </div>
-                @if (discountPct() > 0) {
-                  <div class="bill-summary__row bill-summary__row--accent">
-                    <dt>
-                      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
-                      Descuento ({{ discountPct() }}%)
-                    </dt>
-                    <dd>-{{ formatPrice(discountAmount()) }}</dd>
-                  </div>
-                }
-                <div class="bill-summary__row">
-                  <dt>Neto</dt>
-                  <dd>{{ formatPrice(netAmount()) }}</dd>
                 </div>
                 <div class="bill-summary__row bill-summary__row--accent">
                   <dt>
