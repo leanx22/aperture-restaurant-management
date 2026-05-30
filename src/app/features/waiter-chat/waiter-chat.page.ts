@@ -14,6 +14,8 @@ import { ChatRequestsListComponent } from './components/chat-requests-list/chat-
 import { ChatRoomCardView, ChatRoom } from 'src/app/shared/types/chat/chatRoomTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
+import { ChatRoomService } from 'src/app/services/chat/database/chatroom-service';
+import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 
 @Component({
   selector: 'app-waiter-chat',
@@ -28,15 +30,15 @@ import { SupaStorageService } from 'src/app/services/supabase/storage/supa-stora
     IonSegment,
     IonSegmentButton,
     IonLabel,
-    IonInfiniteScroll,
-    IonInfiniteScrollContent,
     BrandBackHeaderComponent,
     ChatRequestsListComponent
   ]
 })
 export class WaiterChatPage implements OnInit {
   protected readonly requestRealtimeService = inject(RequestRealtimeService);
+  private readonly chatRoomService = inject(ChatRoomService);
   private readonly supabase = inject(SUPABASE_CLIENT);
+  private readonly authService = inject(SupaAuthService);
   private readonly storageService = inject(SupaStorageService);
 
   selectedTab = signal<'solicitudes' | 'chats' | 'cerrados'>('solicitudes');
@@ -121,8 +123,16 @@ export class WaiterChatPage implements OnInit {
     this.selectedTab.set(event.detail.value);
   }
 
-  handleRequestAction(event: { id: string, accepted: boolean }) {
+  async handleRequestAction(event: { id: string, accepted: boolean }) {
     console.log(`Request ${event.id} was ${event.accepted ? 'accepted' : 'rejected'}`);
+    const u = await this.authService.getUser();
+    if (!u) throw new Error("No hay un usuario activo.");
+    if(event.accepted){
+      this.chatRoomService.assignWaiterToRoom(event.id, u.id);
+      this.chatRoomService.updateRequestStatus(event.id, 'active');
+    }else{
+      this.chatRoomService.updateRequestStatus(event.id, 'closed');
+    }
   }
 
   onIonInfinite(event: any) {

@@ -12,7 +12,7 @@ export class ChatRealtimeService {
   private readonly MSJSERVICE = inject(MessageService);
   private channel?: RealtimeChannel;
   
-  //private chatMessages = signal<Record<string, Message[]>>({}); //Pasar como computed en el compo
+  //private chatMessages = signal<Record<string, Message[]>>({}); //Pasar como computed en el compo?
   private chatMessages = signal<Message[]>([]);
   public chatMessageList = this.chatMessages.asReadonly();
 
@@ -73,7 +73,7 @@ export class ChatRealtimeService {
       'postgres_changes',
       {
         event: 'INSERT',
-        schema: 'public',
+        schema: 'chat',
         table: 'chat_messages'
       },
       (payload)=>{

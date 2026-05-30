@@ -1,29 +1,51 @@
 <div class="flex flex-col gap-4 min-h-full">
   @for (req of requests; track req.chat_room_id) {
     <div 
-      class="app-surface-raised rounded-[1.25rem] p-5 flex flex-col gap-3 shadow-sm border border-[var(--app-ghost-border)] transition-all duration-300"
+      class="app-surface-raised rounded-[1.25rem] p-5 flex flex-col gap-4 shadow-sm border border-[var(--app-ghost-border)] transition-all duration-300 relative"
       [class.flex-1]="requests.length === 1"
-      [class.justify-center]="requests.length === 1"
     >
-      <div 
-        class="flex flex-col gap-2" 
-        [class.flex-1]="requests.length === 1" 
-        [class.justify-center]="requests.length === 1"
-      >
-        <h3 class="font-bold text-xl m-0 text-[var(--app-text)]">{{ req.created_at }}</h3>
-        <p class="text-[var(--app-text-muted)] m-0 text-base line-clamp-3 overflow-hidden">{{ req.head_message }}</p>
+      <!-- Header: Avatar, Name, Table, Date -->
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-full overflow-hidden flex-shrink-0 bg-[var(--app-surface)]">
+          @if (req.client_photo_url) {
+            <img [src]="req.client_photo_url" alt="Avatar de {{ req.client_name }}" class="w-full h-full object-cover">
+          } @else {
+            <div class="w-full h-full flex items-center justify-center bg-[var(--app-surface-strong)] text-[var(--app-text-muted)]">
+              <span class="font-bold text-xl">{{ (req.client_name ? req.client_name.charAt(0) : 'C') | uppercase }}</span>
+            </div>
+          }
+        </div>
+        
+        <div class="flex-1 min-w-0 flex flex-col justify-center">
+          <div class="flex justify-between items-start">
+            <h3 class="font-bold text-lg m-0 text-[var(--app-text)] truncate leading-tight">{{ req.client_name }}</h3>
+            <span class="text-xs text-[var(--app-text-muted)] font-medium whitespace-nowrap ml-2">{{ req.created_at | date:'shortTime' }}</span>
+          </div>
+          <span class="text-[var(--ion-color-primary)] font-semibold text-sm mt-0">Mesa {{ req.table_id }}</span>
+        </div>
       </div>
-      <div class="flex gap-4 mt-2">
+
+      <!-- Message -->
+      <div class="flex-1 flex flex-col justify-center">
+        <p class="text-[var(--app-text-muted)] m-0 text-[0.95rem] leading-snug line-clamp-3 italic">
+          "{{ req.head_message }}"
+        </p>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 mt-1">
         <ion-button 
           fill="outline" 
           color="danger" 
-          class="flex-1 m-0 font-bold"
+          class="flex-1 m-0 font-bold h-11"
+          style="--border-radius: 1rem; --border-width: 1.5px;"
           (click)="onReject(req.chat_room_id)"
         >
           Rechazar
         </ion-button>
         <ion-button 
-          class="button-solid flex-1 m-0 font-bold"
+          class="button-solid flex-1 m-0 font-bold h-11"
+          style="--border-radius: 1rem;"
           (click)="onAccept(req.chat_room_id)"
         >
           Aceptar
@@ -33,7 +55,13 @@
   }
   @empty {
     <div class="flex flex-col items-center justify-center h-full text-center p-6 text-[var(--app-text-muted)] opacity-70">
-      <p class="font-medium text-lg">No hay solicitudes pendientes.</p>
+      <div class="w-16 h-16 rounded-full bg-[var(--app-surface-strong)] flex items-center justify-center mb-4 border border-[var(--app-ghost-border)]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-[var(--app-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+      </div>
+      <p class="font-medium text-lg m-0">No hay consultas pendientes</p>
+      <p class="text-sm mt-2 mb-0">Los clientes que necesiten ayuda aparecerán aquí.</p>
     </div>
   }
 </div>
