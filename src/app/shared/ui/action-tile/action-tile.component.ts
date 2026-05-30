@@ -1,7 +1,9 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
+import { cardOutline,
+  cashOutline,
+  gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
   peopleOutline,
   gridOutline,
   personAddOutline,
@@ -38,7 +40,9 @@ export class ActionTileComponent {
   }
 
   constructor() {
-    addIcons({ menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline,
+    addIcons({ cardOutline,
+      cashOutline,
+      menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline,
       peopleOutline,
       gridOutline,
       personAddOutline,
