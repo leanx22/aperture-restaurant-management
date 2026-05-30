@@ -20,12 +20,15 @@ export interface InProgressOrderCardSector {
   items: InProgressOrderCardItem[];
 }
 
+export type InProgressOrderStatus = 'accepted' | 'in_progress' | 'ready';
+
 export interface InProgressOrderCardModel {
   id: string;
   tableLabel: string;
   tablePhotoUrl: string | null;
   elapsedLabel: string;
   totalLabel: string;
+  status: InProgressOrderStatus;
   sectors: InProgressOrderCardSector[];
 }
 
@@ -38,6 +41,10 @@ export interface InProgressOrderCardModel {
 })
 export class InProgressOrderCardComponent {
   @Input() order!: InProgressOrderCardModel;
+
+  protected get isReady(): boolean {
+    return this.order?.status === 'ready';
+  }
 
   constructor() {
     addIcons({ restaurantOutline, timeOutline, wineOutline });

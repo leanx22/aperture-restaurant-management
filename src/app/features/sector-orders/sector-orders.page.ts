@@ -166,25 +166,32 @@ export class SectorOrdersPage implements ViewWillEnter, OnDestroy {
     this.processingId = card.id;
     await this.feedback.openModal();
 
-    const result =
-      this.sector === 'kitchen'
-        ? await this.orderService.advanceKitchenStatus(raw.id, current, next)
-        : await this.orderService.advanceBarStatus(raw.id, current, next);
+    // notifyError / notifySucess ya hacen closeModal internamente. Dejamos que
+    // ellos cierren el overlay para no doblar la operación. El finally garantiza
+    // que processingId se libere aunque advance{Kitchen,Bar}Status lance.
+    try {
+      const result =
+        this.sector === 'kitchen'
+          ? await this.orderService.advanceKitchenStatus(raw.id, current, next)
+          : await this.orderService.advanceBarStatus(raw.id, current, next);
 
-    await this.feedback.closeModal();
-    this.processingId = null;
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos actualizar el pedido.');
+        await this.loadOrders();
+        return;
+      }
 
-    if (!result.success) {
-      await this.feedback.notifyError(result.error ?? 'No pudimos actualizar el pedido.');
+      // pending → in_progress: la card sale del tab "Pendientes" y aparece en "En curso".
+      // in_progress → ready: queda fuera del filtro pending|in_progress y desaparece.
+      const verb = next === 'in_progress' ? 'En preparación' : 'Listo';
+      await this.feedback.notifySucess(`Mesa ${card.tableLabel} · ${verb}.`);
       await this.loadOrders();
-      return;
+    } catch (error) {
+      console.error('No pudimos actualizar el pedido:', error);
+      await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+    } finally {
+      this.processingId = null;
     }
-
-    // pending → in_progress: la card sale del tab "Pendientes" y aparece en "En curso".
-    // in_progress → ready: queda fuera del filtro pending|in_progress y desaparece.
-    const verb = next === 'in_progress' ? 'En preparación' : 'Listo';
-    await this.feedback.notifySucess(`Mesa ${card.tableLabel} · ${verb}.`);
-    await this.loadOrders();
   }
 
   private async loadOrders(): Promise<void> {

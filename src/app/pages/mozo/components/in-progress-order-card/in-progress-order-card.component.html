@@ -1,4 +1,16 @@
-<article class="ip-card">
+<article
+  class="ip-card"
+  [class.is-ready]="isReady"
+>
+  @if (isReady) {
+  <div
+    class="ip-card__ready-badge"
+    aria-label="Pedido listo para entregar"
+  >
+    Listo para entregar
+  </div>
+  }
+
   <header class="ip-card__head">
     <p class="ip-card__table-label">Mesa {{ order.tableLabel }}</p>
 

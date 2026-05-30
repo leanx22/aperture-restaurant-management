@@ -30,6 +30,7 @@ import {
   InProgressOrderCardComponent,
   InProgressOrderCardModel,
   InProgressOrderCardSector,
+  InProgressOrderStatus,
   SectorChipKey,
 } from './components/in-progress-order-card/in-progress-order-card.component';
 
@@ -91,10 +92,13 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
 
     this.notificationSub?.unsubscribe();
     this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
-      // El trigger SQL notify_order_sent dispara kind='order_sent' a roles=['mozo'].
-      // Si la app está abierta en /mozo, refrescamos el listado sin tocar nada.
+      // notify_order_sent (P12) → kind='order_sent' a roles=['mozo'].
+      // notify_order_ready (P18) → kind='order_ready' al mozo via accepted_by;
+      // refresca la pestaña En curso para que la card marque el badge "Listo".
       if (kind === 'order_sent') {
         this.loadPending();
+      } else if (kind === 'order_ready') {
+        this.loadInProgress();
       }
     });
 
@@ -158,20 +162,27 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     this.processingId = orderId;
     await this.feedback.openModal();
 
-    const result = await this.orderService.acceptOrder(orderId);
+    // notifyError / notifySucess ya hacen closeModal internamente. Dejamos que
+    // ellos cierren el overlay para no doblar la operación. El finally garantiza
+    // que processingId se libere aunque acceptOrder lance por red/runtime.
+    try {
+      const result = await this.orderService.acceptOrder(orderId);
 
-    await this.feedback.closeModal();
-    this.processingId = null;
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos aceptar el pedido.');
+        return;
+      }
 
-    if (!result.success) {
-      await this.feedback.notifyError(result.error ?? 'No pudimos aceptar el pedido.');
-      return;
+      await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} derivado a ${this.formatSectors(kitchenCount, barCount)}.`);
+      // El pedido sale de "pendientes" y entra en "en curso"; refrescamos ambos
+      // listados para que el mozo lo vea al cambiar de tab.
+      await Promise.all([this.loadPending(), this.loadInProgress()]);
+    } catch (error) {
+      console.error('No pudimos aceptar el pedido:', error);
+      await this.feedback.notifyError('No pudimos aceptar el pedido. Probá de nuevo.');
+    } finally {
+      this.processingId = null;
     }
-
-    await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} derivado a ${this.formatSectors(kitchenCount, barCount)}.`);
-    // El pedido sale de "pendientes" y entra en "en curso"; refrescamos ambos
-    // listados para que el mozo lo vea al cambiar de tab.
-    await Promise.all([this.loadPending(), this.loadInProgress()]);
   }
 
   protected async onRejectPressed(orderId: string): Promise<void> {
@@ -185,18 +196,22 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
     this.processingId = orderId;
     await this.feedback.openModal();
 
-    const result = await this.orderService.rejectOrder(orderId);
+    try {
+      const result = await this.orderService.rejectOrder(orderId);
 
-    await this.feedback.closeModal();
-    this.processingId = null;
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos rechazar el pedido.');
+        return;
+      }
 
-    if (!result.success) {
-      await this.feedback.notifyError(result.error ?? 'No pudimos rechazar el pedido.');
-      return;
+      await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} devuelto al cliente.`);
+      await this.loadPending();
+    } catch (error) {
+      console.error('No pudimos rechazar el pedido:', error);
+      await this.feedback.notifyError('No pudimos rechazar el pedido. Probá de nuevo.');
+    } finally {
+      this.processingId = null;
     }
-
-    await this.feedback.notifySucess(`Pedido de mesa ${tableLabel} devuelto al cliente.`);
-    await this.loadPending();
   }
 
   private formatSectors(kitchenCount: number, barCount: number): string {
@@ -264,6 +279,7 @@ export class MozoPage implements ViewWillEnter, OnDestroy {
       tablePhotoUrl: o.table_photo_url,
       elapsedLabel: this.formatElapsedLabel(minutes, o.accepted_at),
       totalLabel: this.priceFmt.format(o.total_amount),
+      status: o.status as InProgressOrderStatus,
       sectors: this.groupItemsForInProgress(o.items, o.kitchen_status, o.bar_status),
     };
   }

@@ -1,9 +1,10 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent, IonIcon, IonModal, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { bagHandleOutline, paperPlaneOutline, restaurantOutline, timeOutline, wineOutline } from 'ionicons/icons';
+import { Subscription } from 'rxjs';
 
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
@@ -11,6 +12,7 @@ import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/sec
 import { OrderService, Order, OrderItem, OrderStatus, SectorStatus } from 'src/app/services/order/order-service';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { NotificationService } from 'src/app/services/notifications/notification-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 import { QtyStepperComponent } from '../client-menu/components/qty-stepper/qty-stepper.component';
 
@@ -33,12 +35,15 @@ const CARD_GAP_PX = 12;
     QtyStepperComponent,
   ],
 })
-export class ClientOrderPage implements ViewWillEnter {
+export class ClientOrderPage implements ViewWillEnter, OnDestroy {
   private orderService = inject(OrderService);
   private diningSessionService = inject(DiningSessionService);
   private auth = inject(SupaAuthService);
   private feedback = inject(UiFeedbackProcess);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
+
+  private notificationSub: Subscription | null = null;
 
   protected isLoading = signal(true);
   protected draft = signal<Order | null>(null);
@@ -112,6 +117,20 @@ export class ClientOrderPage implements ViewWillEnter {
   async ionViewWillEnter() {
     this.isConfirmOpen.set(false);
     await this.loadDraft();
+
+    // notify_order_ready (P18) dispara kind='order_ready_client' a roles
+    // cliente/invitado. Si el cliente tiene esta pantalla abierta, refrescamos
+    // el draft para que el banner muestre "Listo para entregar" sin reabrir.
+    this.notificationSub?.unsubscribe();
+    this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
+      if (kind === 'order_ready_client') {
+        this.loadDraft();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.notificationSub?.unsubscribe();
   }
 
   protected subtotalFor(item: OrderItem): number {
