@@ -294,3 +294,15 @@ Una vez que el metre asigna mesa, el cliente escanea el QR de su mesa para vincu
 | 3    | MOV_RED  | 4         | `{"type":"table","tableId":3}` | [`docs/qr/mesa_03.png`](docs/qr/mesa_03.png) |
 | 4    | Estándar | 8         | `{"type":"table","tableId":4}` | [`docs/qr/mesa_04.png`](docs/qr/mesa_04.png) |
 | 5    | VIP      | 10        | `{"type":"table","tableId":5}` | [`docs/qr/mesa_05.png`](docs/qr/mesa_05.png) |
+
+### QR de propinas
+
+Cuando el cliente pide la cuenta (PDF P21), escanea uno de los 5 QR de propina según su satisfacción. El porcentaje se aplica sobre el neto post-descuento.
+
+| Propina | Payload                          | Archivo                                      |
+| ------- | -------------------------------- | -------------------------------------------- |
+| 0 %     | `{"type":"tip","pct":0}`         | [`docs/qr/tip-0.png`](docs/qr/tip-0.png)     |
+| 5 %     | `{"type":"tip","pct":5}`         | [`docs/qr/tip-5.png`](docs/qr/tip-5.png)     |
+| 10 %    | `{"type":"tip","pct":10}`        | [`docs/qr/tip-10.png`](docs/qr/tip-10.png)   |
+| 15 %    | `{"type":"tip","pct":15}`        | [`docs/qr/tip-15.png`](docs/qr/tip-15.png)   |
+| 20 %    | `{"type":"tip","pct":20}`        | [`docs/qr/tip-20.png`](docs/qr/tip-20.png)   |
