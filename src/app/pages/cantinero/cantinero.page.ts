@@ -15,14 +15,14 @@ export class CantineroPage implements OnInit {
 
   protected readonly cantineroActions: HomeAction[] = [
     {
+      title: 'Pedidos pendientes',
+      icon: 'wine-outline',
+      urlRedirect: '/cantinero/pedidos'
+    },
+    {
       title: 'Agregar bebida',
       icon: 'beer-outline',
       urlRedirect: '/cantinero/new-product'
-    },
-    {
-      title: 'Ver pedidos',
-      icon: 'pin-outline',
-      urlRedirect: ''
     }
   ];
 

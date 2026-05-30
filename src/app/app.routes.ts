@@ -92,6 +92,11 @@ export const routes: Routes = [
       {
         path:'new-product',
         loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
+      },
+      {
+        path:'pedidos',
+        data: { sector: 'kitchen' },
+        loadComponent: () => import('./features/sector-orders/sector-orders.page').then(m => m.SectorOrdersPage)
       }
     ]
   },
@@ -107,6 +112,11 @@ export const routes: Routes = [
       {
         path:'new-product',
         loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
+      },
+      {
+        path:'pedidos',
+        data: { sector: 'bar' },
+        loadComponent: () => import('./features/sector-orders/sector-orders.page').then(m => m.SectorOrdersPage)
       }
     ]
   },

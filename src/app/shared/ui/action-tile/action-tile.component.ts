@@ -1,14 +1,16 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline, 
-  peopleOutline, 
-  gridOutline, 
-  personAddOutline, 
-  barChartOutline, 
+import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
+  peopleOutline,
+  gridOutline,
+  personAddOutline,
+  barChartOutline,
   pinOutline,
   beerOutline,
-  pizzaOutline} from 'ionicons/icons';
+  pizzaOutline,
+  restaurantOutline,
+  wineOutline} from 'ionicons/icons';
 
 @Component({
   selector: 'app-action-tile',
@@ -31,13 +33,15 @@ export class ActionTileComponent {
 
   constructor() {
     addIcons({ menuOutline, qrCodeOutline, gameControllerOutline, receiptOutline,
-      peopleOutline,     
-      gridOutline,       
-      personAddOutline,  
+      peopleOutline,
+      gridOutline,
+      personAddOutline,
       barChartOutline,
       pinOutline,
       beerOutline,
-      pizzaOutline
+      pizzaOutline,
+      restaurantOutline,
+      wineOutline
      });
   }
 }

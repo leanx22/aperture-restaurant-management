@@ -6,14 +6,27 @@ import { restaurantOutline, timeOutline, wineOutline } from 'ionicons/icons';
 
 export type SectorChipKey = 'pending' | 'in_progress' | 'ready';
 
+export interface InProgressOrderCardItem {
+  name: string;
+  qty: number;
+  imageUrl: string | null;
+}
+
+export interface InProgressOrderCardSector {
+  label: 'Cocina' | 'Bar';
+  icon: 'restaurant-outline' | 'wine-outline';
+  status: SectorChipKey;
+  statusLabel: string;
+  items: InProgressOrderCardItem[];
+}
+
 export interface InProgressOrderCardModel {
   id: string;
   tableLabel: string;
-  totalLabel: string;
-  itemCountLabel: string;
+  tablePhotoUrl: string | null;
   elapsedLabel: string;
-  kitchen: SectorChipKey | null;
-  bar: SectorChipKey | null;
+  totalLabel: string;
+  sectors: InProgressOrderCardSector[];
 }
 
 @Component({
@@ -28,15 +41,5 @@ export class InProgressOrderCardComponent {
 
   constructor() {
     addIcons({ restaurantOutline, timeOutline, wineOutline });
-  }
-
-  // Etiqueta corta del status de un sector. null => sin items en ese sector.
-  sectorLabel(key: SectorChipKey | null): string {
-    switch (key) {
-      case 'pending': return 'en cola';
-      case 'in_progress': return 'preparando';
-      case 'ready': return 'listo';
-      default: return '';
-    }
   }
 }

@@ -1,0 +1,91 @@
+<ion-content
+  [scrollY]="false"
+  [fullscreen]="true"
+>
+  <div class="sector-scene app-safe-top">
+    <div class="sector-header px-4 pt-3">
+      <app-brand-back-header [backRoute]="config.backRoute"></app-brand-back-header>
+
+      <header class="text-center mt-1 mb-2 flex pl-[2.5rem]">
+        <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold my-auto flex-1">
+          {{ config.eyebrow }}
+        </p>
+
+        <app-refresh-icon-button
+          (refresh)="onRefreshPressed()"
+          [disabled]="isRefreshing || isLoading"
+        ></app-refresh-icon-button>
+      </header>
+
+      <ion-segment
+        class="sector-segment"
+        [value]="segment"
+        (ionChange)="onSegmentChanged($any($event).detail.value)"
+      >
+        <ion-segment-button value="pending">
+          <ion-label>Pendientes ({{ pendingCards.length }})</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="in_progress">
+          <ion-label>En curso ({{ inProgressCards.length }})</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    @if (isLoading) {
+    <!-- spinner global cubre la pantalla -->
+    } @else if (visibleCards.length === 0) {
+    <div class="empty-state">
+      <div class="empty-state__icon">
+        <ion-icon
+          [name]="config.headerIcon"
+          aria-hidden="true"
+        ></ion-icon>
+      </div>
+      <p class="empty-state__title">{{ emptyTitle }}</p>
+      <p class="empty-state__text">{{ config.emptyText }}</p>
+      <button
+        type="button"
+        class="empty-state__refresh"
+        (click)="onRefreshPressed()"
+      >
+        <ion-icon
+          name="refresh-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        Actualizar
+      </button>
+    </div>
+    } @else {
+    <div
+      class="cards-scroll"
+      (scroll)="onScroll($event)"
+    >
+      @for (card of visibleCards; track card.id) {
+      <div class="card-slide">
+        <div class="card-slide__inner">
+          <app-sector-order-card
+            [order]="card"
+            [isProcessing]="processingId === card.id"
+            (advancePressed)="onAdvancePressed(card)"
+          ></app-sector-order-card>
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (visibleCards.length > 1) {
+    <div
+      class="pagination-dots"
+      aria-hidden="true"
+    >
+      @for (card of visibleCards; track card.id; let i = $index) {
+      <span
+        class="pagination-dots__dot"
+        [class.is-active]="i === currentIndex"
+      ></span>
+      }
+    </div>
+    }
+    }
+  </div>
+</ion-content>

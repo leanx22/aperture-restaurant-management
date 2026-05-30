@@ -38,26 +38,55 @@ export interface Order {
   items: OrderItem[];
 }
 
+export interface OrderItemBrief {
+  name: string;
+  qty: number;
+  type: ProductType;
+  image_url: string | null;
+}
+
 export interface PendingOrderSummary {
   id: string;
   dining_session_id: string;
   table_id: number | null;
+  table_photo_url: string | null;
   total_amount: number;
   estimated_minutes: number;
   sent_at: string | null;
-  item_count: number;
+  items: OrderItemBrief[];
 }
 
 export interface InProgressOrderSummary {
   id: string;
   dining_session_id: string;
   table_id: number | null;
+  table_photo_url: string | null;
   status: OrderStatus;
   total_amount: number;
   accepted_at: string | null;
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
-  item_count: number;
+  items: OrderItemBrief[];
+}
+
+export type SectorActiveStatus = 'pending' | 'in_progress';
+export type SectorNextStatus = 'in_progress' | 'ready';
+
+export interface SectorOrderItem {
+  name: string;
+  qty: number;
+  image_url: string | null;
+  elaboration_time: number;
+}
+
+export interface SectorOrder {
+  id: string;
+  dining_session_id: string;
+  table_id: number | null;
+  table_photo_url: string | null;
+  status: SectorActiveStatus;
+  accepted_at: string | null;
+  items: SectorOrderItem[];
 }
 
 @Injectable({
@@ -316,8 +345,9 @@ export class OrderService {
   }
 
   /**
-   * Lista de pedidos pendientes para el mozo (status='sent'). Incluye table_id
-   * desde dining_sessions y un count de items para la card del tablero.
+   * Lista de pedidos pendientes para el mozo (status='sent'). Trae table_id +
+   * foto de mesa e items con foto, nombre, qty y type para que la card del
+   * tablero renderice todo sin segundo fetch.
    * Ordenados por sent_at asc para atender primero los más viejos.
    */
   async getPendingOrders(): Promise<{ success: boolean; data: PendingOrderSummary[] }> {
@@ -325,8 +355,17 @@ export class OrderService {
       .from('orders')
       .select(`
         id, dining_session_id, total_amount, estimated_minutes, sent_at,
-        dining_sessions:dining_session_id ( table_id ),
-        order_items ( id )
+        dining_sessions:dining_session_id (
+          table_id,
+          tables:table_id ( photo )
+        ),
+        order_items (
+          qty,
+          products:product_id (
+            name, type,
+            product_images ( image_path )
+          )
+        )
       `)
       .eq('status', 'sent')
       .order('sent_at', { ascending: true });
@@ -337,10 +376,11 @@ export class OrderService {
       id: row.id,
       dining_session_id: row.dining_session_id,
       table_id: row.dining_sessions?.table_id ?? null,
+      table_photo_url: this.resolveTablePhotoUrl(row.dining_sessions),
       total_amount: Number(row.total_amount ?? 0),
       estimated_minutes: row.estimated_minutes ?? 0,
       sent_at: row.sent_at,
-      item_count: Array.isArray(row.order_items) ? row.order_items.length : 0,
+      items: this.mapOrderItems(row.order_items),
     }));
 
     return { success: true, data };
@@ -348,9 +388,9 @@ export class OrderService {
 
   /**
    * Lista de pedidos en curso (accepted/in_progress/ready) que aceptó este mozo.
-   * Usado por el segmento "En curso" del tablero del mozo para seguir las mesas
-   * que tomó hasta que se entreguen (P18). Trae kitchen_status / bar_status para
-   * que la card muestre el avance por sector.
+   * Usado por el segmento "En curso" del tablero del mozo. Trae kitchen_status /
+   * bar_status + items hidratados para que la card muestre el avance por sector
+   * y el desglose con fotos.
    */
   async getInProgressOrdersForWaiter(
     waiterId: string,
@@ -359,8 +399,17 @@ export class OrderService {
       .from('orders')
       .select(`
         id, dining_session_id, status, total_amount, accepted_at, kitchen_status, bar_status,
-        dining_sessions:dining_session_id ( table_id ),
-        order_items ( id )
+        dining_sessions:dining_session_id (
+          table_id,
+          tables:table_id ( photo )
+        ),
+        order_items (
+          qty,
+          products:product_id (
+            name, type,
+            product_images ( image_path )
+          )
+        )
       `)
       .eq('accepted_by', waiterId)
       .in('status', ['accepted', 'in_progress', 'ready'])
@@ -372,15 +421,32 @@ export class OrderService {
       id: row.id,
       dining_session_id: row.dining_session_id,
       table_id: row.dining_sessions?.table_id ?? null,
+      table_photo_url: this.resolveTablePhotoUrl(row.dining_sessions),
       status: row.status as OrderStatus,
       total_amount: Number(row.total_amount ?? 0),
       accepted_at: row.accepted_at,
       kitchen_status: row.kitchen_status ?? null,
       bar_status: row.bar_status ?? null,
-      item_count: Array.isArray(row.order_items) ? row.order_items.length : 0,
+      items: this.mapOrderItems(row.order_items),
     }));
 
     return { success: true, data };
+  }
+
+  private resolveTablePhotoUrl(diningSessionsRow: any): string | null {
+    const path = diningSessionsRow?.tables?.photo ?? null;
+    if (!path) return null;
+    return this.resolvePublicUrl(this.tableImageBucketId, path);
+  }
+
+  private mapOrderItems(items: any): OrderItemBrief[] {
+    if (!Array.isArray(items)) return [];
+    return items.map((it: any) => ({
+      name: it.products?.name ?? '',
+      qty: it.qty,
+      type: (it.products?.type ?? 'dish') as ProductType,
+      image_url: this.firstProductImageUrl(it.products),
+    }));
   }
 
   /**
@@ -482,6 +548,128 @@ export class OrderService {
     if (update.error) return { success: false, error: update.error.message };
     if (!update.data || update.data.length === 0) {
       return { success: false, error: 'No pudimos reabrir el pedido. Refrescá y probá de nuevo.' };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Tablero de cocina (P16): orders con kitchen_status pending|in_progress.
+   * Items filtrados a dish + dessert; los drinks quedan invisibles para cocina.
+   * Ordenados por accepted_at asc para atender primero los más viejos.
+   */
+  async getKitchenOrders(): Promise<{ success: boolean; data: SectorOrder[] }> {
+    return this.getSectorOrders('kitchen');
+  }
+
+  /**
+   * Tablero de bar (P17): análogo a getKitchenOrders pero con bar_status y
+   * type='drink'.
+   */
+  async getBarOrders(): Promise<{ success: boolean; data: SectorOrder[] }> {
+    return this.getSectorOrders('bar');
+  }
+
+  private tableImageBucketId = 'tables-images';
+
+  private async getSectorOrders(sector: 'kitchen' | 'bar'): Promise<{ success: boolean; data: SectorOrder[] }> {
+    const statusCol = sector === 'kitchen' ? 'kitchen_status' : 'bar_status';
+    const allowedTypes: ProductType[] = sector === 'kitchen' ? ['dish', 'dessert'] : ['drink'];
+
+    const q = await this.supabase
+      .from('orders')
+      .select(`
+        id, dining_session_id, kitchen_status, bar_status, accepted_at,
+        dining_sessions:dining_session_id (
+          table_id,
+          tables:table_id ( photo )
+        ),
+        order_items (
+          qty,
+          products:product_id (
+            name, type, elaboration_time,
+            product_images ( image_path )
+          )
+        )
+      `)
+      .in(statusCol, ['pending', 'in_progress'])
+      .order('accepted_at', { ascending: true });
+
+    if (q.error || !q.data) return { success: false, data: [] };
+
+    const data: SectorOrder[] = q.data.map((row: any) => {
+      const items: SectorOrderItem[] = (row.order_items ?? [])
+        .filter((it: any) => allowedTypes.includes(it.products?.type))
+        .map((it: any) => ({
+          name: it.products?.name ?? '',
+          qty: it.qty,
+          image_url: this.firstProductImageUrl(it.products),
+          elaboration_time: it.products?.elaboration_time ?? 0,
+        }));
+
+      const tablePhotoPath = row.dining_sessions?.tables?.photo ?? null;
+
+      return {
+        id: row.id,
+        dining_session_id: row.dining_session_id,
+        table_id: row.dining_sessions?.table_id ?? null,
+        table_photo_url: tablePhotoPath ? this.resolvePublicUrl(this.tableImageBucketId, tablePhotoPath) : null,
+        status: (sector === 'kitchen' ? row.kitchen_status : row.bar_status) as SectorActiveStatus,
+        accepted_at: row.accepted_at,
+        items,
+      };
+    });
+
+    return { success: true, data };
+  }
+
+  private firstProductImageUrl(product: any): string | null {
+    const path = product?.product_images?.[0]?.image_path;
+    if (!path) return null;
+    return this.resolvePublicUrl(this.productImageBucketId, path);
+  }
+
+  private resolvePublicUrl(bucket: string, path: string): string {
+    return this.supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  }
+
+  /**
+   * Cocina avanza kitchen_status: pending → in_progress → ready. El filtro
+   * .eq('kitchen_status', current) protege contra carreras (otro cocinero
+   * ya avanzó la orden). El trigger SQL enforce_sector_status_transition
+   * valida que el salto sea forward-only.
+   */
+  async advanceKitchenStatus(
+    orderId: string,
+    current: SectorActiveStatus,
+    next: SectorNextStatus,
+  ): Promise<{ success: boolean; error?: string }> {
+    return this.advanceSectorStatus(orderId, 'kitchen_status', current, next);
+  }
+
+  async advanceBarStatus(
+    orderId: string,
+    current: SectorActiveStatus,
+    next: SectorNextStatus,
+  ): Promise<{ success: boolean; error?: string }> {
+    return this.advanceSectorStatus(orderId, 'bar_status', current, next);
+  }
+
+  private async advanceSectorStatus(
+    orderId: string,
+    column: 'kitchen_status' | 'bar_status',
+    current: SectorActiveStatus,
+    next: SectorNextStatus,
+  ): Promise<{ success: boolean; error?: string }> {
+    const update = await this.supabase
+      .from('orders')
+      .update({ [column]: next })
+      .eq('id', orderId)
+      .eq(column, current)
+      .select('id');
+
+    if (update.error) return { success: false, error: update.error.message };
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'El pedido ya cambió de estado. Refrescá la lista.' };
     }
     return { success: true };
   }
