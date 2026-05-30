@@ -79,7 +79,7 @@ export class ClientChatPage implements OnInit {
         content: message,
         sender_id: user.id,
         sender_role: userRole,
-        room_id: ""
+        room_id: chatRoom.id
       })
       await this.updateStatus(user.id, user.is_anonymous ? true:false);
     }catch(error: any){

@@ -21,7 +21,7 @@
     client_photo_url: string,
     table_id: number,
     head_message: string,
-    waiter_assigned: boolean,
+    waiter_assigned: boolean, // ?
     status: 'pending' | 'active' | 'closed',
     created_at: string
   }

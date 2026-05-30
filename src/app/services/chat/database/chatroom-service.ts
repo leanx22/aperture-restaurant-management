@@ -17,8 +17,14 @@ export class ChatRoomService {
    */
   public async requestNewChatRoom(payload: ChatRoomInsert): Promise<ChatRoom> {
     const { data, error } = await this.SUPA
-      .from(this.TNAME)
-      .insert(payload)
+    .schema('chat')  
+    .from(this.TNAME)
+      .insert(
+        {
+          ...payload,
+          status: 'pending',
+        }
+      )
       .select()
       .single();
 
@@ -41,7 +47,7 @@ export class ChatRoomService {
    * @returns Retorna un array de ChatRoom.
    */
   public async getChatRooms(filters?: ChatRoomFilters, order?: ChatRoomOrder): Promise<ChatRoom[]>{
-    let query = this.SUPA.from(this.TNAME).select();
+    let query = this.SUPA.schema('chat').from(this.TNAME).select();
     
     if(filters?.user){
       query = query.eq('user_id', filters.user);
@@ -88,7 +94,8 @@ export class ChatRoomService {
    */
   public async assignWaiterToRoom(chatRoomId: string, waiterId: string, updateStaus: boolean = true): Promise<ChatRoom> {
     const { data, error } = await this.SUPA
-      .from(this.TNAME)
+    .schema('chat')  
+    .from(this.TNAME)
       .update({ waiter_id: waiterId })
       .eq("id", chatRoomId)
       .is("waiter_id", null) //Para evitar re-asignaciones
@@ -118,7 +125,8 @@ export class ChatRoomService {
    */
   public async updateRequestStatus(chatRoomId: string, status: 'pending' | 'active' | 'closed'){
     const { data, error } = await this.SUPA
-      .from(this.TNAME)
+    .schema('chat')  
+    .from(this.TNAME)
       .update({ status: status })
       .eq("id", chatRoomId)
 

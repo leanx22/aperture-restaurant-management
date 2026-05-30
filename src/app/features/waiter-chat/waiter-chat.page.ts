@@ -1,16 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { IonContent, IonSpinner, IonIcon, IonSegment, IonSegmentButton, IonLabel, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/angular/standalone';
-import { ChatFacade } from 'src/app/services/chat/chat-facade';
+import { IonContent,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
+  IonInfiniteScroll,
+  IonInfiniteScrollContent } from '@ionic/angular/standalone';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
-import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
-import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
-import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
+import { RequestRealtimeService } from 'src/app/services/chat/realtime/chatroom-realtime-service';
 import { ChatRequestsListComponent } from './components/chat-requests-list/chat-requests-list.component';
-import { ChatRequestCardView, ChatRequestDB } from 'src/app/shared/types/chat/chatRoomTypes';
-import { RequestRealtimeService } from 'src/app/services/chat/request-realtime-service';
+import { ChatRoomCardView, ChatRoom } from 'src/app/shared/types/chat/chatRoomTypes';
+import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
+import { SupaStorageService } from 'src/app/services/supabase/storage/supa-storage-service';
 
 @Component({
   selector: 'app-waiter-chat',
@@ -32,60 +35,13 @@ import { RequestRealtimeService } from 'src/app/services/chat/request-realtime-s
   ]
 })
 export class WaiterChatPage implements OnInit {
-  protected readonly chatFacade = inject(ChatFacade);
   protected readonly requestRealtimeService = inject(RequestRealtimeService);
+  private readonly supabase = inject(SUPABASE_CLIENT);
+  private readonly storageService = inject(SupaStorageService);
 
   selectedTab = signal<'solicitudes' | 'chats' | 'cerrados'>('solicitudes');
 
-  mockRequests = signal<ChatRequestCardView[]>([
-    {
-      id: '1',
-      status: 'pending',
-      main_message: 'Mock message 1',
-      sender_display_name: "Tester 01",
-      sender_photo_url:'https://placehold.co/200x200?text=TST',
-      table_number: 1,
-      created_at: '2026-01-01T00:00:00.000Z'
-    },
-    {
-      id: '2',
-      status: 'pending',
-      main_message: 'Mock message 2',
-      sender_display_name: "Tester 02",
-      sender_photo_url:'https://placehold.co/200x200?text=TST2',
-      table_number: 2,
-      created_at: '2026-01-01T00:00:00.000Z'
-    },
-    {
-      id: '3',
-      status: 'pending',
-      main_message: 'Mock message 3',
-      sender_display_name: "Tester 03",
-      sender_photo_url:'https://placehold.co/200x200?text=TST3',
-      table_number: 3,
-      created_at: '2026-01-01T00:00:00.000Z'
-    },
-    {
-      id: '4',
-      status: 'pending',
-      main_message: 'Mock message 4',
-      sender_display_name: "Tester 04",
-      sender_photo_url:'https://placehold.co/200x200?text=TST4',
-      table_number: 4,
-      created_at: '2026-01-01T00:00:00.000Z'
-    },
-    {
-      id: '5',
-      status: 'pending',
-      main_message: 'Mock message 5',
-      sender_display_name: "Tester 05",
-      sender_photo_url:'https://placehold.co/200x200?text=TST5',
-      table_number: 5,
-      created_at: '2026-01-01T00:00:00.000Z'
-    }
-  ]);
-
-  chatRequestsCardViews = signal<ChatRequestCardView[]>([]);
+  chatRequestsCardViews = signal<ChatRoomCardView[]>([]);
   
   filteredRequests = computed(() => {
     const tab = this.selectedTab();
@@ -100,15 +56,51 @@ export class WaiterChatPage implements OnInit {
 
   constructor() {
     effect(() => {
-      const requests = this.requestRealtimeService.chatRequests();
+      const requests = this.requestRealtimeService.chatRoomList();
       this.loadCardViews(requests);
     });
   }
 
-  private async loadCardViews(requests: ChatRequestDB[]) {
+  private async hydrateRequest(room: ChatRoom): Promise<ChatRoomCardView> {
+    let client_name = 'Cliente';
+    let client_photo_url = 'https://placehold.co/200x200?text=CL';
+
+    if (room.user_id) {
+      const { data } = await this.supabase.from('users').select('first_name, last_name, photo').eq('id', room.user_id).single();
+      if (data) {
+        client_name = `${data.first_name || ''} ${data.last_name || ''}`.trim();
+        if (data.photo) {
+          const urlResponse = await this.storageService.getUrlFromPath('profile-photos', data.photo);
+          client_photo_url = urlResponse.data.publicUrl;
+        }
+      }
+    } else if (room.guest_id) {
+      const { data } = await this.supabase.from('guests').select('name, image_path').eq('user_id', room.guest_id).single();
+      if (data) {
+        client_name = data.name;
+        if (data.image_path) {
+          const urlResponse = await this.storageService.getUrlFromPath('guest-profiles', data.image_path);
+          client_photo_url = urlResponse.data.publicUrl;
+        }
+      }
+    }
+
+    return {
+      chat_room_id: room.id,
+      client_name,
+      client_photo_url,
+      table_id: room.table_id,
+      head_message: room.head_message,
+      waiter_assigned: !!room.waiter_id,
+      status: room.status,
+      created_at: room.created_at
+    };
+  }
+
+  private async loadCardViews(requests: ChatRoom[]) {
     try {
       const views = await Promise.all(
-        requests.map(req => this.chatFacade.parseRequestToView(req))
+        requests.map(req => this.hydrateRequest(req))
       );
       this.chatRequestsCardViews.set(views);
     } catch (error) {
@@ -117,9 +109,8 @@ export class WaiterChatPage implements OnInit {
   }
 
   async ionViewWillEnter() {
-    await this.requestRealtimeService.loadPrevRequests();
+    await this.requestRealtimeService.loadChatRooms();
     this.requestRealtimeService.connect();
-    //this.chatRequests.set(this.requestRealtimeService.chatRequests());
   }
 
   ngOnInit() {
@@ -132,8 +123,6 @@ export class WaiterChatPage implements OnInit {
 
   handleRequestAction(event: { id: string, accepted: boolean }) {
     console.log(`Request ${event.id} was ${event.accepted ? 'accepted' : 'rejected'}`);
-    
-    //this.mockRequests.update(requests => requests.filter(req => req.request.request_id !== event.id));
   }
 
   onIonInfinite(event: any) {

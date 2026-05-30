@@ -18,7 +18,8 @@ export class MessageService {
    */
   public async createMessage(payload: MessageInsert): Promise<Message> {
     const { data, error } = await this.SUPA
-      .from(this.TNAME)
+    .schema('chat')  
+    .from(this.TNAME)
       .insert(payload)
       .select()
       .single();
@@ -43,7 +44,7 @@ export class MessageService {
    */
   public async getMessages(filters?: MessageFilters, order?: MessageOrder): Promise<Message[]> {
 
-    let query = this.SUPA.from(this.TNAME).select();
+    let query = this.SUPA.schema('chat').from(this.TNAME).select();
     
     if (filters?.room_ids?.length) {
       query = query.in("room_id", filters.room_ids);
