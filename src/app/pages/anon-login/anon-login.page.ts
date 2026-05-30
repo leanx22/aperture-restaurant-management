@@ -12,7 +12,6 @@ import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.comp
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { FormFieldComponent } from 'src/app/shared/ui/form-field/form-field.component';
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
-import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/secondary-button.component';
 import { SinglePhotoUploadComponent } from 'src/app/shared/ui/single-photo-upload/single-photo-upload.component';
 
 
@@ -26,7 +25,6 @@ import { SinglePhotoUploadComponent } from 'src/app/shared/ui/single-photo-uploa
     BrandBackHeaderComponent,
     FormFieldComponent,
     PrimaryButtonComponent,
-    SecondaryButtonComponent,
     SinglePhotoUploadComponent,
   ],
   templateUrl: './anon-login.page.html',
@@ -67,10 +65,6 @@ export class AnonLoginPage implements ViewWillEnter {
     this.imageErrorMessage = null;
   }
  
-  onPreviousSurveysPressed() {
-    this.router.navigateByUrl('/encuestas-previas');
-  }
-
   async onLogin(){
     let hasError = false;
 
