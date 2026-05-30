@@ -92,11 +92,16 @@ export class ChatRoomService {
    * @returns La informacion de la solicitud actualizada.
    * @throws Error de supabase.
    */
-  public async assignWaiterToRoom(chatRoomId: string, waiterId: string, updateStaus: boolean = true): Promise<ChatRoom> {
+  public async assignWaiterToRoom(chatRoomId: string, waiterId: string, updateStatus: boolean = true): Promise<ChatRoom> {
+    const updatePayload: any = { waiter_id: waiterId };
+    if (updateStatus) {
+      updatePayload.status = 'active';
+    }
+
     const { data, error } = await this.SUPA
     .schema('chat')  
     .from(this.TNAME)
-      .update({ waiter_id: waiterId })
+      .update(updatePayload)
       .eq("id", chatRoomId)
       .is("waiter_id", null) //Para evitar re-asignaciones
       .select()
@@ -110,8 +115,6 @@ export class ChatRoomService {
     if(!data){
       console.warn("Se asignó el mozo a la room en supabase. Pero no se pudo obtener los datos para el retorno.");
     }
-
-    if(updateStaus) this.updateRequestStatus(chatRoomId, 'active'); 
 
     return data as ChatRoom;
   }

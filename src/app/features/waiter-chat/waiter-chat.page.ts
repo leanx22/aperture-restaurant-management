@@ -127,11 +127,15 @@ export class WaiterChatPage implements OnInit {
     console.log(`Request ${event.id} was ${event.accepted ? 'accepted' : 'rejected'}`);
     const u = await this.authService.getUser();
     if (!u) throw new Error("No hay un usuario activo.");
-    if(event.accepted){
-      this.chatRoomService.assignWaiterToRoom(event.id, u.id);
-      this.chatRoomService.updateRequestStatus(event.id, 'active');
-    }else{
-      this.chatRoomService.updateRequestStatus(event.id, 'closed');
+    
+    try {
+      if(event.accepted){
+        await this.chatRoomService.assignWaiterToRoom(event.id, u.id);
+      } else {
+        await this.chatRoomService.updateRequestStatus(event.id, 'closed');
+      }
+    } catch (error) {
+      console.error('Error handling request action:', error);
     }
   }
 
