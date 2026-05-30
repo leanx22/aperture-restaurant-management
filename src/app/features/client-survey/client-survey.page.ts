@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -92,28 +92,28 @@ export class ClientSurveyPage implements ViewWillEnter {
 
   protected isLoading = signal(true);
   protected isSubmitting = signal(false);
+  // submitAttempted activa los errores inline en las cards al primer intento de
+  // envío. No se resetea automáticamente: a medida que el usuario completa, el
+  // computed isQuestionAnswered hace que el error desaparezca card por card.
+  protected submitAttempted = signal(false);
   private diningSessionId: string | null = null;
   private submittedBy: string | null = null;
 
-  protected readonly missing = computed<string[]>(() => {
-    const out: string[] = [];
-    if (this.overallRating() < 1) out.push('calificación');
-    if (!this.foodQuality()) out.push('comida');
-    if (this.highlights().length === 0) out.push('qué destacás');
-    // El slider arranca en 50 (un valor válido) así que no entra en missing.
-    if (!this.recommends()) out.push('recomendación');
-    return out;
-  });
+  protected isQuestionAnswered(qId: number): boolean {
+    switch (qId) {
+      case 1: return this.overallRating() >= 1;
+      case 2: return !!this.foodQuality();
+      case 3: return this.highlights().length > 0;
+      case 4: return true;  // slider arranca en 50, siempre válido
+      case 5: return !!this.recommends();
+      case 6: return true;  // comentarios opcional
+      default: return true;
+    }
+  }
 
-  protected readonly submitDisabled = computed(() =>
-    this.missing().length > 0 || this.isSubmitting(),
-  );
-
-  protected readonly submitHint = computed(() => {
-    const missing = this.missing();
-    if (missing.length === 0) return null;
-    return `Falta: ${missing.join(', ')}.`;
-  });
+  protected shouldShowError(qId: number): boolean {
+    return this.submitAttempted() && !this.isQuestionAnswered(qId);
+  }
 
   async ionViewWillEnter(): Promise<void> {
     this.resetState();
@@ -194,7 +194,15 @@ export class ClientSurveyPage implements ViewWillEnter {
   }
 
   protected async onSubmit(): Promise<void> {
-    if (this.submitDisabled()) return;
+    if (this.isSubmitting()) return;
+
+    const allRequiredAnswered = [1, 2, 3, 5].every(q => this.isQuestionAnswered(q));
+    if (!allRequiredAnswered) {
+      this.submitAttempted.set(true);
+      await this.feedback.triggerErrorHaptic('medium');
+      return;
+    }
+
     if (!this.diningSessionId || !this.submittedBy) {
       await this.feedback.notifyError('No pudimos identificar la visita actual.');
       return;
@@ -239,6 +247,7 @@ export class ClientSurveyPage implements ViewWillEnter {
     this.satisfactionScore.set(50);
     this.recommends.set(null);
     this.comments.set('');
+    this.submitAttempted.set(false);
     this.diningSessionId = null;
     this.submittedBy = null;
   }
