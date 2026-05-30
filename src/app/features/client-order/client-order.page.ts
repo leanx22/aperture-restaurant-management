@@ -51,6 +51,7 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
   protected isSending = signal(false);
   protected updatingItemId = signal<string | null>(null);
   protected isReverting = signal(false);
+  protected isAcknowledging = signal(false);
 
   protected items = computed(() => this.draft()?.items ?? []);
   protected isEmpty = computed(() => this.items().length === 0);
@@ -64,6 +65,7 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
     return !!status && status !== 'draft';
   });
   protected isRejected = computed(() => this.draft()?.status === 'rejected');
+  protected isDelivered = computed(() => this.draft()?.status === 'delivered');
   protected backRoute = computed(() => this.isReadOnly() ? '/cliente' : '/cliente/menu');
   protected statusLabel = computed(() => this.labelFor(this.draft()?.status));
   protected statusDetail = computed(() => this.detailFor(this.draft()?.status));
@@ -121,9 +123,12 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
     // notify_order_ready (P18) dispara kind='order_ready_client' a roles
     // cliente/invitado. Si el cliente tiene esta pantalla abierta, refrescamos
     // el draft para que el banner muestre "Listo para entregar" sin reabrir.
+    // notify_order_delivered (P19) dispara kind='order_delivered' cuando el
+    // mozo deja el pedido en la mesa, para que aparezca la CTA "Confirmar
+    // recepción" sin refresh manual.
     this.notificationSub?.unsubscribe();
     this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
-      if (kind === 'order_ready_client') {
+      if (kind === 'order_ready_client' || kind === 'order_delivered') {
         this.loadDraft();
       }
     });
@@ -199,6 +204,27 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
     }
   }
 
+  protected async onConfirmDeliveryPressed(): Promise<void> {
+    const order = this.draft();
+    if (!order || this.isAcknowledging() || order.status !== 'delivered') return;
+
+    this.isAcknowledging.set(true);
+    await this.feedback.openModal();
+
+    try {
+      const result = await this.orderService.acknowledgeDelivery(order.id);
+      if (!result.success) {
+        await this.feedback.notifyError(result.error ?? 'No pudimos confirmar la recepción.');
+        return;
+      }
+      await this.feedback.notifySucess('Recepción confirmada.');
+      this.router.navigateByUrl('/cliente');
+    } finally {
+      this.isAcknowledging.set(false);
+      await this.feedback.closeModal();
+    }
+  }
+
   protected async onConfirmSend(): Promise<void> {
     const order = this.draft();
     if (!order || this.isSending()) return;
@@ -247,6 +273,7 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
       case 'in_progress': return 'En preparación';
       case 'ready': return 'Listo para entregar';
       case 'delivered': return 'Pedido entregado';
+      case 'acknowledged': return 'Recepción confirmada';
       case 'closed': return 'Pedido cerrado';
       default: return 'Tu pedido';
     }
@@ -259,7 +286,8 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
       case 'rejected': return 'El mozo te pidió que lo revises.';
       case 'in_progress': return 'Cocina y bar están preparando tus productos.';
       case 'ready': return 'Tu pedido está listo, el mozo lo va a llevar a la mesa.';
-      case 'delivered': return 'Disfrutalo. Cuando termines, podés pedir la cuenta.';
+      case 'delivered': return 'El mozo te lo trajo. Confirmá la recepción para acceder a la encuesta y pedir la cuenta.';
+      case 'acknowledged': return 'Escaneá el QR de la mesa para hacer la encuesta o pedir la cuenta.';
       default: return '';
     }
   }

@@ -11,12 +11,19 @@
           ¿Qué querés hacer?
         </h1>
         <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+          @if (orderAcknowledged()) {
+          Disfrutá tu pedido. Cuando termines, podés hacer la encuesta o pedir la cuenta.
+          } @else {
           Tu pedido ya fue confirmado. Mientras lo preparan, podés revisarlo o ganar un descuento.
+          }
         </p>
       </header>
     </div>
 
-    <div class="hub-grid">
+    <div
+      class="hub-grid"
+      [class.hub-grid--expanded]="orderAcknowledged()"
+    >
       <app-action-tile
         title="Ver mi pedido"
         icon="reader-outline"
@@ -32,6 +39,22 @@
         [disabled]="!canPlay()"
         (pressed)="onJuegosPressed()"
       ></app-action-tile>
+
+      @if (orderAcknowledged()) {
+      <app-action-tile
+        title="Hacer encuesta"
+        icon="clipboard-outline"
+        subtitle="Contanos cómo estuvo tu experiencia."
+        (pressed)="onEncuestaPressed()"
+      ></app-action-tile>
+
+      <app-action-tile
+        title="Pedir cuenta"
+        icon="receipt-outline"
+        subtitle="Generá el detalle de tu mesa y la propina."
+        (pressed)="onCuentaPressed()"
+      ></app-action-tile>
+      }
     </div>
   </div>
 </ion-content>

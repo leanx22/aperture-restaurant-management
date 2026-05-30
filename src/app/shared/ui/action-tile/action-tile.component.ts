@@ -10,7 +10,9 @@ import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
   beerOutline,
   pizzaOutline,
   restaurantOutline,
-  wineOutline} from 'ionicons/icons';
+  wineOutline,
+  clipboardOutline,
+  readerOutline} from 'ionicons/icons';
 
 @Component({
   selector: 'app-action-tile',
@@ -41,7 +43,9 @@ export class ActionTileComponent {
       beerOutline,
       pizzaOutline,
       restaurantOutline,
-      wineOutline
+      wineOutline,
+      clipboardOutline,
+      readerOutline,
      });
   }
 }

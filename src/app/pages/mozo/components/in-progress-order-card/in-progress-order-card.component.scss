@@ -188,6 +188,9 @@
 }
 
 .ip-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   padding-top: 0.65rem;
   border-top: 1px solid rgba(20, 35, 50, 0.12);
   margin-top: auto;
@@ -198,6 +201,8 @@
   justify-content: space-between;
   align-items: center;
 }
+
+.ip-card__deliver { display: block; }
 
 .ip-card__total-label {
   font-size: 0.95rem;

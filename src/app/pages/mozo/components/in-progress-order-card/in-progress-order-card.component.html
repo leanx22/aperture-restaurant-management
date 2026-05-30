@@ -88,5 +88,16 @@
       <span class="ip-card__total-label">Total</span>
       <span class="ip-card__total-value">{{ order.totalLabel }}</span>
     </div>
+
+    @if (isReady) {
+    <app-primary-button
+      class="ip-card__deliver"
+      expand="block"
+      [disabled]="isProcessing"
+      (click)="onDeliver()"
+    >
+      {{ isProcessing ? 'Entregando…' : 'Marcar entregado' }}
+    </app-primary-button>
+    }
   </div>
 </article>

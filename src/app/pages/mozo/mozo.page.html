@@ -130,7 +130,11 @@
       @for (card of inProgressOrders; track card.id) {
       <div class="card-slide">
         <div class="card-slide__inner">
-          <app-in-progress-order-card [order]="card"></app-in-progress-order-card>
+          <app-in-progress-order-card
+            [order]="card"
+            [isProcessing]="processingId === card.id"
+            (deliver)="onDeliverPressed($event)"
+          ></app-in-progress-order-card>
         </div>
       </div>
       }

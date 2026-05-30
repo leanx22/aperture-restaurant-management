@@ -162,6 +162,14 @@
       >
         {{ isReverting() ? 'Reabriendo…' : 'Revisar mi pedido' }}
       </app-primary-button>
+      } @else if (isDelivered()) {
+      <app-primary-button
+        expand="block"
+        [disabled]="isAcknowledging()"
+        (click)="onConfirmDeliveryPressed()"
+      >
+        {{ isAcknowledging() ? 'Confirmando…' : 'Confirmar recepción' }}
+      </app-primary-button>
       }
       } @else {
       <app-primary-button
