@@ -1,8 +1,9 @@
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { addOutline, bagHandleOutline, chevronForwardOutline, imageOutline, refreshOutline, removeOutline, restaurantOutline, timeOutline } from 'ionicons/icons';
+import { bagHandleOutline, chevronForwardOutline, imageOutline, refreshOutline, restaurantOutline, timeOutline } from 'ionicons/icons';
 
 const CARDS_PER_VIEW = 3;
 const CARD_GAP_PX = 12;
@@ -10,7 +11,11 @@ const CARD_GAP_PX = 12;
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { MenuProduct, ProductService, ProductType } from 'src/app/services/products/product-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
+import { OrderService, Order } from 'src/app/services/order/order-service';
+import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
+import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { MenuImageCarouselComponent } from './components/menu-image-carousel/menu-image-carousel.component';
+import { QtyStepperComponent } from './components/qty-stepper/qty-stepper.component';
 
 type MenuTab = ProductType;
 
@@ -36,11 +41,16 @@ const TABS: TabDef[] = [
     IonIcon,
     BrandBackHeaderComponent,
     MenuImageCarouselComponent,
+    QtyStepperComponent,
   ],
 })
 export class ClientMenuPage implements ViewWillEnter {
   private productService = inject(ProductService);
+  private orderService = inject(OrderService);
+  private diningSessionService = inject(DiningSessionService);
+  private auth = inject(SupaAuthService);
   private feedback = inject(UiFeedbackProcess);
+  private router = inject(Router);
 
   protected readonly tabs = TABS;
   protected isLoading = signal(true);
@@ -61,28 +71,31 @@ export class ClientMenuPage implements ViewWillEnter {
   protected isCarouselOpen = signal(false);
   protected carouselProduct = signal<MenuProduct | null>(null);
 
-  // Carrito local (sin persistencia — solo para preview de UI; P12 completo va en proxima branch)
-  protected cart = signal<Record<number, number>>({});
+  // Draft persistido en DB. Se hidrata en ionViewWillEnter junto al menú.
+  protected draft = signal<Order | null>(null);
+
+  // product_id que tiene un call al backend en vuelo. Drive del spinner inline en el stepper.
+  protected updatingProductId = signal<number | null>(null);
+
+  // qty por product_id derivada del draft.
+  protected cartQtyByProduct = computed<Record<number, number>>(() => {
+    const order = this.draft();
+    if (!order) return {};
+    const map: Record<number, number> = {};
+    for (const item of order.items) map[item.product_id] = item.qty;
+    return map;
+  });
 
   protected cartItemCount = computed(() =>
-    Object.values(this.cart()).reduce((sum, qty) => sum + qty, 0),
+    Object.values(this.cartQtyByProduct()).reduce((sum, qty) => sum + qty, 0),
   );
 
-  protected cartTotal = computed(() => {
-    const cart = this.cart();
-    const byId = new Map(this.products().map(p => [p.id, p]));
-    let total = 0;
-    for (const [idStr, qty] of Object.entries(cart)) {
-      const product = byId.get(Number(idStr));
-      if (product) total += product.price * qty;
-    }
-    return total;
-  });
+  protected cartTotal = computed(() => this.draft()?.total_amount ?? 0);
 
   private listRef = viewChild<ElementRef<HTMLDivElement>>('listEl');
 
   constructor() {
-    addIcons({ addOutline, bagHandleOutline, chevronForwardOutline, imageOutline, refreshOutline, removeOutline, restaurantOutline, timeOutline });
+    addIcons({ bagHandleOutline, chevronForwardOutline, imageOutline, refreshOutline, restaurantOutline, timeOutline });
     effect((onCleanup) => {
       const ref = this.listRef();
       if (!ref) return;
@@ -106,7 +119,7 @@ export class ClientMenuPage implements ViewWillEnter {
   }
 
   async ionViewWillEnter() {
-    await this.loadMenu();
+    await Promise.all([this.loadMenu(), this.loadDraft()]);
   }
 
   protected onSelectTab(tab: MenuTab): void {
@@ -129,25 +142,47 @@ export class ClientMenuPage implements ViewWillEnter {
   }
 
   protected qtyOf(productId: number): number {
-    return this.cart()[productId] ?? 0;
+    return this.cartQtyByProduct()[productId] ?? 0;
   }
 
-  protected onAddProduct(productId: number): void {
-    this.cart.update(c => ({ ...c, [productId]: (c[productId] ?? 0) + 1 }));
+  protected async onAddProduct(productId: number): Promise<void> {
+    if (this.updatingProductId() !== null) return;
+    this.updatingProductId.set(productId);
+    try {
+      const order = await this.ensureDraft();
+      if (!order) return;
+      const result = await this.orderService.addItem(order.id, productId, 1);
+      if (!result.success) {
+        await this.feedback.notifyError('No pudimos agregar el producto. Probá de nuevo.');
+        return;
+      }
+      await this.refreshDraft();
+    } finally {
+      this.updatingProductId.set(null);
+    }
   }
 
-  protected onRemoveProduct(productId: number): void {
-    this.cart.update(c => {
-      const next = { ...c };
-      const cur = next[productId] ?? 0;
-      if (cur <= 1) delete next[productId];
-      else next[productId] = cur - 1;
-      return next;
-    });
+  protected async onRemoveProduct(productId: number): Promise<void> {
+    if (this.updatingProductId() !== null) return;
+    const order = this.draft();
+    if (!order) return;
+    const item = order.items.find(i => i.product_id === productId);
+    if (!item) return;
+    this.updatingProductId.set(productId);
+    try {
+      const result = await this.orderService.updateItemQty(item.id, item.qty - 1);
+      if (!result.success) {
+        await this.feedback.notifyError('No pudimos actualizar el pedido. Probá de nuevo.');
+        return;
+      }
+      await this.refreshDraft();
+    } finally {
+      this.updatingProductId.set(null);
+    }
   }
 
-  protected async onViewOrder(): Promise<void> {
-    await this.feedback.toastMessage('Pantalla del pedido — próximamente.', 'warning', 1800);
+  protected onViewOrder(): void {
+    this.router.navigateByUrl('/cliente/pedido');
   }
 
   private readonly priceFmt = new Intl.NumberFormat('es-AR', {
@@ -186,5 +221,58 @@ export class ClientMenuPage implements ViewWillEnter {
       await this.feedback.closeModal();
       this.isLoading.set(false);
     }
+  }
+
+  /**
+   * Trae (sin crear) el draft existente para rehidratar el cart al entrar.
+   */
+  private async loadDraft(): Promise<void> {
+    const sessionId = await this.resolveSessionId();
+    if (!sessionId) {
+      this.draft.set(null);
+      return;
+    }
+    const result = await this.orderService.getActiveDraft(sessionId);
+    this.draft.set(result.success ? result.order : null);
+  }
+
+  private async refreshDraft(): Promise<void> {
+    const order = this.draft();
+    if (!order) {
+      await this.loadDraft();
+      return;
+    }
+    const result = await this.orderService.getActiveDraft(order.dining_session_id);
+    this.draft.set(result.success ? result.order : null);
+  }
+
+  /**
+   * Asegura un draft activo creando uno si hace falta. Devuelve null si no se pudo.
+   */
+  private async ensureDraft(): Promise<Order | null> {
+    const existing = this.draft();
+    if (existing) return existing;
+
+    const sessionId = await this.resolveSessionId();
+    if (!sessionId) {
+      await this.feedback.notifyError('No encontramos tu sesión en la mesa.');
+      return null;
+    }
+
+    const result = await this.orderService.getOrCreateDraft(sessionId);
+    if (!result.success || !result.order) {
+      await this.feedback.notifyError('No pudimos abrir el pedido. Probá de nuevo.');
+      return null;
+    }
+    this.draft.set(result.order);
+    return result.order;
+  }
+
+  private async resolveSessionId(): Promise<string | null> {
+    const session = await this.auth.getSession();
+    const userId = session?.user?.id;
+    if (!userId) return null;
+    const result = await this.diningSessionService.getActiveSessionForUser(userId);
+    return result.success ? result.data?.id ?? null : null;
   }
 }
