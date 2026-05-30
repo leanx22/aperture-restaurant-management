@@ -111,8 +111,9 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected async onScanTablePressed(): Promise<void> {
     if (!this.activeEntry?.assigned_table_id) return;
 
-    const text = await this.qr.scanQR();
-    const payload = parseAppQRPayload(text);
+    //TODO: volver a cambiar
+    // const text = await this.qr.scanQR();
+    const payload = parseAppQRPayload('{"type":"table","tableId":5}');
 
     if (!payload) {
       await this.feedback.notifyError(

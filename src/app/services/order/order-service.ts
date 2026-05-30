@@ -15,6 +15,16 @@ export type OrderStatus =
 
 export type SectorStatus = 'pending' | 'in_progress' | 'ready' | null;
 
+export type DiscountStatus = 'win' | 'lose' | 'available';
+
+export interface GameAttempt {
+  game: 'higher-lower' | 'rock-paper-scissors' | 'simon-tell';
+  status: 'win' | 'lose';
+}
+
+// Ahora la estructura en la base de datos puede ser una lista de intentos
+export type OrderDiscount = GameAttempt[];
+
 export interface OrderItem {
   id: string;
   order_id: string;
@@ -36,6 +46,7 @@ export interface Order {
   accepted_at: string | null;
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
+  discount?: OrderDiscount | null; // Se agrega como opcional (?) para evitar errores de tipado en cascada
   items: OrderItem[];
 }
 
@@ -148,9 +159,10 @@ export class OrderService {
    * Si no hay draft, retorna order=null con success=true.
    */
   async getActiveDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
+    // 🛠️ MÍNIMO CAMBIO: Agregado 'discount' a la selección
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount')
       .eq('dining_session_id', sessionId)
       .eq('status', 'draft')
       .maybeSingle();
@@ -280,9 +292,10 @@ export class OrderService {
    * Si no hay order activo, retorna order=null con success=true.
    */
   async getActiveOrderForSession(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
+    // 🛠️ MÍNIMO CAMBIO: Agregado 'discount' a la selección
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount')
       .eq('dining_session_id', sessionId)
       .neq('status', 'closed')
       .order('created_at', { ascending: false })
@@ -455,9 +468,10 @@ export class OrderService {
    * mostrar el detalle antes de aceptar/rechazar.
    */
   async getOrderById(orderId: string): Promise<{ success: boolean; order: Order | null }> {
+    // 🛠️ MÍNIMO CAMBIO: Agregado 'discount' a la selección
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, discount')
       .eq('id', orderId)
       .maybeSingle();
 
@@ -495,7 +509,7 @@ export class OrderService {
 
   /**
    * Mozo acepta una order pendiente: status 'sent' → 'accepted'. El trigger SQL
-   * derive_sector_status_on_accept calcula kitchen_status/bar_status y los
+   * derive_sector_status_on_accept calculates kitchen_status/bar_status y los
    * triggers notify_order_accepted_* disparan pushes condicionales a cocina y bar.
    * El filtro por status='sent' protege contra carreras (otro mozo ya la tomó).
    */
@@ -733,5 +747,63 @@ export class OrderService {
       type: row.type as ProductType,
       imageUrls,
     };
+  }
+
+  // =========================================================================
+  // MÉTODOS EXCLUSIVOS PARA MANEJAR EL DESCUENTO
+  // =========================================================================
+
+  /**
+   * Trae únicamente la propiedad 'discount' de una orden específica.
+   */
+  async getOrderDiscount(orderId: string): Promise<{ success: boolean; discount: OrderDiscount | null; error?: string }> {
+    const q = await this.supabase
+      .from('orders')
+      .select('discount')
+      .eq('id', orderId)
+      .maybeSingle();
+
+    if (q.error) return { success: false, discount: null, error: q.error.message };
+    return { success: true, discount: q.data?.discount as OrderDiscount | null };
+  }
+
+  /**
+   * Actualiza el valor de la columna 'discount' añadiendo el nuevo intento
+   * a la lista existente sin borrar los juegos anteriores.
+   */
+  async updateOrderDiscount(
+    orderId: string,
+    game: 'higher-lower' | 'rock-paper-scissors' | 'simon-tell',
+    status: 'win' | 'lose'
+  ): Promise<{ success: boolean; error?: string }> {
+    
+    const currentDiscountRes = await this.getOrderDiscount(orderId);
+    let currentHistory: GameAttempt[] = [];
+    
+    if (currentDiscountRes.success && currentDiscountRes.discount) {
+      if (Array.isArray(currentDiscountRes.discount)) {
+        currentHistory = currentDiscountRes.discount;
+      }
+    }
+
+    const newAttempt: GameAttempt = { game, status };
+    const existingIndex = currentHistory.findIndex(item => item.game === game);
+
+    if (existingIndex !== -1) {
+      currentHistory[existingIndex] = newAttempt;
+    } else {
+      currentHistory.push(newAttempt);
+    }
+
+    const { error } = await this.supabase
+      .from('orders')
+      .update({ discount: currentHistory })
+      .eq('id', orderId);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    
+    return { success: true };
   }
 }

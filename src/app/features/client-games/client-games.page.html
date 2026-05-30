@@ -7,20 +7,77 @@
         <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
           Juegos
         </p>
-        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
-          Ganá un descuento
-        </h1>
+        @if (role() === 'cliente') {
+          <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+            Ganá un descuento
+          </h1>
+          <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+            Tenés un intento por cada juego para obtener un descuento.
+          </p>
+        } @else {
+          <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+            ¡A divertirse!
+          </h1>
+          <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+            Jugá y pasala bien. Recordá que debés registrarte como cliente para poder ganar descuentos.
+          </p>
+        }
       </header>
     </div>
 
-    <div class="games-empty">
-      <div class="games-empty__icon" aria-hidden="true">
-        <ion-icon name="construct-outline"></ion-icon>
+    <div class="games-grid">
+      
+      <div class="game-card-wrapper">
+        <span class="game-status-chip" [attr.data-status]="getGameStatus('mayor-menor')">
+          @switch (getGameStatus('mayor-menor')) {
+            @case ('available') { Descuento <br> disponible }
+            @case ('win') { ¡Descuento <br> obtenido! }
+            @case ('lose') { Ya jugaste <br> (Sin intentos) }
+            @default { Entretenimiento }
+          }
+        </span>
+        <app-action-tile
+          title="¿Cuál es más popular?"
+          icon="swap-vertical-outline"
+          subtitle="¿Qué opción es la más popular según estadísticas de búsqueda?"
+          (pressed)="onGamePressed('mayor-menor')"
+        ></app-action-tile>
       </div>
-      <p class="games-empty__title">Próximamente</p>
-      <p class="games-empty__text">
-        Estamos preparando tres juegos para que puedas ganar 10%, 15% o 20% de descuento. Solo aplica si ganás en el primer intento.
-      </p>
+
+      <div class="game-card-wrapper">
+        <span class="game-status-chip" [attr.data-status]="getGameStatus('piedra-papel-tijera')">
+          @switch (getGameStatus('piedra-papel-tijera')) {
+            @case ('available') { Descuento <br> disponible }
+            @case ('win') { ¡Descuento <br> obtenido! }
+            @case ('lose') { Ya jugaste <br> (Sin intentos) }
+            @default { Entretenimiento }
+          }
+        </span>
+        <app-action-tile
+          title="Piedra, Papel o Tijeras"
+          icon="cut-outline"
+          subtitle="El clásico de siempre. Ganale a la IA en una partida rápida."
+          (pressed)="onGamePressed('piedra-papel-tijera')"
+        ></app-action-tile>
+      </div>
+
+      <div class="game-card-wrapper">
+        <span class="game-status-chip" [attr.data-status]="getGameStatus('simon-dice')">
+          @switch (getGameStatus('simon-dice')) {
+            @case ('available') { Descuento <br> disponible }
+            @case ('win') { ¡Descuento <br> obtenido! }
+            @case ('lose') { Ya jugaste <br> (Sin intentos) }
+            @default { Entretenimiento }
+          }
+        </span>
+        <app-action-tile
+          title="Simón Dice"
+          icon="repeat-outline"
+          subtitle="Poné a prueba tu memoria repitiendo la secuencia correcta."
+          (pressed)="onGamePressed('simon-dice')"
+        ></app-action-tile>
+      </div>
+
     </div>
   </div>
 </ion-content>
