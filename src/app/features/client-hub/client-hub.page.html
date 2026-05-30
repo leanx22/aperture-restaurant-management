@@ -10,6 +10,7 @@
         <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
           ¿Qué querés hacer?
         </h1>
+        @if (!isLoading()) {
         <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
           @if (orderAcknowledged()) {
           Disfrutá tu pedido. Cuando termines, podés hacer la encuesta o pedir la cuenta.
@@ -17,9 +18,11 @@
           Tu pedido ya fue confirmado. Mientras lo preparan, podés revisarlo o ganar un descuento.
           }
         </p>
+        }
       </header>
     </div>
 
+    @if (!isLoading()) {
     <div
       class="hub-grid"
       [class.hub-grid--expanded]="orderAcknowledged()"
@@ -56,5 +59,6 @@
       ></app-action-tile>
       }
     </div>
+    }
   </div>
 </ion-content>
