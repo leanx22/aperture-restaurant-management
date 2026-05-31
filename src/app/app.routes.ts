@@ -225,15 +225,15 @@ export const routes: Routes = [
         // detalle de mesa, QR de propina y pago simulado.
         path: 'cuenta',
         loadComponent: () => import('./features/client-bill/client-bill.page').then(m => m.ClientBillPage)
-      },
-      {
-        path: "notification-permission",
-        canActivate: [notificationGuard],
-        loadComponent: () =>
-          import(
-            "./pages/notification-permission/notification-permission.page"
-          ).then((m) => m.NotificationPermissionPage),
       }
     ]
+  },
+  {
+    path: "notification-permission",
+    canActivate: [notificationGuard],
+    loadComponent: () =>
+      import(
+        "./pages/notification-permission/notification-permission.page"
+      ).then((m) => m.NotificationPermissionPage),
   }
 ]
