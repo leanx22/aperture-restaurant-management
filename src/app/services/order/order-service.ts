@@ -18,7 +18,7 @@ export type SectorStatus = 'pending' | 'in_progress' | 'ready' | null;
 export type DiscountStatus = 'win' | 'lose' | 'available';
 
 export interface GameAttempt {
-  game: 'higher-lower' | 'rock-paper-scissors' | 'simon-tell';
+  game: 'higher-lower' | 'rock-paper-scissors' | 'simon-says';
   status: 'win' | 'lose';
 }
 
@@ -773,7 +773,7 @@ export class OrderService {
    */
   async updateOrderDiscount(
     orderId: string,
-    game: 'higher-lower' | 'rock-paper-scissors' | 'simon-tell',
+    game: 'higher-lower' | 'rock-paper-scissors' | 'simon-says',
     status: 'win' | 'lose'
   ): Promise<{ success: boolean; error?: string }> {
     

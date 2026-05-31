@@ -31,7 +31,7 @@
         <span class="game-status-chip" [attr.data-status]="getGameStatus('mayor-menor')">
           @switch (getGameStatus('mayor-menor')) {
             @case ('available') { Descuento <br> disponible }
-            @case ('win') { ¡Descuento <br> obtenido! }
+            @case ('win') { Descuento <br> obtenido }
             @case ('lose') { Ya jugaste <br> (Sin intentos) }
             @default { Entretenimiento }
           }
@@ -48,7 +48,7 @@
         <span class="game-status-chip" [attr.data-status]="getGameStatus('piedra-papel-tijera')">
           @switch (getGameStatus('piedra-papel-tijera')) {
             @case ('available') { Descuento <br> disponible }
-            @case ('win') { ¡Descuento <br> obtenido! }
+            @case ('win') { Descuento <br> obtenido }
             @case ('lose') { Ya jugaste <br> (Sin intentos) }
             @default { Entretenimiento }
           }
@@ -56,7 +56,7 @@
         <app-action-tile
           title="Piedra, Papel o Tijeras"
           icon="cut-outline"
-          subtitle="El clásico de siempre. Ganale a la IA en una partida rápida."
+          subtitle="El clásico de siempre."
           (pressed)="onGamePressed('piedra-papel-tijera')"
         ></app-action-tile>
       </div>
@@ -65,7 +65,7 @@
         <span class="game-status-chip" [attr.data-status]="getGameStatus('simon-dice')">
           @switch (getGameStatus('simon-dice')) {
             @case ('available') { Descuento <br> disponible }
-            @case ('win') { ¡Descuento <br> obtenido! }
+            @case ('win') { Descuento <br> obtenido }
             @case ('lose') { Ya jugaste <br> (Sin intentos) }
             @default { Entretenimiento }
           }
@@ -73,7 +73,7 @@
         <app-action-tile
           title="Simón Dice"
           icon="repeat-outline"
-          subtitle="Poné a prueba tu memoria repitiendo la secuencia correcta."
+          subtitle="Poné a prueba tu memoria"
           (pressed)="onGamePressed('simon-dice')"
         ></app-action-tile>
       </div>

@@ -162,7 +162,7 @@ export const routes: Routes = [
       },
       {
         path: 'juegos/simon-dice',
-        loadComponent: () => import('./features/client-games/games/simon-tell/simon-tell.page').then(m => m.SimonTellPage)
+        loadComponent: () => import('./features/client-games/games/simon-says/simon-says.page').then(m => m.SimonSaysPage)
       },
       {
         // P19: stub habilitado para cliente e invitado. P20 ajusta el acceso
