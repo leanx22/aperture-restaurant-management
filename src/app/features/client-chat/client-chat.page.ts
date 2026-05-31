@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, NgZone } from '@angular/core'; // Inyectamos NgZone
 import { ReactiveFormsModule } from '@angular/forms';
 import { IonContent, IonSpinner, IonIcon } from '@ionic/angular/standalone';
 import { AuthShellComponent } from 'src/app/shared/ui/auth-shell/auth-shell.component';
@@ -9,9 +9,11 @@ import { ChatWindowComponent } from 'src/app/components/chat-window/chat-window.
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
-import { Session } from '@supabase/supabase-js';
+import { Session, RealtimeChannel } from '@supabase/supabase-js'; // Importamos RealtimeChannel
 import { ChatRoomService } from 'src/app/services/chat/database/chatroom-service';
 import { MessageService } from 'src/app/services/chat/database/message-service';
+import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token'; // Importamos el token
+import { ChatRoom } from 'src/app/shared/types/chat/chatRoomTypes';
 
 @Component({
   selector: 'app-client-chat',
@@ -35,11 +37,15 @@ export class ClientChatPage implements OnInit {
   private messageService = inject(MessageService);
   private authService = inject(SupaAuthService);
   private diningSessionService = inject(DiningSessionService);
+  private supabase = inject(SUPABASE_CLIENT);
+  private zone = inject(NgZone);
 
   current_session: Session | null = null;
   currentUserRole: any = null;
   currentUserChatroomStatus = signal<'active' | 'pending' | 'closed' | null>(null);
   currentRoomId = signal<string | null>(null);
+
+  private clientRealtimeChannel?: RealtimeChannel;
 
   ngOnInit() {}
 
@@ -49,7 +55,10 @@ export class ClientChatPage implements OnInit {
       this.current_session = await this.authService.getSession();
       if(!this.current_session) throw new Error("No se puede acceder a las consultas sin una sesión activa.");   
       this.currentUserRole = await this.authService.getUserRole();
-      await this.updateStatus(this.current_session.user.id, this.current_session.user.is_anonymous ? true:false);
+      
+      await this.updateStatus(this.current_session.user.id, this.current_session.user.is_anonymous ? true : false);
+      
+      this.trackClientRoomRealtime();
     } catch(error: any) {
       this.feedbackService.notifyError(error.message);
     } finally {
@@ -57,10 +66,53 @@ export class ClientChatPage implements OnInit {
     }
   }
 
+  ionViewWillLeave() {
+    this.disconnectRealtime();
+  }
+
   async updateStatus(user_id: string, is_guest: boolean){    
     const room = await this.chatRoomService.getActiveOrPendingRoom(user_id, is_guest);
     this.currentUserChatroomStatus.set(room?.status ?? null);
     this.currentRoomId.set(room?.id ?? null);
+  }
+
+  private trackClientRoomRealtime() {
+    const roomId = this.currentRoomId();
+    if (!roomId || this.clientRealtimeChannel) return;
+
+    this.clientRealtimeChannel = this.supabase
+      .channel(`client-room-${roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'chat',
+          table: 'chat_rooms',
+          filter: `id=eq.${roomId}`
+        },
+        (payload) => {
+          const updatedRoom = payload.new as ChatRoom;
+          
+          this.zone.run(() => {
+            console.log('Tu sala de chat se actualizó en tiempo real:', updatedRoom.status);
+            this.currentUserChatroomStatus.set(updatedRoom.status);
+            
+            if (updatedRoom.status === 'closed') {
+              this.currentUserChatroomStatus.set(null);
+              this.currentRoomId.set(null);
+              this.disconnectRealtime();
+            }
+          });
+        }
+      )
+      .subscribe();
+  }
+
+  private async disconnectRealtime() {
+    if (this.clientRealtimeChannel) {
+      await this.supabase.removeChannel(this.clientRealtimeChannel);
+      this.clientRealtimeChannel = undefined;
+    }
   }
 
   async onNewRequest(message: string){
@@ -87,7 +139,12 @@ export class ClientChatPage implements OnInit {
         sender_role: this.currentUserRole,
         room_id: chatRoom.id
       })
-      await this.updateStatus(user.id, user.is_anonymous ? true:false);
+      
+      this.currentUserChatroomStatus.set(chatRoom.status);
+      this.currentRoomId.set(chatRoom.id);
+
+      this.trackClientRoomRealtime();
+
     }catch(error: any){
       this.feedbackService.notifyError(error.message);
     }finally{
@@ -112,7 +169,9 @@ export class ClientChatPage implements OnInit {
         await this.chatRoomService.updateRequestStatus(roomId, 'closed');
       }
 
-      await this.updateStatus(this.current_session.user.id, this.current_session.user.is_anonymous ? true : false);
+      this.currentUserChatroomStatus.set(null);
+      this.currentRoomId.set(null);
+      this.disconnectRealtime();
     } catch (error: any) {
       this.feedbackService.notifyError(error.message);
     } finally {
