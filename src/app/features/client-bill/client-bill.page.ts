@@ -7,6 +7,7 @@ import {
   cardOutline,
   cashOutline,
   checkmarkCircleOutline,
+  pricetagOutline,
   qrCodeOutline,
   receiptOutline,
   restaurantOutline,
@@ -21,7 +22,7 @@ import { SecondaryButtonComponent } from 'src/app/shared/ui/secondary-button/sec
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { NotificationService } from 'src/app/services/notifications/notification-service';
-import { Order, OrderItem, OrderService, TipPct } from 'src/app/services/order/order-service';
+import { computeDiscountPctFromGames, Order, OrderItem, OrderService, TipPct } from 'src/app/services/order/order-service';
 import { QRManager } from 'src/app/services/qr-manager/qrmanager';
 import { parseAppQRPayload } from 'src/app/services/qr-manager/QRPayloads';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
@@ -73,12 +74,16 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
   });
 
   protected subtotal = computed(() => Number(this.order()?.total_amount ?? 0));
+  // P15: `orders.discount` es un jsonb con [{game, status}, …]. El helper
+  // cuenta wins y mapea 1→10/2→15/3→20. Si la columna llega null o array
+  // vacío (cliente no jugó), el porcentaje es 0 y los rows de descuento
+  // se ocultan en la UI.
+  protected discountPct = computed(() => computeDiscountPctFromGames(this.order()?.discount ?? null));
+  protected discountAmount = computed(() => this.subtotal() * (this.discountPct() / 100));
+  protected netAmount = computed(() => this.subtotal() - this.discountAmount());
   protected tipPct = computed<TipPct | null>(() => (this.order()?.tip_pct ?? null) as TipPct | null);
-  protected tipAmount = computed(() => this.subtotal() * ((this.tipPct() ?? 0) / 100));
-  protected finalTotal = computed(() => this.subtotal() + this.tipAmount());
-  // TODO P15: cuando se integre `orders.discount`, sumar `discountPct`,
-  // `discountAmount` y `netAmount` y aplicar la propina sobre el neto en
-  // vez del subtotal. Plan: total = (subtotal - descuento) × (1 + tip).
+  protected tipAmount = computed(() => this.netAmount() * ((this.tipPct() ?? 0) / 100));
+  protected finalTotal = computed(() => this.netAmount() + this.tipAmount());
 
   protected items = computed<OrderItem[]>(() => this.order()?.items ?? []);
   protected backRoute = computed(() => (this.stage() === 'viewing' ? '/cliente/hub' : null));
@@ -95,6 +100,7 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
       cardOutline,
       cashOutline,
       checkmarkCircleOutline,
+      pricetagOutline,
       qrCodeOutline,
       receiptOutline,
       restaurantOutline,
