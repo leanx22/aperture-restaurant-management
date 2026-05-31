@@ -1,0 +1,99 @@
+<article
+  class="incoming-card"
+  [class.is-processing]="isProcessing"
+>
+  <header class="incoming-card__head">
+    <p class="incoming-card__table-label">Mesa {{ order.tableLabel }}</p>
+
+    <div
+      class="incoming-card__table-photo"
+      aria-hidden="true"
+    >
+      @if (order.tablePhotoUrl) {
+      <img
+        [src]="order.tablePhotoUrl"
+        alt=""
+      />
+      } @else {
+      <ion-icon name="restaurant-outline"></ion-icon>
+      }
+    </div>
+
+    <div class="incoming-card__head-meta">
+      <p class="incoming-card__sent">
+        <ion-icon
+          name="time-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        {{ order.sentAtLabel }}
+      </p>
+      <span class="incoming-card__chip">
+        <ion-icon
+          name="time-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        Est. {{ order.estimatedTimeLabel }}
+      </span>
+    </div>
+  </header>
+
+  <div class="incoming-card__sectors">
+    @for (sector of order.sectors; track sector.label) {
+    <section class="incoming-card__sector">
+      <p class="incoming-card__sector-title">
+        <ion-icon
+          [name]="sector.icon"
+          aria-hidden="true"
+        ></ion-icon>
+        {{ sector.label }} · {{ sector.items.length }} {{ sector.items.length === 1 ? 'producto' : 'productos' }}
+      </p>
+      <ul
+        class="incoming-card__items"
+        role="list"
+      >
+        @for (item of sector.items; track item.name) {
+        <li class="incoming-card__item">
+          <div class="incoming-card__item-photo">
+            @if (item.imageUrl) {
+            <img
+              [src]="item.imageUrl"
+              [alt]="item.name"
+            />
+            } @else {
+            <ion-icon
+              [name]="sector.icon"
+              aria-hidden="true"
+            ></ion-icon>
+            }
+          </div>
+          <span class="incoming-card__item-name">{{ item.name }}</span>
+          <span class="incoming-card__item-qty">{{ item.qty }}×</span>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+  </div>
+
+  <div class="incoming-card__footer">
+    <div class="incoming-card__total">
+      <span class="incoming-card__total-label">Total</span>
+      <span class="incoming-card__total-value">{{ order.totalLabel }}</span>
+    </div>
+    <div class="incoming-card__actions">
+      <app-primary-button
+        [disabled]="isProcessing"
+        (click)="onAccept()"
+      >
+        Aceptar
+      </app-primary-button>
+      <app-secondary-button
+        [disabled]="isProcessing"
+        (click)="onReject()"
+        expand="block"
+      >
+        Rechazar
+      </app-secondary-button>
+    </div>
+  </div>
+</article>

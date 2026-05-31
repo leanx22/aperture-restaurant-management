@@ -21,25 +21,6 @@
     <main class="cliente-main">
       @if (isLoading) {
       <!-- modal spinner cubre la pantalla; no renderizamos contenido detras -->
-      } @else if (hasConfirmedSeating) {
-      <article class="cliente-card cliente-card--seated">
-        <div class="cliente-card__icon cliente-card__icon--success">
-          <ion-icon
-            name="checkmark-circle-outline"
-            aria-hidden="true"
-          ></ion-icon>
-        </div>
-        <h1 class="cliente-card__title">Estás en tu mesa</h1>
-        <p class="cliente-card__text">
-          Mesa {{ activeEntry?.assigned_table_id }}. Mirá la carta para empezar.
-        </p>
-        <app-primary-button (click)="onVerMenuPressed()">
-          <span class="cliente-btn-label">
-            <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
-            Ver menú
-          </span>
-        </app-primary-button>
-      </article>
       } @else if (!activeEntry) {
       <article class="cliente-card">
         <div class="cliente-card__icon">

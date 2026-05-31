@@ -1,12 +1,10 @@
 :host {
   display: block;
   width: 100%;
-  margin-top: var(--secondary-button-margin-top, .75rem);
 }
 
 .secondary-button::part(native) {
-  height: var(--secondary-button-height, 50px);
-  min-height: var(--secondary-button-height, 50px);
+  min-height: var(--secondary-button-height, 3.5rem);
   width: 100%;
   padding: var(--secondary-button-padding, 12px 16px);
   border: 1.5px solid #cbdae2;

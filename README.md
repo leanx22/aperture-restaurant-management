@@ -97,11 +97,178 @@ Usarlos solo si el patrón ya se repite entre pantallas o componentes. Si el est
 
 # Splash Screen
 
-[`docs/videos/splash-screen.mp4`](docs/videos/splash-screen.mp4)
+[`docs/videos/splash-screen.mp4`](docs/app-images/splash-screen.mp4)
+
+---
 
 # Login
 
-[`docs/videos/login.mp4`](docs/videos/login.mp4)
+[`docs/videos/login.mp4`](docs/app-images/login.mp4)
+
+---
+
+# Registro de cliente registrado
+
+![`docs/app-images/registro-cliente-registrado.png`](docs/app-images/registro-cliente-registrado.png)
+
+---
+
+# Registro de cliente anónimo
+
+![`docs/app-images/registro-cliente-anonimo.png`](docs/app-images/registro-cliente-anonimo.png)
+
+---
+
+# Home para cada perfil
+
+## Dueño/Supervisor
+
+![`docs/app-images/home-duenio.png`](docs/app-images/home-duenio.png)
+
+## Metre
+
+![`docs/app-images/home-metre.png`](docs/app-images/home-metre.png)
+
+## Mozo (EN CURSO)
+
+![`docs/app-images/home-mozo.png`](docs/app-images/home-mozo.png)
+
+## Cocinero
+
+![`docs/app-images/home-cocinero.png`](docs/app-images/home-cocinero.png)
+
+## Cantinero
+
+![`docs/app-images/home-cantinero.png`](docs/app-images/home-cantinero.png)
+
+---
+
+# Activar Notificaciones
+
+![`docs/app-images/activar-notificaciones.png`](docs/app-images/activar-notificaciones.png)
+
+---
+
+# Gestionar Clientes
+
+![`docs/app-images/listado-clientes-pendientes.png`](docs/app-images/listado-clientes-pendientes.png)
+
+---
+
+# Gestión de Mesas
+
+![`docs/app-images/gestion-de-mesas.png`](docs/app-images/gestion-de-mesas.png)
+
+---
+
+# Alta de Personal
+
+## Paso 1 - IDENTIDAD
+
+![`docs/app-images/alta-personal-identidad.png`](docs/app-images/alta-personal-identidad.png)
+
+## Paso 2 - ACCESO
+
+![`docs/app-images/alta-personal-acceso.png`](docs/app-images/alta-personal-acceso.png)
+
+---
+
+# Encuestas
+
+## Visualizar Encuestas
+
+![`docs/app-images/visualizar-encuestas.png`](docs/app-images/visualizar-encuestas.png)
+
+## Encuesta - Recomendaciones
+
+![`docs/app-images/encuesta-recomendaciones.png`](docs/app-images/encuesta-recomendaciones.png)
+
+## Encuesta - Destacados
+
+![`docs/app-images/encuesta-destacados.png`](docs/app-images/encuesta-destacados.png)
+
+## Encuesta - Evolucion
+
+![`docs/app-images/encuesta-evolucion.png`](docs/app-images/encuesta-evolucion.png)
+
+---
+
+# Cocinero
+
+## Alta de Plato
+
+![`docs/app-images/cocinero-alta-plato-1.png`](docs/app-images/cocinero-alta-plato-1.png)
+![`docs/app-images/cocinero-alta-plato-2.png`](docs/app-images/cocinero-alta-plato-2.png)
+
+## Ver Pedidos
+
+![`docs/app-images/cocinero-pedidos-pendientes.png`](docs/app-images/cocinero-pedidos-pendientes.png)
+![`docs/app-images/cocinero-pedidos-en-curso.png`](docs/app-images/cocinero-pedidos-en-curso.png)
+
+---
+
+# Cantinero
+
+## Alta de Bebida
+
+![docs/app-images/cantinero-alta-de-bebida-1.png](docs/app-images/cantinero-alta-de-bebida-1.png)
+![docs/app-images/cantinero-alta-de-bebida-2.png](docs/app-images/cantinero-alta-de-bebida-2.png)
+
+## Ver Pedidos
+
+![`docs/app-images/cantinero-pedidos-pendientes.png`](docs/app-images/cantinero-pedidos-pendientes.png)
+![`docs/app-images/cantinero-pedidos-en-curso.png`](docs/app-images/cantinero-pedidos-en-curso.png)
+
+---
+
+# Mozo
+
+## Ver/Gestionar Pedidos
+
+![docs/app-images/mozo-pedidos-pendientes.png](docs/app-images/mozo-pedidos-pendientes.png)
+![`docs/app-images/mozo-pedidos-en-curso.png`](docs/app-images/mozo-pedidos-en-curso.png)
+
+---
+
+# Cliente Registrado
+
+## Escanear QR de Mesa
+
+![`docs/app-images/cliente-registrado-escanear-qr-mesa.png`](docs/app-images/cliente-registrado-escanear-qr-mesa.png)
+
+## Ver Carta/Hacer Pedido
+
+![`docs/app-images/cliente-hacer-pedido.gif`](docs/app-images/cliente-hacer-pedido.gif)
+
+## Resumen de Pedido
+
+![`docs/app-images/cliente-resumen-de-pedido.png`](docs/app-images/cliente-resumen-de-pedido.png)
+
+## Confirmar envío de pedido
+
+![`docs/app-images/cliente-enviar-pedido.png`](docs/app-images/cliente-enviar-pedido.png)
+
+## En Mesa
+
+![`docs/app-images/cliente-registrado-en-mesa.png`](docs/app-images/cliente-registrado-en-mesa.png)
+
+## Ver Mi Pedido
+
+![`docs/app-images/cliente-registrado-ver-pedido.png`](docs/app-images/cliente-registrado-ver-pedido.png)
+
+## Hacer Encuesta
+
+![`docs/app-images/cliente-registrado-hacer-encuesta.gif`](docs/app-images/cliente-registrado-hacer-encuesta.gif)
+
+## Jugar para ganar descuento
+
+**PENDIENTE**
+
+## Pedir cuenta
+
+**PENDIENTE**
+
+---
 
 ## Códigos QR del proyecto
 

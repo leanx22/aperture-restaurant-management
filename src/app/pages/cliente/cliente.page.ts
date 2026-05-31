@@ -21,7 +21,9 @@ import {
 import { Subscription } from "rxjs";
 
 import { SupaAuthService } from "src/app/services/auth/supa-auth-service";
+import { DiningSessionService } from "src/app/services/dining-session/dining-session-service";
 import { NotificationService } from "src/app/services/notifications/notification-service";
+import { OrderService } from "src/app/services/order/order-service";
 import { QRManager } from "src/app/services/qr-manager/qrmanager";
 import { parseAppQRPayload } from "src/app/services/qr-manager/QRPayloads";
 import { SoundService } from "src/app/services/sound/sound-service";
@@ -51,6 +53,8 @@ import { SessionOrquestator } from "src/app/services/session-orquestator/session
 export class ClientePage implements ViewWillEnter, OnDestroy {
   private auth = inject(SupaAuthService);
   private waitlist = inject(WaitlistService);
+  private orderService = inject(OrderService);
+  private diningSessionService = inject(DiningSessionService);
   private qr = inject(QRManager);
   private feedback = inject(UiFeedbackProcess);
   private soundService = inject(SoundService);
@@ -61,7 +65,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected isLoading = true;
   protected isRefreshing = false;
   protected activeEntry: WaitlistEntry | null = null;
-  protected hasConfirmedSeating = false;
   protected isUserWaitingLogoutModalOpen = false;
   protected isProcessingLogout = false;
 
@@ -80,7 +83,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   }
 
   async ionViewWillEnter() {
-    this.hasConfirmedSeating = false;
     await this.loadActiveEntry();
 
     // Si llega o se toca una push relacionada con la lista de espera, refrescamos
@@ -135,13 +137,49 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       return;
     }
 
-    this.hasConfirmedSeating = true;
+    // Si ya hay un pedido enviado (o más adelante aceptado/en preparación), el rescan
+    // lleva a la vista de estado en lugar del menú. PDF P12: "El cliente vuelve a
+    // escanear el código QR de la mesa y podrá acceder al estado de su pedido".
+    // Mantenemos el spinner global tapando la pantalla durante el lookup para evitar
+    // que se renderice la card "Estás en tu mesa" como intermitencia visual.
+    await this.feedback.openModal();
+    let destination: string;
+    try {
+      destination = await this.resolveScanDestination();
+    } finally {
+      await this.feedback.closeModal();
+    }
+
     await this.feedback.notifySucess("Estás en tu mesa.");
-    this.router.navigateByUrl("/cliente/menu");
+    this.router.navigateByUrl(destination);
   }
 
-  protected onVerMenuPressed(): void {
-    this.router.navigateByUrl("/cliente/menu");
+  private async resolveScanDestination(): Promise<string> {
+    const session = await this.auth.getSession();
+    const userId = session?.user?.id;
+    if (!userId) return "/cliente/menu";
+
+    const sessionResult = await this.diningSessionService.getActiveSessionForUser(userId);
+    const sessionId = sessionResult.success ? sessionResult.data?.id : null;
+    if (!sessionId) return "/cliente/menu";
+
+    const statusResult = await this.orderService.getActiveOrderStatusForSession(sessionId);
+    const status = statusResult.success ? statusResult.status : null;
+    // PDF P14/P19: una vez confirmado el pedido, el rescan ofrece elegir entre
+    // ver el estado del pedido y acceder a los juegos. Una vez confirmada la
+    // recepción (acknowledged), el hub habilita además encuesta y pedir cuenta.
+    // Los estados intermedios (sent, rejected, delivered) siguen yendo directo
+    // a la vista de pedido para que el cliente vea/actúe sobre el banner.
+    if (
+      status === "accepted" ||
+      status === "in_progress" ||
+      status === "ready" ||
+      status === "acknowledged"
+    ) {
+      return "/cliente/hub";
+    }
+    if (status && status !== "draft") return "/cliente/pedido";
+    return "/cliente/menu";
   }
 
   protected onStartChatPressed(): void {

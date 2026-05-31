@@ -1,0 +1,128 @@
+:host {
+  display: inline-flex;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  color: white;
+  background: var(--app-primary);
+  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms ease;
+}
+
+.qty-stepper--add {
+  justify-content: center;
+  border-radius: 9999px !important;
+  // Tap target visual: anillo blanco igual que el del menú original.
+  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.4);
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: -2px;
+}
+
+.qty-stepper--chip {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9999px;
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: -2px;
+}
+
+.qty-stepper--sm.qty-stepper--add {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.35rem;
+}
+
+.qty-stepper--sm .qty-stepper__btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.95rem;
+}
+
+.qty-stepper--sm .qty-stepper__count {
+  min-width: 1.2rem;
+  font-size: 0.95rem;
+}
+
+.qty-stepper--md.qty-stepper--add {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.55rem;
+}
+
+.qty-stepper--md .qty-stepper__btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.1rem;
+}
+
+.qty-stepper--md .qty-stepper__count {
+  min-width: 1.6rem;
+  font-size: 1.1rem;
+}
+
+.qty-stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9999px !important;
+  color: white;
+  transition: transform 120ms ease;
+}
+
+.qty-stepper__btn:active:not([disabled]),
+.qty-stepper--add:active:not([disabled]) {
+  transform: scale(0.85);
+}
+
+.qty-stepper__count {
+  text-align: center;
+  font-weight: 900;
+  color: white;
+}
+
+.qty-stepper--disabled,
+.qty-stepper[disabled] {
+  opacity: 0.55;
+}
+
+.qty-stepper__spinner {
+  display: inline-block;
+  border-radius: 9999px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: white;
+  animation: qty-stepper-spin 700ms linear infinite;
+}
+
+.qty-stepper--sm .qty-stepper__spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-width: 2px;
+}
+
+.qty-stepper--md .qty-stepper__spinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-width: 2px;
+}
+
+.qty-stepper__spinner--inline {
+  // Mismo ancho que el contador para que no salte el layout.
+  min-width: 1.2rem;
+  min-height: 1.2rem;
+}
+
+.qty-stepper--md .qty-stepper__spinner--inline {
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+}
+
+@keyframes qty-stepper-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

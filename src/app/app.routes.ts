@@ -143,28 +143,32 @@ export const routes: Routes = [
             (m) => m.NewProductPage,
           ),
       },
+      {
+        path:'pedidos',
+        data: { sector: 'kitchen' },
+        loadComponent: () => import('./features/sector-orders/sector-orders.page').then(m => m.SectorOrdersPage)
+      }
     ],
   },
   {
-    path: "cantinero",
+    path: 'cantinero',
     canActivate: [authenticationGuard],
-    data: { roles: ["cantinero"] },
-    children: [
+    data: { roles: ['cantinero'] },
+    children:[
       {
-        path: "",
-        loadComponent: () =>
-          import("./pages/cantinero/cantinero.page").then(
-            (m) => m.CantineroPage,
-          ),
+        path:'',
+        loadComponent: () => import('./pages/cantinero/cantinero.page').then(m => m.CantineroPage)
       },
       {
-        path: "new-product",
-        loadComponent: () =>
-          import("./mover/products/new-product/new-product.page").then(
-            (m) => m.NewProductPage,
-          ),
+        path:'new-product',
+        loadComponent: () => import ('./mover/products/new-product/new-product.page').then(m => m.NewProductPage)
       },
-    ],
+      {
+        path:'pedidos',
+        data: { sector: 'bar' },
+        loadComponent: () => import('./features/sector-orders/sector-orders.page').then(m => m.SectorOrdersPage)
+      }
+    ]
   },
 
   // --- SECCIÓN CLIENTES ---
@@ -186,27 +190,50 @@ export const routes: Routes = [
           ),
       },
       {
-        path: "menu",
-        loadComponent: () =>
-          import("./features/client-menu/client-menu.page").then(
-            (m) => m.ClientMenuPage,
-          ),
+        path: "chat",
+        loadComponent: () => import("./features/client-chat/client-chat.page").then((m) => m.ClientChatPage,),
       },
       {
-        path: "chat",
-        loadComponent: () =>
-          import("./features/client-chat/client-chat.page").then(
-            (m) => m.ClientChatPage,
-          ),
+        path: 'menu',
+        loadComponent: () => import('./features/client-menu/client-menu.page').then(m => m.ClientMenuPage)
       },
-    ],
-  },
-  {
-    path: "notification-permission",
-    canActivate: [notificationGuard],
-    loadComponent: () =>
-      import(
-        "./pages/notification-permission/notification-permission.page"
-      ).then((m) => m.NotificationPermissionPage),
-  },
-];
+      {
+        path: 'pedido',
+        loadComponent: () => import('./features/client-order/client-order.page').then(m => m.ClientOrderPage)
+      },
+      {
+        path: 'hub',
+        loadComponent: () => import('./features/client-hub/client-hub.page').then(m => m.ClientHubPage)
+      },
+      {
+        path: 'juegos',
+        // El padre /cliente admite 'cliente' e 'invitado', pero los juegos son
+        // solo para registrados (PDF P14). Volvemos a aplicar el guard acá
+        // para que el rol se valide sobre la data más restrictiva de esta hija.
+        canActivate: [authenticationGuard],
+        data: { roles: ['cliente'] },
+        loadComponent: () => import('./features/client-games/client-games.page').then(m => m.ClientGamesPage)
+      },
+      {
+        // P19: stub habilitado para cliente e invitado. P20 ajusta el acceso
+        // del invitado a encuestas previas si hace falta.
+        path: 'encuesta',
+        loadComponent: () => import('./features/client-survey/client-survey.page').then(m => m.ClientSurveyPage)
+      },
+      {
+        // P19: stub habilitado para cliente e invitado. P21 reemplaza con el
+        // detalle de mesa, QR de propina y pago simulado.
+        path: 'cuenta',
+        loadComponent: () => import('./features/client-bill/client-bill.page').then(m => m.ClientBillPage)
+      },
+      {
+        path: "notification-permission",
+        canActivate: [notificationGuard],
+        loadComponent: () =>
+          import(
+            "./pages/notification-permission/notification-permission.page"
+          ).then((m) => m.NotificationPermissionPage),
+      }
+    ]
+  }
+]
