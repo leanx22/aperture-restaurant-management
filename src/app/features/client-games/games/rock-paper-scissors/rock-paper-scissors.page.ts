@@ -80,6 +80,18 @@ export class RockPaperScissorsPage implements OnInit {
                 this.saveDiscountAttempts = false; 
               }
             }
+
+            if (this.saveDiscountAttempts) {
+              const lockAttempt = await this.orderService.updateOrderDiscount(
+                this.activeOrderId,
+                'rock-paper-scissors',
+                'lose'
+              );
+              if (!lockAttempt.success) {
+                console.error('Error al bloquear el intento preventivo:', lockAttempt.error);
+              }
+            }
+
           }
         }
       }
@@ -159,17 +171,16 @@ export class RockPaperScissorsPage implements OnInit {
     await this.modalService.openModal();
 
     try {
-      // Registrar en Supabase usando el método comúnizado del OrderService
-      if (this.isClient && this.activeOrderId && this.saveDiscountAttempts) {
-        const gameStatus = didWin ? 'win' : 'lose';
+
+      if (this.isClient && this.activeOrderId && this.saveDiscountAttempts && didWin) {
         const saveResult = await this.orderService.updateOrderDiscount(
           this.activeOrderId, 
           'rock-paper-scissors', 
-          gameStatus
+          'win'
         );
 
         if (!saveResult.success) {
-          console.error('Error al actualizar el descuento:', saveResult.error);
+          console.error('Error al actualizar el descuento a ganador:', saveResult.error);
         }
       }
 
@@ -186,8 +197,12 @@ export class RockPaperScissorsPage implements OnInit {
       }
 
     } catch (error) {
-      console.error('Error en el cierre de la partida:', error);
-      await this.modalService.closeModal();
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : typeof error === 'string' 
+          ? error 
+          : 'Ocurrió un error inesperado guardando los datos.';
+      await this.modalService.notifyError(errorMessage);
     } finally {
       this.router.navigateByUrl('/cliente/juegos');
     }

@@ -73,6 +73,18 @@ export class HigherLowerPage implements OnInit {
                 this.saveDiscountAttempts = false; 
               }
             }
+
+            if (this.saveDiscountAttempts) {
+              const lockAttempt = await this.orderService.updateOrderDiscount(
+                this.activeOrderId,
+                'higher-lower',
+                'lose'
+              );
+              if (!lockAttempt.success) {
+                console.error('Error al bloquear el intento preventivo:', lockAttempt.error);
+              }
+            }
+
           }
         }
       }
@@ -94,7 +106,6 @@ export class HigherLowerPage implements OnInit {
           ? error 
           : 'Ocurrió un error inesperado al cargar los datos.';
       
-      // notifyError ya cierra el modal por dentro
       await this.modalService.notifyError(errorMessage);
       this.router.navigateByUrl('/cliente/juegos');
     }
@@ -144,24 +155,21 @@ export class HigherLowerPage implements OnInit {
   private async handleGameOver(didWin: boolean) {
     this.isGameOver = true;
     
-    // Abrimos el modal de procesamiento mientras guardamos el estado en la base de datos
     await this.modalService.openModal();
 
     try {
-      if (this.isClient && this.activeOrderId && this.saveDiscountAttempts) {
-        const gameStatus = didWin ? 'win' : 'lose';
+      if (this.isClient && this.activeOrderId && this.saveDiscountAttempts && didWin) {
         const saveResult = await this.orderService.updateOrderDiscount(
           this.activeOrderId, 
           'higher-lower', 
-          gameStatus
+          'win'
         );
 
         if (!saveResult.success) {
-          console.error('No se pudo guardar el resultado del juego:', saveResult.error);
+          console.error('No se pudo actualizar el descuento ganador:', saveResult.error);
         }
       }
 
-      // Despachamos las notificaciones elegantes en lugar de los "alerts" nativos
       if (didWin) {
         const msg = this.saveDiscountAttempts 
           ? '¡Felicitaciones! Completaste las 5 rondas con éxito y ganaste tu descuento.' 
@@ -177,10 +185,13 @@ export class HigherLowerPage implements OnInit {
       }
 
     } catch (error) {
-      console.error('Error al procesar el fin del juego:', error);
-      await this.modalService.closeModal();
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : typeof error === 'string' 
+          ? error 
+          : 'Ocurrió un error inesperado guardando los datos.';
+      await this.modalService.notifyError(errorMessage);
     } finally {
-      // Redirección limpia al menú principal del módulo de juegos
       this.router.navigateByUrl('/cliente/juegos');
     }
   }

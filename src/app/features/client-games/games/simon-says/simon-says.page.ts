@@ -48,7 +48,7 @@ export class SimonSaysPage implements OnInit {
   private isClient = false;
   protected saveDiscountAttempts = true;
 
-  // Definición de grilla 5x5 con colores bien diferenciados (25 tonos Tailwind distintos)
+  // Definición de grilla 5x5 con colores bien diferenciados
   protected gridCells: GridCell[] = [
     { id: 1, colorClass: 'bg-red-500' },     { id: 2, colorClass: 'bg-orange-500' },  { id: 3, colorClass: 'bg-amber-500' },   { id: 4, colorClass: 'bg-yellow-500' },  { id: 5, colorClass: 'bg-lime-500' },
     { id: 6, colorClass: 'bg-green-500' },   { id: 7, colorClass: 'bg-emerald-500' }, { id: 8, colorClass: 'bg-teal-500' },    { id: 9, colorClass: 'bg-cyan-500' },    { id: 10, colorClass: 'bg-sky-500' },
@@ -105,13 +105,25 @@ export class SimonSaysPage implements OnInit {
   }
 
   /**
-   * Inicia el juego desde la primera ronda
+   * Inicia el juego desde la primera ronda y bloquea el descuento de forma preventiva
    */
-  protected startGame() {
+  protected async startGame() {
     this.gameStarted = true;
     this.isGameOver = false;
     this.currentRoundNum = 1;
     this.gameResultText = '';
+
+    if (this.isClient && this.activeOrderId && this.saveDiscountAttempts) {
+      const lockAttempt = await this.orderService.updateOrderDiscount(
+        this.activeOrderId,
+        'simon-says',
+        'lose'
+      );
+      if (!lockAttempt.success) {
+        console.error('Error al registrar el intento preventivo de Simón Dice:', lockAttempt.error);
+      }
+    }
+
     this.generateRoundSequence();
   }
 
@@ -139,15 +151,9 @@ export class SimonSaysPage implements OnInit {
     this.gameResultText = `Reproduciendo patrón de ${this.generatedSequence.length} pasos...`;
 
     for (const cellId of this.generatedSequence) {
-      // Retraso inicial leve entre pasos para modularidad visual
       await this.delay(200);
-      
-      // Enciende el elemento de la grilla
       this.activeCellId = cellId;
-      // Se mantiene encendido por 1.5 segundos obligatorios
       await this.delay(1500);
-      
-      // Apaga el elemento
       this.activeCellId = null;
     }
 
@@ -161,20 +167,17 @@ export class SimonSaysPage implements OnInit {
   protected onCellClick(cellId: number) {
     if (this.isPlayingSequence || !this.gameStarted || this.isGameOver) return;
 
-    // Feedback visual instantáneo para el click del usuario
     this.activeCellId = cellId;
     setTimeout(() => this.activeCellId = null, 250);
 
     this.playerSequence.push(cellId);
     const currentStepIndex = this.playerSequence.length - 1;
 
-    // Validación del paso actual
     if (this.playerSequence[currentStepIndex] !== this.generatedSequence[currentStepIndex]) {
       this.handleGameOver(false);
       return;
     }
 
-    // Validación de completitud de la ronda actual
     if (this.playerSequence.length === this.generatedSequence.length) {
       this.evaluateNextProgression();
     }
@@ -203,9 +206,16 @@ export class SimonSaysPage implements OnInit {
     await this.modalService.openModal();
 
     try {
-      if (this.isClient && this.activeOrderId && this.saveDiscountAttempts) {
-        const gameStatus = didWin ? 'win' : 'lose';
-        await this.orderService.updateOrderDiscount(this.activeOrderId, 'simon-says', gameStatus);
+      if (this.isClient && this.activeOrderId && this.saveDiscountAttempts && didWin) {
+        const saveResult = await this.orderService.updateOrderDiscount(
+          this.activeOrderId, 
+          'simon-says', 
+          'win'
+        );
+
+        if (!saveResult.success) {
+          console.error('Error al actualizar el descuento a ganador:', saveResult.error);
+        }
       }
 
       if (didWin) {
@@ -220,7 +230,12 @@ export class SimonSaysPage implements OnInit {
         await this.modalService.notifyError(msg);
       }
     } catch (error) {
-      console.error('Error al procesar el fin de juego:', error);
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : typeof error === 'string' 
+          ? error 
+          : 'Ocurrió un error inesperado guardando los datos.';
+      await this.modalService.notifyError(errorMessage);
     } finally {
       await this.modalService.closeModal();
       this.router.navigateByUrl('/cliente/juegos');

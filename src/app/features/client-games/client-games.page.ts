@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/standalone';
@@ -11,11 +11,8 @@ import { ActionTileComponent } from "src/app/shared/ui/action-tile/action-tile.c
 import { OrderService, DiscountStatus, GameAttempt } from 'src/app/services/order/order-service';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 
-// Tipos de datos para las URLs y IDs en Español (Frontend)
 export type GameId = 'mayor-menor' | 'piedra-papel-tijera' | 'simon-dice';
-
-// Tipos de datos para los identificadores en Inglés (Base de Datos / Supabase)
-export type DbGameId = 'higher-lower' | 'rock-paper-scissors' | 'simon-tell';
+export type DbGameId = 'higher-lower' | 'rock-paper-scissors' | 'simon-says';
 
 @Component({
   selector: 'app-client-games',
@@ -24,14 +21,13 @@ export type DbGameId = 'higher-lower' | 'rock-paper-scissors' | 'simon-tell';
   standalone: true,
   imports: [CommonModule, IonContent, BrandBackHeaderComponent, ActionTileComponent],
 })
-export class ClientGamesPage implements OnInit {
+export class ClientGamesPage { 
   private router = inject(Router);
   private modalService = inject(UiFeedbackProcess);
   private auth = inject(SupaAuthService);
   private orderService = inject(OrderService);
   private diningSessionService = inject(DiningSessionService);
 
-  // Historial real de juegos obtenidos desde la base de datos
   protected playedGames = signal<GameAttempt[]>([]);
   protected role = signal<string>('');
 
@@ -39,7 +35,7 @@ export class ClientGamesPage implements OnInit {
     addIcons({ swapVerticalOutline, cutOutline, repeatOutline, lockClosedOutline });
   }
 
-  async ngOnInit() {
+  async ionViewWillEnter() {
     await this.modalService.openModal();
     
     try {
@@ -64,6 +60,8 @@ export class ClientGamesPage implements OnInit {
 
             if (Array.isArray(discountData)) {
               this.playedGames.set(discountData as GameAttempt[]);
+            } else {
+              this.playedGames.set([]);
             }
           }
         }
@@ -89,31 +87,23 @@ export class ClientGamesPage implements OnInit {
     return result.success ? result.data?.id ?? null : null;
   }
 
-  /**
-   * Determina el estado de un juego mapeando el ID en español proveniente del HTML
-   * a la clave en inglés correspondiente almacenada en el JSON de la DB.
-   */
   protected getGameStatus(game: GameId): DiscountStatus | 'none' {
-    // 🗺️ Diccionario inverso: Ruta en Español -> ID Base de Datos
     const dbMap: Record<GameId, DbGameId> = {
       'mayor-menor': 'higher-lower',
       'piedra-papel-tijera': 'rock-paper-scissors',
-      'simon-dice': 'simon-tell'
+      'simon-dice': 'simon-says'
     };
 
     const dbKey = dbMap[game];
     const attempt = this.playedGames().find(g => g.game === dbKey);
     
     if (attempt) {
-      return attempt.status; // Retorna 'win' o 'lose'
+      return attempt.status;
     }
 
     return this.role() === 'cliente' ? 'available' : 'none';
   }
 
-  /**
-   * Ejecuta la navegación directa utilizando el path localizado en español.
-   */
   protected onGamePressed(game: GameId): void {
     this.router.navigateByUrl(`/cliente/juegos/${game}`);
   }

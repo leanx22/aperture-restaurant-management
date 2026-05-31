@@ -767,7 +767,7 @@ export class OrderService {
     return { success: true, discount: q.data?.discount as OrderDiscount | null };
   }
 
-  /**
+/**
    * Actualiza el valor de la columna 'discount' añadiendo el nuevo intento
    * a la lista existente sin borrar los juegos anteriores.
    */
@@ -777,27 +777,47 @@ export class OrderService {
     status: 'win' | 'lose'
   ): Promise<{ success: boolean; error?: string }> {
     
+    // 1. Traemos lo que haya actualmente en la base de datos
     const currentDiscountRes = await this.getOrderDiscount(orderId);
     let currentHistory: GameAttempt[] = [];
     
     if (currentDiscountRes.success && currentDiscountRes.discount) {
-      if (Array.isArray(currentDiscountRes.discount)) {
-        currentHistory = currentDiscountRes.discount;
+      const rawDiscount = currentDiscountRes.discount;
+
+      // 2. Control de daños: Parsear si viene como String, o asignar si ya es un Array
+      if (typeof rawDiscount === 'string') {
+        try {
+          currentHistory = JSON.parse(rawDiscount);
+        } catch (e) {
+          currentHistory = []; // Si el string estaba corrupto o vacío
+        }
+      } else if (Array.isArray(rawDiscount)) {
+        currentHistory = rawDiscount;
+      } else if (rawDiscount && typeof rawDiscount === 'object') {
+        // Por si acaso quedó guardado alguna vez como objeto { attempts: ... }
+        currentHistory = (rawDiscount as any).attempts || [];
       }
     }
 
+    // Asegurarnos de que pase lo que pase, tratemos con un array
+    if (!Array.isArray(currentHistory)) {
+      currentHistory = [];
+    }
+
+    // 3. Modificar o añadir el juego actual en el historial recuperado
     const newAttempt: GameAttempt = { game, status };
     const existingIndex = currentHistory.findIndex(item => item.game === game);
 
     if (existingIndex !== -1) {
-      currentHistory[existingIndex] = newAttempt;
+      currentHistory[existingIndex] = newAttempt; // Actualiza si ya existía
     } else {
-      currentHistory.push(newAttempt);
+      currentHistory.push(newAttempt); // Añade si es nuevo
     }
 
+    // 4. Guardar la lista completa actualizada de vuelta en Supabase
     const { error } = await this.supabase
       .from('orders')
-      .update({ discount: currentHistory })
+      .update({ discount: currentHistory }) // Supabase se encarga de formatearlo a JSONB
       .eq('id', orderId);
 
     if (error) {
