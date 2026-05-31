@@ -17,6 +17,36 @@ export type OrderStatus =
 
 export type TipPct = 0 | 5 | 10 | 15 | 20;
 
+/**
+ * P15: cada cliente registrado juega 3 minijuegos durante la cena. El
+ * integrante de P15 persiste el resultado en `orders.discount` como un
+ * array jsonb del tipo:
+ *
+ *   [{"game":"higher-lower","status":"lose"},
+ *    {"game":"rock-paper-scissors","status":"win"},
+ *    {"game":"simon-says","status":"lose"}]
+ *
+ * P21 (cuenta) sólo necesita contar cuántos `status === 'win'` hay para
+ * derivar el porcentaje aplicado: 0 wins → 0%, 1 → 10%, 2 → 15%, 3 → 20%.
+ * Si la columna llega `null` (o array vacío), el cliente no jugó y no
+ * tiene descuento.
+ */
+export interface GameResult {
+  game: string;
+  status: 'win' | 'lose';
+}
+
+export function computeDiscountPctFromGames(results: GameResult[] | null | undefined): number {
+  if (!Array.isArray(results)) return 0;
+  const wins = results.reduce((acc, r) => acc + (r?.status === 'win' ? 1 : 0), 0);
+  switch (wins) {
+    case 0: return 0;
+    case 1: return 10;
+    case 2: return 15;
+    default: return 20;
+  }
+}
+
 export type SectorStatus = 'pending' | 'in_progress' | 'ready' | null;
 
 export interface OrderItem {
@@ -43,9 +73,7 @@ export interface Order {
   tip_pct: TipPct | null;
   paid_at: string | null;
   closed_at: string | null;
-  // TODO P15: cuando el integrante de P15 defina la columna `discount`,
-  // sumar `discount: number | null` acá + al SELECT + al cálculo del neto
-  // en client-bill.page.ts.
+  discount: GameResult[] | null;
   items: OrderItem[];
 }
 
@@ -78,8 +106,6 @@ export interface InProgressOrderSummary {
   kitchen_status: SectorStatus;
   bar_status: SectorStatus;
   tip_pct: TipPct | null;
-  // TODO P15: sumar `discount: number | null` acá cuando P15 defina la
-  // columna y la card del mozo necesite mostrarla.
   items: OrderItemBrief[];
 }
 
@@ -163,7 +189,7 @@ export class OrderService {
   async getActiveDraft(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at, discount')
       .eq('dining_session_id', sessionId)
       .eq('status', 'draft')
       .maybeSingle();
@@ -295,7 +321,7 @@ export class OrderService {
   async getActiveOrderForSession(sessionId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at, discount')
       .eq('dining_session_id', sessionId)
       .neq('status', 'closed')
       .order('created_at', { ascending: false })
@@ -471,7 +497,7 @@ export class OrderService {
   async getOrderById(orderId: string): Promise<{ success: boolean; order: Order | null }> {
     const orderQ = await this.supabase
       .from('orders')
-      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at')
+      .select('id, dining_session_id, status, total_amount, estimated_minutes, sent_at, accepted_by, accepted_at, kitchen_status, bar_status, tip_pct, paid_at, closed_at, discount')
       .eq('id', orderId)
       .maybeSingle();
 
