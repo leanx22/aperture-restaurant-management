@@ -4,21 +4,26 @@
     <div class="flex-1 flex flex-col justify-center items-center text-center p-4 bg-black/5">
       <p class="app-eyebrow app-text-primary text-xs mb-1">Simón Dice</p>
       
-      <div class="h-14 flex flex-col items-center justify-center">
-        @if (isPlayingSequence) {
-          <span class="text-sm font-bold text-amber-400 animate-pulse">Atento a la secuencia... 🤖</span>
-        } @else if (gameStarted && !isGameOver) {
-          <span class="text-sm font-bold text-emerald-400">¡Tu turno! Repite el patrón</span>
-        } @else {
-          <span class="text-sm font-medium text-slate-700">Presiona Iniciar para comenzar</span>
+      <div class="m-3 bg-slate-700/50 backdrop-blur-sm px-6 py-4 rounded-2xl border border-white/5 shadow-inner">
+
+        <div class="h-14 flex flex-col items-center justify-center">
+          @if (isPlayingSequence) {
+            <span class="text-sm font-bold text-amber-500">Atento a la secuencia... 🤖</span>
+          } @else if (gameStarted && !isGameOver) {
+            <span class="text-sm font-bold text-amber-500">¡Tu turno! Repite el patrón</span>
+          } @else {
+            <span class="text-sm font-medium text-amber-500 ">Presiona Iniciar para comenzar</span>
+          }
+        </div>
+        
+        @if (gameResultText) {
+          <p class="text-sm font-black text-amber-500 mt-2">
+            {{ gameResultText }}
+          </p>
         }
+
       </div>
 
-      @if (gameResultText) {
-        <p class="text-sm font-black text-amber-500 mt-2 animate-bounce">
-          {{ gameResultText }}
-        </p>
-      }
     </div>
 
     <div class="relative flex items-center justify-center h-0 z-10 w-full border-t border-black/10">
