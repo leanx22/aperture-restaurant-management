@@ -149,12 +149,20 @@ export const routes: Routes = [
       },
       {
         path: 'juegos',
-        // El padre /cliente admite 'cliente' e 'invitado', pero los juegos son
-        // solo para registrados (PDF P14). Volvemos a aplicar el guard acá
-        // para que el rol se valide sobre la data más restrictiva de esta hija.
-        canActivate: [authenticationGuard],
-        data: { roles: ['cliente'] },
+        // Panel principal con el listado de juegos
         loadComponent: () => import('./features/client-games/client-games.page').then(m => m.ClientGamesPage)
+      },
+      {
+        path: 'juegos/mayor-menor',
+        loadComponent: () => import('./features/client-games/games/higher-lower/higher-lower.page').then(m => m.HigherLowerPage)
+      },
+      {
+        path: 'juegos/piedra-papel-tijera',
+        loadComponent: () => import('./features/client-games/games/rock-paper-scissors/rock-paper-scissors.page').then(m => m.RockPaperScissorsPage)
+      },
+      {
+        path: 'juegos/simon-dice',
+        loadComponent: () => import('./features/client-games/games/simon-says/simon-says.page').then(m => m.SimonSaysPage)
       },
       {
         // P19: stub habilitado para cliente e invitado. P20 ajusta el acceso
@@ -167,7 +175,7 @@ export const routes: Routes = [
         // detalle de mesa, QR de propina y pago simulado.
         path: 'cuenta',
         loadComponent: () => import('./features/client-bill/client-bill.page').then(m => m.ClientBillPage)
-      }
+      },
     ]
   },
   {

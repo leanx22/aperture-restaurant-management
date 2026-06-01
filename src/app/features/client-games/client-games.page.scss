@@ -1,5 +1,6 @@
 .games-scene {
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
   background:
     radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
@@ -7,24 +8,61 @@
     linear-gradient(180deg, #ddeaf4 0%, #cfdfec 100%);
 }
 
-.games-header { flex-shrink: 0; }
+.games-header {
+  flex-shrink: 0;
+}
 
-.games-empty {
-  flex: 1;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.55rem; padding: 1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0));
+.games-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0));
+}
+
+.game-card-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.game-status-chip {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  padding: 0.35rem 0.6rem;
+  border-radius: 12px; 
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
   text-align: center;
-}
+  max-width: 90px;
+  pointer-events: none;
+  transition: all 0.3s ease; /* Un toque suave para los cambios de estado */
 
-.games-empty__icon {
-  font-size: 4.5rem; color: var(--app-text-muted); margin-bottom: 0.5rem;
-}
+  /* VERDE: Cuando está disponible ("cargando" la oportunidad) o ya se ganó */
+  &[data-status="available"],
+  &[data-status="win"] {
+    background: rgba(34, 197, 94, 0.15);
+    color: #16a34a;
+  }
 
-.games-empty__title {
-  margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--app-text);
-}
+  /* ROJO: Cuando ya jugó y gastó los intentos */
+  &[data-status="lose"] {
+    background: rgba(239, 68, 68, 0.15);
+    color: #dc2626;
+  }
 
-.games-empty__text {
-  margin: 0; max-width: 36ch;
-  font-size: 0.95rem; color: var(--app-text-muted); line-height: 1.4;
+  /* GRIS / DEFAULT: Para el estado de "Entretenimiento" u otros */
+  &[data-status="loading"], /* Por si acaso tu backend maneja un estado explícito de carga */
+  &[data-status="default"] {
+    background: rgba(156, 163, 175, 0.15);
+    color: #4b5563;
+  }
 }
