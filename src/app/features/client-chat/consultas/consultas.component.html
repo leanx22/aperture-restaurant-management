@@ -1,0 +1,66 @@
+<div class="consultas-shell" [formGroup]="form">
+
+  <!-- Header -->
+  <header class="consultas-header">
+    <p class="app-eyebrow consultas-eyebrow">Mesa de ayuda</p>
+    <h1 class="consultas-title">Consultas</h1>
+    <p class="consultas-subtitle">
+      Acá podés hacer tu consulta y un mozo te responderá a la brevedad.
+    </p>
+  </header>
+
+  <!-- Divider -->
+  <div class="consultas-divider" aria-hidden="true"></div>
+
+  <!-- Textarea field -->
+  <div class="consultas-field">
+    <label class="field-label" for="consulta-input">Tu consulta</label>
+    <div
+      class="consultas-textarea-wrapper"
+      [class.consultas-textarea-wrapper--error]="isInvalid"
+    >
+      <textarea
+        id="consulta-input"
+        class="consultas-textarea"
+        formControlName="consulta"
+        placeholder="Escribí tu consulta acá…"
+        rows="5"
+        autocomplete="off"
+        spellcheck="true"
+        (input)="onInputChange()"
+      ></textarea>
+
+      <!-- Character hint -->
+      <span class="consultas-char-hint" aria-live="polite">
+        {{ consultaControl?.value?.length ?? 0 }} caracteres
+      </span>
+    </div>
+
+    <!-- Validation error -->
+    @if (isInvalid) {
+      <p class="consultas-error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        Ingresá al menos 5 caracteres para continuar.
+      </p>
+    }
+  </div>
+
+  <!-- Actions -->
+  <div class="consultas-actions">
+    <ion-button
+      class="consultas-btn-send"
+      expand="block"
+      [disabled]="isSending"
+      (click)="onSubmit()"
+    >
+      @if (isSending) {
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
+        Enviando…
+      } @else {
+        <ion-icon name="send-outline" slot="start" aria-hidden="true"></ion-icon>
+        Enviar consulta
+      }
+    </ion-button>
+  </div>
+
+</div>

@@ -1,0 +1,149 @@
+<ion-content
+  [scrollY]="false"
+  [fullscreen]="true"
+>
+  <div class="waiter-orders-scene app-safe-top">
+    <div class="waiter-orders-header px-4 pt-3">
+      <app-brand-back-header backRoute="/mozo"></app-brand-back-header>
+
+      <header class="text-center mt-1 mb-2 flex pl-[2.5rem]">
+        <p class="app-eyebrow app-text-primary text-[0.7rem] tracking-[0.16em] uppercase font-semibold my-auto flex-1">
+          Tablero · Mozo
+        </p>
+
+        <app-refresh-icon-button
+          (refresh)="onRefreshPressed()"
+          [disabled]="isRefreshing || isLoading"
+        ></app-refresh-icon-button>
+      </header>
+
+      <ion-segment
+        class="waiter-orders-segment"
+        [value]="segment"
+        (ionChange)="onSegmentChanged($any($event).detail.value)"
+      >
+        <ion-segment-button value="pending">
+          <ion-label>Pendientes ({{ pendingOrders.length }})</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="in_progress">
+          <ion-label>En curso ({{ inProgressOrders.length }})</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    @if (isLoading) {
+    <!-- spinner global cubre la pantalla -->
+    } @else if (segment === 'pending') {
+    @if (pendingOrders.length === 0) {
+    <div class="empty-state">
+      <div class="aperture-card__icon aperture-card__icon--accent">
+        <ion-icon
+          name="restaurant-outline"
+          aria-hidden="true"
+        ></ion-icon>
+      </div>
+      <p class="empty-state__title">No hay pedidos pendientes</p>
+      <p class="empty-state__text">Cuando un cliente envíe un pedido va a aparecer acá.</p>
+      <button
+        type="button"
+        class="empty-state__refresh"
+        (click)="onRefreshPressed()"
+      >
+        <ion-icon
+          name="refresh-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        Actualizar
+      </button>
+    </div>
+    } @else {
+    <div
+      class="cards-scroll"
+      (scroll)="onScroll($event)"
+    >
+      @for (card of pendingOrders; track card.id) {
+      <div class="card-slide">
+        <div class="card-slide__inner">
+          <app-incoming-order-card
+            [order]="card"
+            [isProcessing]="processingId === card.id"
+            (accept)="onAcceptPressed($event)"
+            (reject)="onRejectPressed($event)"
+          ></app-incoming-order-card>
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (pendingOrders.length > 1) {
+    <div
+      class="pagination-dots"
+      aria-hidden="true"
+    >
+      @for (card of pendingOrders; track card.id; let i = $index) {
+      <span
+        class="pagination-dots__dot"
+        [class.is-active]="i === currentIndex"
+      ></span>
+      }
+    </div>
+    }
+    }
+    } @else {
+    @if (inProgressOrders.length === 0) {
+    <div class="empty-state">
+      <div class="aperture-card__icon aperture-card__icon--accent">
+        <ion-icon
+          name="restaurant-outline"
+          aria-hidden="true"
+        ></ion-icon>
+      </div>
+      <p class="empty-state__title">No tenés pedidos en curso</p>
+      <p class="empty-state__text">Las mesas que aceptes van a aparecer acá hasta que cocina y bar terminen.</p>
+      <button
+        type="button"
+        class="empty-state__refresh"
+        (click)="onRefreshPressed()"
+      >
+        <ion-icon
+          name="refresh-outline"
+          aria-hidden="true"
+        ></ion-icon>
+        Actualizar
+      </button>
+    </div>
+    } @else {
+    <div
+      class="cards-scroll"
+      (scroll)="onScroll($event)"
+    >
+      @for (card of inProgressOrders; track card.id) {
+      <div class="card-slide">
+        <div class="card-slide__inner">
+          <app-in-progress-order-card
+            [order]="card"
+            [isProcessing]="processingId === card.id"
+            (deliver)="onDeliverPressed($event)"
+          ></app-in-progress-order-card>
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (inProgressOrders.length > 1) {
+    <div
+      class="pagination-dots"
+      aria-hidden="true"
+    >
+      @for (card of inProgressOrders; track card.id; let i = $index) {
+      <span
+        class="pagination-dots__dot"
+        [class.is-active]="i === currentIndex"
+      ></span>
+      }
+    </div>
+    }
+    }
+    }
+  </div>
+</ion-content>

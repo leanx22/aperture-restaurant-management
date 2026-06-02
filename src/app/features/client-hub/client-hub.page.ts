@@ -82,7 +82,8 @@ export class ClientHubPage implements ViewWillEnter {
   }
 
   protected onJuegosPressed(): void {
-    if (!this.canPlay()) return;
+    //Los dos tipos de cliente pueden jugar.
+    // if (!this.canPlay()) return;
     this.router.navigateByUrl('/cliente/juegos');
   }
 

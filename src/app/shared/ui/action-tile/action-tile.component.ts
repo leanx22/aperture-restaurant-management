@@ -16,7 +16,8 @@ import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
   pieChartOutline,
   trendingUpOutline,
   starOutline,
-  checkmarkCircleOutline} from 'ionicons/icons';
+  checkmarkCircleOutline,
+  chatbubbleEllipsesOutline} from 'ionicons/icons';
 
 @Component({
   selector: 'app-action-tile',
@@ -54,6 +55,7 @@ export class ActionTileComponent {
       trendingUpOutline,
       starOutline,
       checkmarkCircleOutline,
+      chatbubbleEllipsesOutline,
      });
   }
 }

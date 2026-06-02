@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { GuestRegistrationPayload } from 'src/app/shared/types/user/GuestTypes';
 import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 import { NotificationService } from '../notifications/notification-service';
-
+import { Session, User } from '@supabase/supabase-js';
 @Injectable({
   providedIn: 'root',
 })
@@ -25,6 +25,7 @@ export class SupaAuthService {
       const user = session?.user;
 
       this.notification.unbindUser();
+      this.supabase.removeAllChannels(); //Utilizado para cerrar todos los realtime.
 
       if(user?.is_anonymous){
         const {error} = await this.supabase.rpc('delete_current_user');
@@ -42,13 +43,13 @@ export class SupaAuthService {
   }
 
   // Metodo menos seguro: retorna la sesion local y refresca si hace falta.
-  async getSession() {
+  async getSession(): Promise<Session|null> {
     const { data } = await this.supabase.auth.getSession();
     return data.session;
   }
 
   // Retorna el usuario desde el servidor y sirve para validar auth real.
-  async getUser() {
+  async getUser(): Promise<User|null> {
     const {
       data: { user },
     } = await this.supabase.auth.getUser();
@@ -59,8 +60,12 @@ export class SupaAuthService {
    * Consulta el rol del negocio del usuario al JWT de la sesión.
    * @returns El rol de negocio del usuario
    */
-  async getUserRole(){
+  async getUserRole():Promise<'admin' | 'supervisor' | 'metre' |'mozo' | 'cocinero' | 'cantinero' | 'cliente' | 'invitado'|'no_role_defined'>{
     const session = await this.getSession();
+    if(session?.user.is_anonymous){
+      return 'invitado';
+    }
+
     const accessToken = session?.access_token;
 
     if(!accessToken) return "no_role_defined";
