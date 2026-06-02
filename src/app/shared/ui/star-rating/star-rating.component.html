@@ -1,0 +1,23 @@
+<div
+  class="star-rating"
+  role="radiogroup"
+  [attr.aria-label]="'Calificación de ' + max + ' estrellas'"
+>
+  @for (position of positions; track position) {
+    <button
+      type="button"
+      class="star-rating__btn"
+      [class.star-rating__btn--filled]="position <= value"
+      [attr.aria-label]="position + ' estrellas'"
+      [attr.aria-checked]="position === value"
+      role="radio"
+      [disabled]="disabled"
+      (click)="onSelect(position)"
+    >
+      <ion-icon
+        [name]="position <= value ? 'star' : 'star-outline'"
+        aria-hidden="true"
+      ></ion-icon>
+    </button>
+  }
+</div>

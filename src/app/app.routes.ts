@@ -36,6 +36,33 @@ export const routes: Routes = [
     loadComponent: () =>
       import("./pages/anon-login/anon-login.page").then((m) => m.AnonLoginPage),
   },
+  {
+    // Acceso público a encuestas anteriores (agregadas, sin auth).
+    // Cierra deuda fina de P9: el invitado las ve sin poder responder.
+    // Reusa las pages de gráficos del admin con backRoute=/encuestas-previas.
+    path: 'encuestas-previas',
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/public-surveys/public-surveys.page').then(m => m.PublicSurveysPage)
+      },
+      {
+        path: 'recomendaciones',
+        data: { backRoute: '/encuestas-previas' },
+        loadComponent: () => import('./features/admin-surveys/recomendaciones/recomendaciones.page').then(m => m.AdminSurveysRecomendacionesPage)
+      },
+      {
+        path: 'destacados',
+        data: { backRoute: '/encuestas-previas' },
+        loadComponent: () => import('./features/admin-surveys/destacados/destacados.page').then(m => m.AdminSurveysDestacadosPage)
+      },
+      {
+        path: 'evolucion',
+        data: { backRoute: '/encuestas-previas' },
+        loadComponent: () => import('./features/admin-surveys/evolucion/evolucion.page').then(m => m.AdminSurveysEvolucionPage)
+      }
+    ]
+  },
   // --- SECCIÓN ADMINISTRATIVA ---
   {
     path: "admin",
@@ -68,6 +95,27 @@ export const routes: Routes = [
             (m) => m.TableManagementPage,
           ),
       },
+      {
+        path: 'encuestas',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/admin-surveys/admin-surveys.page').then(m => m.AdminSurveysPage)
+          },
+          {
+            path: 'recomendaciones',
+            loadComponent: () => import('./features/admin-surveys/recomendaciones/recomendaciones.page').then(m => m.AdminSurveysRecomendacionesPage)
+          },
+          {
+            path: 'destacados',
+            loadComponent: () => import('./features/admin-surveys/destacados/destacados.page').then(m => m.AdminSurveysDestacadosPage)
+          },
+          {
+            path: 'evolucion',
+            loadComponent: () => import('./features/admin-surveys/evolucion/evolucion.page').then(m => m.AdminSurveysEvolucionPage)
+          }
+        ]
+      }
     ],
   },
 

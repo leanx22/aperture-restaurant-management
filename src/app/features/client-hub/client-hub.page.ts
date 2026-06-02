@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { clipboardOutline, gameControllerOutline, lockClosedOutline, readerOutline, receiptOutline } from 'ionicons/icons';
+import { checkmarkCircleOutline, clipboardOutline, gameControllerOutline, lockClosedOutline, readerOutline, receiptOutline } from 'ionicons/icons';
 
 import { BrandBackHeaderComponent } from 'src/app/shared/ui/brand-back-header/brand-back-header.component';
 import { ActionTileComponent } from 'src/app/shared/ui/action-tile/action-tile.component';
 import { SupaAuthService } from 'src/app/services/auth/supa-auth-service';
 import { DiningSessionService } from 'src/app/services/dining-session/dining-session-service';
 import { OrderService } from 'src/app/services/order/order-service';
+import { SurveyService } from 'src/app/services/survey/survey-service';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
 
 @Component({
@@ -23,6 +24,7 @@ export class ClientHubPage implements ViewWillEnter {
   private auth = inject(SupaAuthService);
   private diningSessionService = inject(DiningSessionService);
   private orderService = inject(OrderService);
+  private surveyService = inject(SurveyService);
   private feedback = inject(UiFeedbackProcess);
   private router = inject(Router);
 
@@ -34,6 +36,8 @@ export class ClientHubPage implements ViewWillEnter {
   // la recepción (acknowledged). Ambos tiles los ven cliente e invitado por
   // igual; la restricción del invitado a encuestas previas la cubre P20.
   protected orderAcknowledged = signal(false);
+  // P20: una encuesta por estadía. Si ya respondió, el tile queda informativo.
+  protected surveyAlreadyDone = signal(false);
   // isLoading arranca en true para que el template no renderice la grilla con
   // un valor stale de orderAcknowledged mientras resuelven session/order. El
   // feedback modal global cubre la pantalla durante ese tiempo. Sin esto se
@@ -41,7 +45,7 @@ export class ClientHubPage implements ViewWillEnter {
   protected isLoading = signal(true);
 
   constructor() {
-    addIcons({ clipboardOutline, gameControllerOutline, lockClosedOutline, readerOutline, receiptOutline });
+    addIcons({ checkmarkCircleOutline, clipboardOutline, gameControllerOutline, lockClosedOutline, readerOutline, receiptOutline });
   }
 
   async ionViewWillEnter() {
@@ -50,22 +54,27 @@ export class ClientHubPage implements ViewWillEnter {
     try {
       const r = await this.auth.getUserRole();
       this.role.set(r ?? null);
-      this.orderAcknowledged.set(await this.resolveAcknowledged());
+      const { acknowledged, surveyed } = await this.resolveOrderAndSurveyState();
+      this.orderAcknowledged.set(acknowledged);
+      this.surveyAlreadyDone.set(surveyed);
     } finally {
       await this.feedback.closeModal();
       this.isLoading.set(false);
     }
   }
 
-  private async resolveAcknowledged(): Promise<boolean> {
+  private async resolveOrderAndSurveyState(): Promise<{ acknowledged: boolean; surveyed: boolean }> {
     const session = await this.auth.getSession();
     const userId = session?.user?.id;
-    if (!userId) return false;
+    if (!userId) return { acknowledged: false, surveyed: false };
     const sessionResult = await this.diningSessionService.getActiveSessionForUser(userId);
     const sessionId = sessionResult.success ? sessionResult.data?.id : null;
-    if (!sessionId) return false;
+    if (!sessionId) return { acknowledged: false, surveyed: false };
     const statusResult = await this.orderService.getActiveOrderStatusForSession(sessionId);
-    return statusResult.success && statusResult.status === 'acknowledged';
+    const acknowledged = statusResult.success && statusResult.status === 'acknowledged';
+    if (!acknowledged) return { acknowledged: false, surveyed: false };
+    const existing = await this.surveyService.getMySurveyForSession(sessionId);
+    return { acknowledged: true, surveyed: !!existing };
   }
 
   protected onPedidoPressed(): void {
@@ -79,7 +88,7 @@ export class ClientHubPage implements ViewWillEnter {
   }
 
   protected onEncuestaPressed(): void {
-    if (!this.orderAcknowledged()) return;
+    if (!this.orderAcknowledged() || this.surveyAlreadyDone()) return;
     this.router.navigateByUrl('/cliente/encuesta');
   }
 

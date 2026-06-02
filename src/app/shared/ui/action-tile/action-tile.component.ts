@@ -13,6 +13,10 @@ import { gameControllerOutline, menuOutline, qrCodeOutline, receiptOutline,
   wineOutline,
   clipboardOutline,
   readerOutline,
+  pieChartOutline,
+  trendingUpOutline,
+  starOutline,
+  checkmarkCircleOutline,
   chatbubbleEllipsesOutline} from 'ionicons/icons';
 
 @Component({
@@ -47,6 +51,10 @@ export class ActionTileComponent {
       wineOutline,
       clipboardOutline,
       readerOutline,
+      pieChartOutline,
+      trendingUpOutline,
+      starOutline,
+      checkmarkCircleOutline,
       chatbubbleEllipsesOutline,
      });
   }

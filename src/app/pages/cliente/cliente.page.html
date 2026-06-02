@@ -56,6 +56,11 @@
           <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
           {{ isRefreshing ? 'Actualizando…' : 'Actualizar mi estado' }}
         </button>
+        @if (isGuest) {
+        <app-secondary-button (click)="onPreviousSurveysPressed()">
+          Ver encuestas anteriores
+        </app-secondary-button>
+        }
       </article>
       } @else if (activeEntry.status === 'assigned') {
       <article class="cliente-card cliente-card--assigned">

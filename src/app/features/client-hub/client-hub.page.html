@@ -45,9 +45,10 @@
 
       @if (orderAcknowledged()) {
       <app-action-tile
-        title="Hacer encuesta"
-        icon="clipboard-outline"
-        subtitle="Contanos cómo estuvo tu experiencia."
+        [title]="surveyAlreadyDone() ? 'Encuesta enviada' : 'Hacer encuesta'"
+        [icon]="surveyAlreadyDone() ? 'checkmark-circle-outline' : 'clipboard-outline'"
+        [subtitle]="surveyAlreadyDone() ? 'Ya respondiste, gracias.' : 'Contanos cómo estuvo tu experiencia.'"
+        [disabled]="surveyAlreadyDone()"
         (pressed)="onEncuestaPressed()"
       ></app-action-tile>
 
