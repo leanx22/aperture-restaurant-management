@@ -69,12 +69,23 @@
         <p class="cliente-card__text">
           Acercate a la mesa y escaneá su QR para confirmar.
         </p>
-        <app-primary-button (click)="onScanTablePressed()">
-          <span class="cliente-btn-label">
-            <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
-            Escanear QR de mesa
-          </span>
-        </app-primary-button>
+        <div class="cliente-card__actions">
+          <app-primary-button (click)="onScanTablePressed()">
+            <span class="cliente-btn-label">
+              <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+              Escanear QR
+            </span>
+          </app-primary-button>
+          
+          <button
+            type="button"
+            class="cliente-card__refresh"
+            (click)="onStartChatPressed()"
+          >
+            <ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon>
+            Consulta al mozo
+          </button>
+        </div>
         <button
           type="button"
           class="cliente-card__refresh"
@@ -82,7 +93,7 @@
           [disabled]="isRefreshing"
         >
           <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-          {{ isRefreshing ? 'Actualizando…' : 'Actualizar' }}
+          {{ isRefreshing ? 'Actualizando…' : 'Actualizar estado' }}
         </button>
       </article>
       }

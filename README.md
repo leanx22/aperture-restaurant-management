@@ -43,6 +43,9 @@ Tabla provisoria con distribución inicial de tareas. Está armada en formato co
 | Leandro E. Guia         | Envío de notificaciones a administradores y supervisores para aceptación al registrarse un nuevo cliente                                                                  | 28/04/2026                  | 29/04/2026                        | `feat/push-on-registration`               |
 | Leandro E. Guia         | Creación del servicio diningSessionService y creación del orquestador session-orquestator                                                                                 | 03/05/2026                  | 04/05/2026                        | `feat/dining-session-service`             |
 | Jonathan N. Lubo        | Mejora de UI para ingreso de cliente anónimo y acceso desde login                                                                                                         | 06/05/2026                  | 06/05/2026                        | `feat/anonymous-login-ui`                 |
+| Leandro E. Guia        | Chat y consultas del cliente y mozo                                                                                                         | 26/05/2026                  | 30/05/2026                        | `feat/chat`                 |
+
+
 
 Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 

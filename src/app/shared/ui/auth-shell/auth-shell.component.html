@@ -1,4 +1,4 @@
-<div class="login-scene relative flex min-h-full justify-center overflow-hidden">
+<div class="login-scene relative flex h-full justify-center overflow-hidden w-full">
   <div
     class="auth-shell-glow auth-shell-glow--left pointer-events-none absolute -left-24 -bottom-20 h-[16rem] w-[16rem] rounded-full opacity-95 blur-sm"
   ></div>
@@ -12,9 +12,9 @@
     class="auth-shell-glow auth-shell-glow--top pointer-events-none absolute left-1/2 top-[9.5rem] h-[7rem] w-[7rem] -translate-x-1/2 rounded-full blur-md"
   ></div>
 
-  <div class="login-stage app-safe-top relative z-10 flex min-h-[100dvh] w-full max-w-[50rem] flex-col px-4 pb-4">
+  <div class="login-stage app-safe-top relative z-10 flex h-full w-full max-w-[50rem] flex-col px-4 pb-4">
     <div
-      class="auth-shell-body flex flex-1 flex-col justify-content-between pb-[max(4rem,env(safe-area-inset-bottom,0px))]"
+      class="auth-shell-body flex flex-1 flex-col justify-content-between overflow-y-auto pb-[max(4rem,env(safe-area-inset-bottom,0px))]"
     >
       @if (useCustomHeader) {
       <ng-content select="[auth-header]"></ng-content>

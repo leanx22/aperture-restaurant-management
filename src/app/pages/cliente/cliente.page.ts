@@ -11,6 +11,8 @@ import {
 import { addIcons } from "ionicons";
 import {
   alertCircleOutline,
+  checkmarkCircleOutline,
+  chatbubblesOutline,
   qrCodeOutline,
   refreshOutline,
   restaurantOutline,
@@ -71,6 +73,8 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   constructor() {
     addIcons({
       alertCircleOutline,
+      checkmarkCircleOutline,
+      chatbubblesOutline,
       qrCodeOutline,
       refreshOutline,
       restaurantOutline,
@@ -177,6 +181,10 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     }
     if (status && status !== "draft") return "/cliente/pedido";
     return "/cliente/menu";
+  }
+
+  protected onStartChatPressed(): void {
+    this.router.navigateByUrl("/cliente/chat");
   }
 
   protected async onLogoutPressed(): Promise<void> {
