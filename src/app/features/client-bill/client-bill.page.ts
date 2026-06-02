@@ -145,6 +145,9 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
       }
       await this.feedback.notifySucess('Pediste la cuenta. Escaneá un QR de propina.');
       await this.refreshOrder();
+    } catch (error) {
+      console.error('No pudimos pedir la cuenta:', error);
+      await this.feedback.notifyError('No pudimos pedir la cuenta. Probá de nuevo.');
     } finally {
       this.isProcessing.set(false);
     }
@@ -175,6 +178,9 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
       }
       await this.feedback.notifySucess(`Propina ${payload.pct}% registrada.`);
       await this.refreshOrder();
+    } catch (error) {
+      console.error('No pudimos registrar la propina:', error);
+      await this.feedback.notifyError('No pudimos registrar la propina. Probá de nuevo.');
     } finally {
       this.isProcessing.set(false);
     }
@@ -194,6 +200,9 @@ export class ClientBillPage implements ViewWillEnter, OnDestroy {
       }
       await this.feedback.notifySucess('Pago registrado. Esperando confirmación del mozo.');
       await this.refreshOrder();
+    } catch (error) {
+      console.error('No pudimos registrar el pago:', error);
+      await this.feedback.notifyError('No pudimos registrar el pago. Probá de nuevo.');
     } finally {
       this.isProcessing.set(false);
     }
