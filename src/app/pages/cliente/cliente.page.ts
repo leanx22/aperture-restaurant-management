@@ -67,9 +67,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected activeEntry: WaitlistEntry | null = null;
   protected isUserWaitingLogoutModalOpen = false;
   protected isProcessingLogout = false;
-  // PDF P9: el invitado puede ver encuestas previas desde la lista de espera.
-  // El registrado no porque accede a ellas desde el hub al final de la cena.
-  protected isGuest = false;
 
   private notificationSub: Subscription | null = null;
 
@@ -283,11 +280,9 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       const user = session?.user;
       if (!user) {
         this.activeEntry = null;
-        this.isGuest = false;
         return;
       }
 
-      this.isGuest = !!user.is_anonymous;
       const params = user.is_anonymous
         ? { guestId: user.id }
         : { clientId: user.id };
