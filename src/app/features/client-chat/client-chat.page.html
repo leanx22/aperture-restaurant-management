@@ -1,0 +1,37 @@
+<ion-content [scrollY]="false">
+  <app-auth-shell
+    [useCustomHeader]="true"
+    heroLogoSrc="assets/images/Aperture_Laboratories.png"
+    heroLogoAlt="Aperture Laboratories"
+  >
+    <div auth-header>
+      <app-brand-back-header backRoute="/cliente"></app-brand-back-header>
+    </div>
+    <section
+      class="entry-shell flex-1 min-h-0 mx-auto w-full max-w-[42rem] rounded-[1.75rem] px-5 py-5 app-surface-raised flex flex-col"
+      [ngClass]="{'justify-center': currentUserChatroomStatus() === 'pending'}"
+    >
+      @if (currentUserChatroomStatus()==='active') {
+        <div class="flex-1 w-full h-full min-h-0 relative">
+          @if (currentRoomId()) {
+            <app-chat-window
+              [roomId]="currentRoomId()!"
+              [currentUserId]="current_session!.user.id"
+              [currentUserRole]="currentUserRole"
+              [showBackButton]="false"
+              (closeChat)="closeActiveChat()"
+            ></app-chat-window>
+          }
+        </div>
+      } @else if ((currentUserChatroomStatus()==='pending')) {
+        <div class="flex flex-col items-center justify-center gap-4 text-center">
+          <ion-icon name="time-outline" class="text-4xl text-[var(--ion-color-warning)]"></ion-icon>
+          <h2 class="text-xl font-bold">Aguardando respuesta</h2>
+          <p class="text-[var(--ion-color-medium)]">Tu consulta ya fue enviada. Un mozo te atenderá a la brevedad.</p>
+        </div>
+      } @else {
+        <app-consultas (onSend)="onNewRequest($event)"></app-consultas>
+      }
+    </section>
+  </app-auth-shell>
+</ion-content>
