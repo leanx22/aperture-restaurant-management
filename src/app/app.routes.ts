@@ -109,6 +109,13 @@ export const routes: Routes = [
           import("./pages/mozo/mozo.page").then((m) => m.MozoPage),
       },
       {
+        path: "pedidos",
+        loadComponent: () =>
+          import("./features/waiter-orders/waiter-orders.page").then(
+            (m) => m.WaiterOrdersPage,
+          ),
+      },
+      {
         path: "consultas",
         loadComponent: () =>
           import("./features/waiter-chat/waiter-chat.page").then(
