@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { restaurantOutline, timeOutline, wineOutline } from 'ionicons/icons';
+import { cashOutline, restaurantOutline, timeOutline, wineOutline } from 'ionicons/icons';
 
 import { PrimaryButtonComponent } from 'src/app/shared/ui/primary-button/primary-button.component';
 
@@ -22,7 +22,7 @@ export interface InProgressOrderCardSector {
   items: InProgressOrderCardItem[];
 }
 
-export type InProgressOrderStatus = 'accepted' | 'in_progress' | 'ready';
+export type InProgressOrderStatus = 'accepted' | 'in_progress' | 'ready' | 'bill_requested' | 'paid';
 
 export interface InProgressOrderCardModel {
   id: string;
@@ -46,17 +46,31 @@ export class InProgressOrderCardComponent {
   @Input() isProcessing = false;
 
   @Output() deliver = new EventEmitter<string>();
+  @Output() confirmPayment = new EventEmitter<string>();
 
   protected get isReady(): boolean {
     return this.order?.status === 'ready';
   }
 
+  protected get isBillRequested(): boolean {
+    return this.order?.status === 'bill_requested';
+  }
+
+  protected get isPaid(): boolean {
+    return this.order?.status === 'paid';
+  }
+
   constructor() {
-    addIcons({ restaurantOutline, timeOutline, wineOutline });
+    addIcons({ cashOutline, restaurantOutline, timeOutline, wineOutline });
   }
 
   onDeliver(): void {
     if (this.isProcessing || !this.isReady) return;
     this.deliver.emit(this.order.id);
+  }
+
+  onConfirmPayment(): void {
+    if (this.isProcessing || !this.isPaid) return;
+    this.confirmPayment.emit(this.order.id);
   }
 }

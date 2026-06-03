@@ -67,9 +67,6 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
   protected activeEntry: WaitlistEntry | null = null;
   protected isUserWaitingLogoutModalOpen = false;
   protected isProcessingLogout = false;
-  // PDF P9: el invitado puede ver encuestas previas desde la lista de espera.
-  // El registrado no porque accede a ellas desde el hub al final de la cena.
-  protected isGuest = false;
 
   private notificationSub: Subscription | null = null;
 
@@ -178,6 +175,16 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
     // recepción (acknowledged), el hub habilita además encuesta y pedir cuenta.
     // Los estados intermedios (sent, rejected, delivered) siguen yendo directo
     // a la vista de pedido para que el cliente vea/actúe sobre el banner.
+    // P21: si ya pidió la cuenta o pagó, el rescan vuelve directo a /cliente/cuenta
+    // para que retome el flujo (escanear tip, pagar o esperar confirmación).
+    // P22: si la mesa ya cerró, volvemos a /cliente (home) — la mesa ya está
+    // liberada y la dining_session terminada.
+    if (status === "bill_requested" || status === "paid") {
+      return "/cliente/cuenta";
+    }
+    if (status === "closed") {
+      return "/cliente";
+    }
     if (
       status === "accepted" ||
       status === "in_progress" ||
@@ -273,11 +280,9 @@ export class ClientePage implements ViewWillEnter, OnDestroy {
       const user = session?.user;
       if (!user) {
         this.activeEntry = null;
-        this.isGuest = false;
         return;
       }
 
-      this.isGuest = !!user.is_anonymous;
       const params = user.is_anonymous
         ? { guestId: user.id }
         : { clientId: user.id };
