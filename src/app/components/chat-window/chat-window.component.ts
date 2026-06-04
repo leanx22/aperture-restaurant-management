@@ -7,6 +7,7 @@ import { MessageService } from 'src/app/services/chat/database/message-service';
 import { addIcons } from 'ionicons';
 import { send, closeOutline, chevronBackOutline } from 'ionicons/icons';
 import { UiFeedbackProcess } from 'src/app/services/ui-feedback-process/ui-feedback-process';
+import { SUPABASE_CLIENT } from 'src/app/tokens/supabase/supabase.token';
 
 @Component({
   selector: 'app-chat-window',
@@ -29,10 +30,12 @@ export class ChatWindowComponent implements OnInit, OnDestroy, OnChanges {
   private chatRealtimeService = inject(ChatRealtimeService);
   private messageService = inject(MessageService);
   private feedbackService = inject(UiFeedbackProcess);
+  private supabase = inject(SUPABASE_CLIENT);
 
   messages = this.chatRealtimeService.chatMessageList;
   newMessage = signal<string>('');
   isLoading = signal<boolean>(true);
+  interlocutorName = signal<string>('Conversación Activa');
 
   isChatClosed = computed(() => {
     return this.messages().some(m => m.content.startsWith('[[SYSTEM_CHAT_CLOSED:'));
@@ -71,6 +74,7 @@ export class ChatWindowComponent implements OnInit, OnDestroy, OnChanges {
     try {
       await this.chatRealtimeService.loadMessages([this.roomId]);
       this.chatRealtimeService.connect([this.roomId]);
+      this.loadInterlocutorName();
       setTimeout(() => this.scrollToBottom(), 100);
     } catch (error: any) {
       this.feedbackService.notifyError('Error cargando los mensajes.');
@@ -114,6 +118,63 @@ export class ChatWindowComponent implements OnInit, OnDestroy, OnChanges {
       try {
         this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight;
       } catch(err) {}
+    }
+  }
+
+  /**
+   * Busca el nombre del interlocutor según el rol del usuario actual.
+   * Si el usuario es staff (mozo, admin, etc.) → muestra el nombre del cliente.
+   * Si el usuario es cliente/invitado → muestra el nombre del mozo.
+   */
+  private async loadInterlocutorName(): Promise<void> {
+    try {
+      const { data: room } = await this.supabase
+        .schema('chat')
+        .from('chat_rooms')
+        .select('user_id, guest_id, waiter_id')
+        .eq('id', this.roomId)
+        .single();
+
+      if (!room) return;
+
+      const isStaff = !['cliente', 'invitado'].includes(this.currentUserRole);
+
+      if (isStaff) {
+        // El interlocutor es el cliente (registrado o invitado)
+        if (room.user_id) {
+          const { data } = await this.supabase
+            .from('users')
+            .select('first_name, last_name')
+            .eq('id', room.user_id)
+            .single();
+          if (data) {
+            this.interlocutorName.set(`${data.first_name || ''} ${data.last_name || ''}`.trim() || 'Cliente');
+          }
+        } else if (room.guest_id) {
+          const { data } = await this.supabase
+            .from('guests')
+            .select('name')
+            .eq('user_id', room.guest_id)
+            .single();
+          if (data) {
+            this.interlocutorName.set(data.name || 'Invitado');
+          }
+        }
+      } else {
+        // El interlocutor es el mozo
+        if (room.waiter_id) {
+          const { data } = await this.supabase
+            .from('users')
+            .select('first_name, last_name')
+            .eq('id', room.waiter_id)
+            .single();
+          if (data) {
+            this.interlocutorName.set(`${data.first_name || ''} ${data.last_name || ''}`.trim() || 'Mozo');
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error cargando nombre del interlocutor:', error);
     }
   }
 }
