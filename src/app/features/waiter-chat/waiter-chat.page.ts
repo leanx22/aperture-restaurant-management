@@ -64,7 +64,7 @@ export class WaiterChatPage implements OnInit {
 
   selectedTab = signal<"solicitudes" | "chats" | "cerrados">("solicitudes");
   activeChatRoomId = signal<string | null>(null);
-  currentUserId: string | null = null;
+  currentUserId = signal<string | null>(null);
   currentUserRole: any = null;
 
   private chatRoomList$ = toObservable(
@@ -81,13 +81,19 @@ export class WaiterChatPage implements OnInit {
 
 filteredRequests = computed(() => {
     const tab = this.selectedTab();
+    const userId = this.currentUserId();
     let status: "pending" | "active" | "closed" = "pending";
 
     if (tab === "solicitudes") status = "pending";
     if (tab === "chats") status = "active";
     if (tab === "cerrados") status = "closed";
 
-    const filtered = this.chatRequestsCardViews().filter((r) => r.status === status);
+    const filtered = this.chatRequestsCardViews().filter((r) => {
+      if (r.status !== status) return false;
+      // En la pestaña "chats" solo mostrar los del mozo logueado
+      if (status === "active" && r.waiter_id !== userId) return false;
+      return true;
+    });
 
     return filtered.sort((a, b) => {
       const timeA = new Date(a.created_at).getTime();
@@ -127,6 +133,7 @@ filteredRequests = computed(() => {
         table_id: room.table_id,
         head_message: room.head_message,
         waiter_assigned: !!room.waiter_id,
+        waiter_id: room.waiter_id,
         status: room.status,
         created_at: room.created_at,
       };
@@ -181,6 +188,7 @@ filteredRequests = computed(() => {
       table_id: room.table_id,
       head_message: room.head_message,
       waiter_assigned: !!room.waiter_id,
+      waiter_id: room.waiter_id,
       status: room.status,
       created_at: room.created_at,
     };
@@ -201,7 +209,7 @@ filteredRequests = computed(() => {
   }
 
   async ionViewWillEnter() {
-    this.currentUserId = (await this.authService.getUser())?.id ?? null;
+    this.currentUserId.set((await this.authService.getUser())?.id ?? null);
     this.currentUserRole = await this.authService.getUserRole();
     await this.requestRealtimeService.loadChatRooms();
     this.requestRealtimeService.connect();
@@ -258,7 +266,7 @@ filteredRequests = computed(() => {
       if (room && room.status !== "closed") {
         await this.messageService.createMessage({
           content: `[[SYSTEM_CHAT_CLOSED:${this.currentUserRole}]]`,
-          sender_id: this.currentUserId!,
+          sender_id: this.currentUserId()!,
           sender_role: this.currentUserRole,
           room_id: roomId,
         });
