@@ -17,7 +17,7 @@
           <app-chat-window
             class="flex-1 w-full h-full min-h-0"
             [roomId]="activeChatRoomId()!"
-            [currentUserId]="currentUserId!"
+            [currentUserId]="currentUserId()!"
             [currentUserRole]="currentUserRole"
             (back)="closeChatWindow()"
             (closeChat)="closeChatRoom()"

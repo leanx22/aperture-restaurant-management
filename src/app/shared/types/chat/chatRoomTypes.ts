@@ -22,6 +22,7 @@
     table_id: number,
     head_message: string,
     waiter_assigned: boolean, // ?
+    waiter_id: string | null,
     status: 'pending' | 'active' | 'closed',
     created_at: string
   }
