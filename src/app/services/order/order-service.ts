@@ -36,9 +36,15 @@ export interface GameResult {
   status: 'win' | 'lose';
 }
 
-export function computeDiscountPctFromGames(results: GameResult[] | null | undefined): number {
-  if (!Array.isArray(results)) return 0;
-  const wins = results.reduce((acc, r) => acc + (r?.status === 'win' ? 1 : 0), 0);
+export function computeDiscountPctFromGames(results: GameResult[] | string | null | undefined): number {
+  let arr: GameResult[] | null = null;
+  if (typeof results === 'string') {
+    try { arr = JSON.parse(results); } catch { return 0; }
+  } else if (Array.isArray(results)) {
+    arr = results;
+  }
+  if (!Array.isArray(arr)) return 0;
+  const wins = arr.reduce((acc, r) => acc + (r?.status === 'win' ? 1 : 0), 0);
   switch (wins) {
     case 0: return 0;
     case 1: return 10;
