@@ -88,12 +88,15 @@ export class WaiterOrdersPage implements ViewWillEnter, OnDestroy {
 
     this.notificationSub?.unsubscribe();
     this.notificationSub = this.notificationService.notificationData$.subscribe(({ kind }) => {
-      // notify_order_sent (P12) → kind='order_sent' a roles=['mozo'].
-      // notify_order_ready (P18) → kind='order_ready' al mozo via accepted_by;
-      // refresca la pestaña En curso para que la card marque el badge "Listo".
-      // notify_bill_requested (P21) y notify_order_paid (P21) → kind='bill_requested'
-      // y 'order_paid' al mozo via accepted_by; ambos vuelven a meter la orden en
-      // En curso con el badge correspondiente.
+      // Triggers de push enrutados al mozo asignado a la mesa
+      // (dining_sessions.waiter_id, ver db/p21e_notifications_by_waiter.sql):
+      //   notify_order_sent (P12) → kind='order_sent' al mozo asignado.
+      //   notify_order_ready (P18) → kind='order_ready' al mozo (waiter_id
+      //   con fallback a accepted_by); refresca la pestaña En curso para
+      //   que la card marque el badge "Listo".
+      //   notify_bill_requested y notify_order_paid (P21) → kind='bill_requested'
+      //   y 'order_paid' al mozo asignado; ambos vuelven a meter la orden
+      //   en En curso con el badge correspondiente.
       if (kind === 'order_sent') {
         this.loadPending();
       } else if (kind === 'order_ready' || kind === 'bill_requested' || kind === 'order_paid') {
