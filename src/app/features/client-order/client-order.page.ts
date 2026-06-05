@@ -66,7 +66,23 @@ export class ClientOrderPage implements ViewWillEnter, OnDestroy {
   });
   protected isRejected = computed(() => this.draft()?.status === 'rejected');
   protected isDelivered = computed(() => this.draft()?.status === 'delivered');
-  protected backRoute = computed(() => this.isReadOnly() ? '/cliente' : '/cliente/menu');
+  // Espeja la mapping de cliente.page.resolveScanDestination: los estados que
+  // el rescan del QR enruta al hub deben volver al hub al apretar atrás. Los
+  // demás (sent / rejected / delivered) llegaron directo desde /cliente y
+  // vuelven ahí. Draft conserva el camino al menú para seguir editando.
+  protected backRoute = computed(() => {
+    const status = this.draft()?.status;
+    if (!status || status === 'draft') return '/cliente/menu';
+    if (
+      status === 'accepted' ||
+      status === 'in_progress' ||
+      status === 'ready' ||
+      status === 'acknowledged'
+    ) {
+      return '/cliente/hub';
+    }
+    return '/cliente';
+  });
   protected statusLabel = computed(() => this.labelFor(this.draft()?.status));
   protected statusDetail = computed(() => this.detailFor(this.draft()?.status));
 
