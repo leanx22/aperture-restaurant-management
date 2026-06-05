@@ -36,9 +36,15 @@ export interface GameResult {
   status: 'win' | 'lose';
 }
 
-export function computeDiscountPctFromGames(results: GameResult[] | null | undefined): number {
-  if (!Array.isArray(results)) return 0;
-  const wins = results.reduce((acc, r) => acc + (r?.status === 'win' ? 1 : 0), 0);
+export function computeDiscountPctFromGames(results: GameResult[] | string | null | undefined): number {
+  let arr: GameResult[] | null = null;
+  if (typeof results === 'string') {
+    try { arr = JSON.parse(results); } catch { return 0; }
+  } else if (Array.isArray(results)) {
+    arr = results;
+  }
+  if (!Array.isArray(arr)) return 0;
+  const wins = arr.reduce((acc, r) => acc + (r?.status === 'win' ? 1 : 0), 0);
   switch (wins) {
     case 0: return 0;
     case 1: return 10;
@@ -934,15 +940,22 @@ export class OrderService {
     }
 
     // 4. Guardar la lista completa actualizada de vuelta en Supabase
-    const { error } = await this.supabase
+    // .select('id') obliga a que devuelva la fila actualizada: si RLS la
+    // niega silenciosamente, data viene vacío y reportamos el error en vez
+    // de simular éxito.
+    const update = await this.supabase
       .from('orders')
-      .update({ discount: currentHistory }) // Supabase se encarga de formatearlo a JSONB
-      .eq('id', orderId);
+      .update({ discount: currentHistory })
+      .eq('id', orderId)
+      .select('id');
 
-    if (error) {
-      return { success: false, error: error.message };
+    if (update.error) {
+      return { success: false, error: update.error.message };
     }
-    
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'No se pudo registrar el resultado del juego. Reintentá.' };
+    }
+
     return { success: true };
   }
 }
