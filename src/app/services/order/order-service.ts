@@ -940,15 +940,22 @@ export class OrderService {
     }
 
     // 4. Guardar la lista completa actualizada de vuelta en Supabase
-    const { error } = await this.supabase
+    // .select('id') obliga a que devuelva la fila actualizada: si RLS la
+    // niega silenciosamente, data viene vacío y reportamos el error en vez
+    // de simular éxito.
+    const update = await this.supabase
       .from('orders')
-      .update({ discount: currentHistory }) // Supabase se encarga de formatearlo a JSONB
-      .eq('id', orderId);
+      .update({ discount: currentHistory })
+      .eq('id', orderId)
+      .select('id');
 
-    if (error) {
-      return { success: false, error: error.message };
+    if (update.error) {
+      return { success: false, error: update.error.message };
     }
-    
+    if (!update.data || update.data.length === 0) {
+      return { success: false, error: 'No se pudo registrar el resultado del juego. Reintentá.' };
+    }
+
     return { success: true };
   }
 }
