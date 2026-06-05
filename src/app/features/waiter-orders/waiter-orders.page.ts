@@ -275,7 +275,11 @@ export class WaiterOrdersPage implements ViewWillEnter, OnDestroy {
     // que el template no oculte la vista en blanco (el feedback modal sólo
     // está abierto durante la API call, no durante el siguiente fetch).
     try {
-      const result = await this.orderService.getPendingOrders();
+      if (!this.currentUserId) {
+        this.pendingOrders = [];
+        return;
+      }
+      const result = await this.orderService.getPendingOrders(this.currentUserId);
       if (!result.success) {
         this.pendingOrders = [];
         await this.feedback.notifyError('No pudimos cargar los pedidos pendientes.');
