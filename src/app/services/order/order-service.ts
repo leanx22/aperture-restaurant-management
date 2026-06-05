@@ -397,12 +397,28 @@ export class OrderService {
   }
 
   /**
-   * Lista de pedidos pendientes para el mozo (status='sent'). Trae table_id +
-   * foto de mesa e items con foto, nombre, qty y type para que la card del
-   * tablero renderice todo sin segundo fetch.
+   * Lista de pedidos pendientes (status='sent') de las mesas asignadas a este
+   * mozo. Filtra por `dining_sessions.waiter_id = waiterId` resolviendo
+   * primero las sessions activas del mozo y luego restringiendo el SELECT
+   * de orders a ese conjunto — evita que un mozo vea pendientes de mesas
+   * que están bajo otro mozo. Si el mozo no tiene mesas asignadas, devuelve
+   * lista vacía con success=true (la UI muestra el empty state).
+   *
+   * Trae table_id + foto de mesa e items con foto, nombre, qty y type para
+   * que la card del tablero renderice todo sin segundo fetch.
    * Ordenados por sent_at asc para atender primero los más viejos.
    */
-  async getPendingOrders(): Promise<{ success: boolean; data: PendingOrderSummary[] }> {
+  async getPendingOrders(waiterId: string): Promise<{ success: boolean; data: PendingOrderSummary[] }> {
+    const sessionsQ = await this.supabase
+      .from('dining_sessions')
+      .select('id')
+      .eq('waiter_id', waiterId)
+      .is('ended_at', null);
+
+    if (sessionsQ.error) return { success: false, data: [] };
+    const sessionIds = (sessionsQ.data ?? []).map((s: any) => s.id);
+    if (sessionIds.length === 0) return { success: true, data: [] };
+
     const q = await this.supabase
       .from('orders')
       .select(`
@@ -420,6 +436,7 @@ export class OrderService {
         )
       `)
       .eq('status', 'sent')
+      .in('dining_session_id', sessionIds)
       .order('sent_at', { ascending: true });
 
     if (q.error || !q.data) return { success: false, data: [] };
