@@ -43,9 +43,7 @@ Tabla provisoria con distribución inicial de tareas. Está armada en formato co
 | Leandro E. Guia         | Envío de notificaciones a administradores y supervisores para aceptación al registrarse un nuevo cliente                                                                  | 28/04/2026                  | 29/04/2026                        | `feat/push-on-registration`               |
 | Leandro E. Guia         | Creación del servicio diningSessionService y creación del orquestador session-orquestator                                                                                 | 03/05/2026                  | 04/05/2026                        | `feat/dining-session-service`             |
 | Jonathan N. Lubo        | Mejora de UI para ingreso de cliente anónimo y acceso desde login                                                                                                         | 06/05/2026                  | 06/05/2026                        | `feat/anonymous-login-ui`                 |
-| Leandro E. Guia        | Chat y consultas del cliente y mozo                                                                                                         | 26/05/2026                  | 30/05/2026                        | `feat/chat`                 |
-
-
+| Leandro E. Guia         | Chat y consultas del cliente y mozo                                                                                                                                       | 26/05/2026                  | 30/05/2026                        | `feat/chat`                               |
 
 Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 
@@ -233,7 +231,55 @@ Usarlos solo si el patrón ya se repite entre pantallas o componentes. Si el est
 
 ---
 
-# Cliente Registrado
+# Metre
+
+## Ver Lista de Espera
+
+![docs/app-images/metre-ver-lista-de-espera.png](docs/app-images/metre-ver-lista-de-espera.png)
+
+## Asignar Mesa
+
+![docs/app-images/metre-asignar-mesa.png](docs/app-images/metre-asignar-mesa.png)
+
+---
+
+# Chat
+
+## Solicitudes de Chat
+
+![docs/app-images/chat-solicitudes.jpg](docs/app-images/chat-solicitudes.jpg)
+
+## Chats cerrados
+
+![docs/app-images/chat-cerrados.jpg](docs/app-images/chat-cerrados.jpg)
+
+## Conversacion activa
+
+![docs/app-images/chat-conversacion-activa.jpg](docs/app-images/chat-conversacion-activa.jpg)
+
+---
+
+# Cliente Registrado/Anónimo
+
+## Bienvenida
+
+![`docs/app-images/cliente-bienvenido.png`](docs/app-images/cliente-bienvenido.png)
+
+## Ingreso al local
+
+![`docs/app-images/cliente-ingreso-al-local.png`](docs/app-images/cliente-ingreso-al-local.png)
+
+## Cantidad de comensales
+
+![docs/app-images/cliente-cantidad-comensales.png](docs/app-images/cliente-cantidad-comensales.png)
+
+## Confirmacion de espera
+
+![docs/app-images/cliente-confirmacion-espera.png](docs/app-images/cliente-confirmacion-espera.png)
+
+## En lista de espera
+
+![docs/app-images/cliente-en-lista-de-espera.png](docs/app-images/cliente-en-lista-de-espera.png)
 
 ## Escanear QR de Mesa
 
@@ -263,13 +309,37 @@ Usarlos solo si el patrón ya se repite entre pantallas o componentes. Si el est
 
 ![`docs/app-images/cliente-registrado-hacer-encuesta.gif`](docs/app-images/cliente-registrado-hacer-encuesta.gif)
 
-## Jugar para ganar descuento
+## Juegos
 
-**PENDIENTE**
+![docs/app-images/cliente-juegos.png](docs/app-images/cliente-juegos.png)
 
-## Pedir cuenta
+## Juego - Mayor o Menor
 
-**PENDIENTE**
+![docs/app-images/juego-mayor-menor.png](docs/app-images/juego-mayor-menor.png)
+
+## Juego - Piedra, Papel o Tijera
+
+![docs/app-images/juego-piedra-papel-tijera.png](docs/app-images/juego-piedra-papel-tijera.png)
+
+## Juego - Simon Dice
+
+![docs/app-images/juego-simon-dice.png](docs/app-images/juego-simon-dice.png)
+
+## Solicitar cuenta
+
+![docs/app-images/cliente-solicitar-cuenta.png](docs/app-images/cliente-solicitar-cuenta.png)
+
+## Elegir propina
+
+![docs/app-images/cliente-elegir-propina.png](docs/app-images/cliente-elegir-propina.png)
+
+## Confirmar pago
+
+![docs/app-images/cliente-confirmar-pago.png](docs/app-images/cliente-confirmar-pago.png)
+
+## Pago registrado
+
+![docs/app-images/cliente-pago-registrado.png](docs/app-images/cliente-pago-registrado.png)
 
 ---
 
@@ -302,10 +372,10 @@ Una vez que el metre asigna mesa, el cliente escanea el QR de su mesa para vincu
 
 Cuando el cliente pide la cuenta (PDF P21), escanea uno de los 5 QR de propina según su satisfacción. El porcentaje se aplica sobre el neto post-descuento.
 
-| Propina | Payload                          | Archivo                                      |
-| ------- | -------------------------------- | -------------------------------------------- |
-| 0 %     | `{"type":"tip","pct":0}`         | [`docs/qr/tip-0.png`](docs/qr/tip-0.png)     |
-| 5 %     | `{"type":"tip","pct":5}`         | [`docs/qr/tip-5.png`](docs/qr/tip-5.png)     |
-| 10 %    | `{"type":"tip","pct":10}`        | [`docs/qr/tip-10.png`](docs/qr/tip-10.png)   |
-| 15 %    | `{"type":"tip","pct":15}`        | [`docs/qr/tip-15.png`](docs/qr/tip-15.png)   |
-| 20 %    | `{"type":"tip","pct":20}`        | [`docs/qr/tip-20.png`](docs/qr/tip-20.png)   |
+| Propina | Payload                   | Archivo                                    |
+| ------- | ------------------------- | ------------------------------------------ |
+| 0 %     | `{"type":"tip","pct":0}`  | [`docs/qr/tip-0.png`](docs/qr/tip-0.png)   |
+| 5 %     | `{"type":"tip","pct":5}`  | [`docs/qr/tip-5.png`](docs/qr/tip-5.png)   |
+| 10 %    | `{"type":"tip","pct":10}` | [`docs/qr/tip-10.png`](docs/qr/tip-10.png) |
+| 15 %    | `{"type":"tip","pct":15}` | [`docs/qr/tip-15.png`](docs/qr/tip-15.png) |
+| 20 %    | `{"type":"tip","pct":20}` | [`docs/qr/tip-20.png`](docs/qr/tip-20.png) |
