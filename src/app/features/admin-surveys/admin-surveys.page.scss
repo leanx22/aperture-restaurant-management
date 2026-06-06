@@ -1,0 +1,19 @@
+.surveys-scene {
+  display: flex; flex-direction: column;
+  height: 100dvh;
+  background:
+    radial-gradient(circle at left bottom, rgba(61, 177, 255, 0.22), transparent 28%),
+    radial-gradient(circle at right top, rgba(154, 144, 255, 0.18), transparent 30%),
+    linear-gradient(180deg, #ddeaf4 0%, #cfdfec 100%);
+}
+
+.surveys-header { flex-shrink: 0; }
+
+.surveys-grid {
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0));
+}

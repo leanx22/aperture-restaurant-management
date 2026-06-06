@@ -1,4 +1,4 @@
-export type WaitlistStatus = 'waiting' | 'assigned' | 'cancelled';
+export type WaitlistStatus = 'waiting' | 'assigned' | 'cancelled' | 'completed';
 
 export interface NewWaitlistEntryPayload {
   client_id: string | null;

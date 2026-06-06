@@ -1,20 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { IonContent } from '@ionic/angular/standalone';
-import { HomeAction, ActionsGridComponent } from 'src/app/components/actions-grid/actions-grid.component';
+import { ActionsGridComponent, HomeAction } from 'src/app/components/actions-grid/actions-grid.component';
 
 @Component({
   selector: 'app-mozo',
   templateUrl: './mozo.page.html',
   styleUrls: ['./mozo.page.scss'],
   standalone: true,
-  imports: [IonContent, ActionsGridComponent]
+  imports: [IonContent, ActionsGridComponent],
 })
-export class MozoPage implements OnInit {
+export class MozoPage {
   protected readonly mozoActions: HomeAction[] = [
-    ];
-  
-  constructor() { }
-
-  ngOnInit() {
-  }
+    {
+      title: 'Mis pedidos',
+      icon: 'receipt-outline',
+      urlRedirect: '/mozo/pedidos',
+    },
+    {
+      title: 'Mis consultas',
+      icon: 'chatbubble-ellipses-outline',
+      urlRedirect: '/mozo/consultas',
+    },
+  ];
 }

@@ -1,0 +1,190 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="bill-scene app-safe-top">
+    <div class="bill-header px-4 pt-6">
+      <app-brand-back-header [backRoute]="backRoute() ?? '/cliente'" backAriaLabel="Volver"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Cuenta
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          @switch (stage()) {
+            @case ('viewing') { Tu pedido }
+            @case ('tipping') { Elegí la propina }
+            @case ('confirming') { Confirmá el pago }
+            @case ('waiting_close') { Pago registrado }
+          }
+        </h1>
+      </header>
+    </div>
+
+    @if (!isLoading() && order()) {
+      <div class="bill-body">
+
+        @switch (stage()) {
+
+          @case ('viewing') {
+            <section class="bill-card bill-card--items">
+              <ul class="bill-items" role="list">
+                @for (item of items(); track item.id) {
+                  <li class="bill-item">
+                    <div class="bill-item__photo" aria-hidden="true">
+                      @if (item.product?.imageUrls?.length) {
+                        <img [src]="item.product!.imageUrls[0]" [alt]="item.product!.name" />
+                      } @else {
+                        <ion-icon name="restaurant-outline"></ion-icon>
+                      }
+                    </div>
+                    <div class="bill-item__body">
+                      <p class="bill-item__name">{{ item.product?.name }}</p>
+                      <p class="bill-item__line">
+                        <span>{{ item.qty }}× {{ formatPrice(item.unit_price_snapshot) }}</span>
+                        <span class="bill-item__total">{{ formatPrice(subtotalFor(item)) }}</span>
+                      </p>
+                    </div>
+                  </li>
+                }
+              </ul>
+              <dl class="bill-summary">
+                <div class="bill-summary__row">
+                  <dt>Subtotal</dt>
+                  <dd>{{ formatPrice(subtotal()) }}</dd>
+                </div>
+                @if (discountPct() > 0) {
+                  <div class="bill-summary__row bill-summary__row--accent">
+                    <dt>
+                      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+                      Descuento ({{ discountPct() }}%)
+                    </dt>
+                    <dd>-{{ formatPrice(discountAmount()) }}</dd>
+                  </div>
+                  <div class="bill-summary__row bill-summary__row--strong">
+                    <dt>Neto</dt>
+                    <dd>{{ formatPrice(netAmount()) }}</dd>
+                  </div>
+                }
+              </dl>
+            </section>
+
+            <div class="bill-cta">
+              <app-primary-button
+                expand="block"
+                [disabled]="isProcessing()"
+                (click)="onRequestBillPressed()"
+              >
+                {{ isProcessing() ? 'Solicitando…' : 'Solicitar cuenta' }}
+              </app-primary-button>
+            </div>
+          }
+
+          @case ('tipping') {
+            <section class="bill-card bill-card--center">
+              <div class="bill-card__icon" aria-hidden="true">
+                <ion-icon name="qr-code-outline"></ion-icon>
+              </div>
+              <p class="bill-card__title">Escaneá un QR de propina</p>
+              <p class="bill-card__text">
+                El local tiene 5 QR según tu satisfacción: 0%, 5%, 10%, 15% o 20%. La propina
+                se aplica sobre el neto.
+              </p>
+              <dl class="bill-summary bill-summary--compact">
+                <div class="bill-summary__row">
+                  <dt>Subtotal</dt>
+                  <dd>{{ formatPrice(subtotal()) }}</dd>
+                </div>
+                @if (discountPct() > 0) {
+                  <div class="bill-summary__row bill-summary__row--accent">
+                    <dt>Descuento ({{ discountPct() }}%)</dt>
+                    <dd>-{{ formatPrice(discountAmount()) }}</dd>
+                  </div>
+                }
+                <div class="bill-summary__row bill-summary__row--strong">
+                  <dt>Neto</dt>
+                  <dd>{{ formatPrice(netAmount()) }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <div class="bill-cta">
+              <app-primary-button
+                expand="block"
+                [disabled]="isProcessing()"
+                (click)="onScanTipPressed()"
+              >
+                {{ isProcessing() ? 'Procesando…' : 'Escanear QR de propina' }}
+              </app-primary-button>
+            </div>
+          }
+
+          @case ('confirming') {
+            <section class="bill-card">
+              <dl class="bill-summary">
+                <div class="bill-summary__row">
+                  <dt>Subtotal</dt>
+                  <dd>{{ formatPrice(subtotal()) }}</dd>
+                </div>
+                @if (discountPct() > 0) {
+                  <div class="bill-summary__row bill-summary__row--accent">
+                    <dt>
+                      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+                      Descuento ({{ discountPct() }}%)
+                    </dt>
+                    <dd>-{{ formatPrice(discountAmount()) }}</dd>
+                  </div>
+                  <div class="bill-summary__row">
+                    <dt>Neto</dt>
+                    <dd>{{ formatPrice(netAmount()) }}</dd>
+                  </div>
+                }
+                <div class="bill-summary__row bill-summary__row--accent">
+                  <dt>
+                    <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
+                    Propina ({{ tipPct() }}%)
+                  </dt>
+                  <dd>{{ formatPrice(tipAmount()) }}</dd>
+                </div>
+                <div class="bill-summary__row bill-summary__row--total">
+                  <dt>Total a pagar</dt>
+                  <dd>{{ formatPrice(finalTotal()) }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <div class="bill-cta">
+              <app-primary-button
+                expand="block"
+                [disabled]="isProcessing()"
+                (click)="onPayPressed()"
+              >
+                {{ isProcessing() ? 'Procesando…' : 'Pagar ' + formatPrice(finalTotal()) }}
+              </app-primary-button>
+            </div>
+          }
+
+          @case ('waiting_close') {
+            <section class="bill-card bill-card--center">
+              <div class="bill-card__icon bill-card__icon--success" aria-hidden="true">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+              </div>
+              <p class="bill-card__title">Pagaste {{ formatPrice(finalTotal()) }}</p>
+              <p class="bill-card__text">
+                Incluye {{ formatPrice(tipAmount()) }} de propina. Esperando que el mozo
+                confirme el pago para liberar la mesa.
+              </p>
+            </section>
+
+            <div class="bill-cta">
+              <app-secondary-button
+                expand="block"
+                (click)="onBackToHubPressed()"
+              >
+                Volver al inicio
+              </app-secondary-button>
+            </div>
+          }
+        }
+
+      </div>
+    }
+  </div>
+</ion-content>

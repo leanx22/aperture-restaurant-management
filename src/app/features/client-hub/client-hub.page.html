@@ -1,0 +1,66 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="hub-scene app-safe-top">
+    <div class="hub-header px-4 pt-6">
+      <app-brand-back-header backRoute="/cliente" backAriaLabel="Volver a inicio"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          En tu mesa
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          ¿Qué querés hacer?
+        </h1>
+        @if (!isLoading()) {
+        <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+          @if (orderAcknowledged()) {
+          Disfrutá tu pedido. Cuando termines, podés hacer la encuesta o pedir la cuenta.
+          } @else {
+          Tu pedido ya fue confirmado. Mientras lo preparan, podés revisarlo o ganar un descuento.
+          }
+        </p>
+        }
+      </header>
+    </div>
+
+    @if (!isLoading()) {
+    <div
+      class="hub-grid"
+      [class.hub-grid--expanded]="orderAcknowledged()"
+    >
+      <app-action-tile
+        title="Ver mi pedido"
+        icon="reader-outline"
+        subtitle="Mirá el estado actual y los productos que pediste."
+        (pressed)="onPedidoPressed()"
+      ></app-action-tile>
+
+      <app-action-tile
+        title="Jugar para ganar descuento"
+        icon="game-controller-outline"
+        [subtitle]="canPlay() ? '10%, 15% o 20% off ganando en el primer intento.' : 'Solo disponible para clientes registrados.'"
+        [subtitleIcon]="canPlay() ? null : 'lock-closed-outline'"
+        [disabled]="!canPlay()"
+        (pressed)="onJuegosPressed()"
+      ></app-action-tile>
+
+      @if (orderAcknowledged()) {
+      <app-action-tile
+        [title]="surveyAlreadyDone() ? 'Encuesta enviada' : 'Hacer encuesta'"
+        [icon]="surveyAlreadyDone() ? 'checkmark-circle-outline' : 'clipboard-outline'"
+        [subtitle]="surveyAlreadyDone() ? 'Ya respondiste, gracias.' : 'Contanos cómo estuvo tu experiencia.'"
+        [disabled]="surveyAlreadyDone()"
+        (pressed)="onEncuestaPressed()"
+      ></app-action-tile>
+
+      <app-action-tile
+        [title]="billRequested() ? 'Cuenta solicitada' : 'Pedir cuenta'"
+        [icon]="billRequested() ? 'checkmark-circle-outline' : 'receipt-outline'"
+        [subtitle]="billRequested() ? 'El mozo está al tanto. Volvé escaneando el QR de la mesa.' : 'Generá el detalle de tu mesa y la propina.'"
+        [disabled]="billRequested()"
+        (pressed)="onCuentaPressed()"
+      ></app-action-tile>
+      }
+    </div>
+    }
+  </div>
+</ion-content>

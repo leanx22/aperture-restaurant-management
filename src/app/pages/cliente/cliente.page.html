@@ -6,89 +6,105 @@
         alt="Aperture Laboratories"
         class="cliente-brand-logo"
       />
-      <app-secondary-button (click)="onLogoutPressed()">Cerrar sesión</app-secondary-button>
+      <app-secondary-button (click)="onLogoutPressed()"
+        >Cerrar sesión</app-secondary-button
+      >
     </header>
+
+    @if(orquestator.assigningWaiterSignal()){
+    <div class="cliente-assigning-banner">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <span>Buscando un mozo para tu mesa...</span>
+    </div>
+    }
 
     <main class="cliente-main">
       @if (isLoading) {
-        <!-- modal spinner cubre la pantalla; no renderizamos contenido detras -->
-      } @else if (hasConfirmedSeating) {
-        <article class="cliente-card cliente-card--seated">
-          <div class="cliente-card__icon cliente-card__icon--success">
-            <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
-          </div>
-          <h1 class="cliente-card__title">Estás en tu mesa</h1>
-          <p class="cliente-card__text">
-            Mesa {{ activeEntry?.assigned_table_id }}. Pronto vas a poder ver el menú y armar tu pedido desde acá.
-          </p>
-        </article>
+      <!-- modal spinner cubre la pantalla; no renderizamos contenido detras -->
       } @else if (!activeEntry) {
-        <article class="cliente-card">
-          <div class="cliente-card__icon">
+      <article class="cliente-card">
+        <div class="cliente-card__icon">
+          <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h1 class="cliente-card__title">Bienvenido</h1>
+        <p class="cliente-card__text">
+          Para tomar una mesa, escaneá el QR de ingreso al local.
+        </p>
+        <app-primary-button (click)="onIngresarPressed()">
+          <span class="cliente-btn-label">
             <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
-          </div>
-          <h1 class="cliente-card__title">Bienvenido</h1>
-          <p class="cliente-card__text">
-            Para tomar una mesa, escaneá el QR de ingreso al local.
-          </p>
-          <app-primary-button (click)="onIngresarPressed()">
-            <span class="cliente-btn-label">
-              <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
-              Ingresar al local
-            </span>
-          </app-primary-button>
-        </article>
+            Ingresar al local
+          </span>
+        </app-primary-button>
+      </article>
       } @else if (activeEntry.status === 'waiting') {
-        <article class="cliente-card cliente-card--waiting">
-          <div class="cliente-card__icon">
-            <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
-          </div>
-          <h1 class="cliente-card__title">Estás en la lista de espera</h1>
-          <p class="cliente-card__text">
-            El metre te avisará cuando tu mesa esté lista. Te llegará una notificación.
-          </p>
-          <button
-            type="button"
-            class="cliente-card__refresh"
-            (click)="onRefreshPressed()"
-            [disabled]="isRefreshing"
-          >
-            <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-            {{ isRefreshing ? 'Actualizando…' : 'Actualizar mi estado' }}
-          </button>
-        </article>
+      <article class="cliente-card cliente-card--waiting">
+        <div class="cliente-card__icon">
+          <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h1 class="cliente-card__title">Estás en la lista de espera</h1>
+        <p class="cliente-card__text">
+          El metre te avisará cuando tu mesa esté lista. Te llegará una
+          notificación.
+        </p>
+        <button
+          type="button"
+          class="cliente-card__refresh"
+          (click)="onRefreshPressed()"
+          [disabled]="isRefreshing"
+        >
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          {{ isRefreshing ? 'Actualizando…' : 'Actualizar mi estado' }}
+        </button>
+        <app-secondary-button (click)="onPreviousSurveysPressed()">
+          Ver encuestas anteriores
+        </app-secondary-button>
+      </article>
       } @else if (activeEntry.status === 'assigned') {
-        <article class="cliente-card cliente-card--assigned">
-          <div class="cliente-card__icon cliente-card__icon--accent">
-            <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
-          </div>
-          <p class="cliente-card__eyebrow">Tu mesa</p>
-          <h1 class="cliente-card__big">Mesa {{ activeEntry.assigned_table_id }}</h1>
-          <p class="cliente-card__text">
-            Acercate a la mesa y escaneá su QR para confirmar.
-          </p>
+      <article class="cliente-card cliente-card--assigned">
+        <div class="cliente-card__icon cliente-card__icon--accent">
+          <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <p class="cliente-card__eyebrow">Tu mesa</p>
+        <h1 class="cliente-card__big">
+          Mesa {{ activeEntry.assigned_table_id }}
+        </h1>
+        <p class="cliente-card__text">
+          Acercate a la mesa y escaneá su QR para confirmar.
+        </p>
+        <div class="cliente-card__actions">
           <app-primary-button (click)="onScanTablePressed()">
             <span class="cliente-btn-label">
               <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
-              Escanear QR de mesa
+              Escanear QR
             </span>
           </app-primary-button>
+          
           <button
             type="button"
             class="cliente-card__refresh"
-            (click)="onRefreshPressed()"
-            [disabled]="isRefreshing"
+            (click)="onStartChatPressed()"
           >
-            <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-            {{ isRefreshing ? 'Actualizando…' : 'Actualizar' }}
+            <ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon>
+            Consulta al mozo
           </button>
-        </article>
+        </div>
+        <button
+          type="button"
+          class="cliente-card__refresh"
+          (click)="onRefreshPressed()"
+          [disabled]="isRefreshing"
+        >
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          {{ isRefreshing ? 'Actualizando…' : 'Actualizar estado' }}
+        </button>
+      </article>
       }
     </main>
   </div>
 
   <ion-modal
-    [isOpen]="isGuestWaitingLogoutModalOpen"
+    [isOpen]="isUserWaitingLogoutModalOpen"
     [backdropDismiss]="!isProcessingLogout"
     (didDismiss)="onCloseGuestWaitingLogoutModal()"
   >
@@ -98,9 +114,13 @@
           <ion-icon name="alert-circle-outline"></ion-icon>
         </div>
         <p class="cliente-logout-modal__eyebrow">Atención</p>
-        <h2 class="cliente-logout-modal__title">Vas a perder tu lugar en la lista</h2>
+        <h2 class="cliente-logout-modal__title">
+          Vas a perder tu lugar en la lista
+        </h2>
         <p class="cliente-logout-modal__text">
-          Si cerrás sesión ahora, te vamos a sacar de la lista de espera. Para volver a entrar, vas a tener que escanear otra vez el QR de ingreso y anotarte desde cero.
+          Si cerrás sesión ahora, te vamos a sacar de la lista de espera. Para
+          volver a entrar, vas a tener que escanear otra vez el QR de ingreso y
+          anotarte desde cero.
         </p>
 
         <div class="cliente-logout-modal__actions">
@@ -118,7 +138,8 @@
             [disabled]="isProcessingLogout"
             (click)="onConfirmGuestWaitingLogout()"
           >
-            {{ isProcessingLogout ? 'Saliendo…' : 'Cerrar sesión y salir de la lista' }}
+            {{ isProcessingLogout ? 'Saliendo…' : 'Cerrar sesión y salir de la
+            lista' }}
           </app-secondary-button>
         </div>
       </section>

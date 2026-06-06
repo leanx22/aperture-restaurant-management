@@ -43,6 +43,7 @@ Tabla provisoria con distribución inicial de tareas. Está armada en formato co
 | Leandro E. Guia         | Envío de notificaciones a administradores y supervisores para aceptación al registrarse un nuevo cliente                                                                  | 28/04/2026                  | 29/04/2026                        | `feat/push-on-registration`               |
 | Leandro E. Guia         | Creación del servicio diningSessionService y creación del orquestador session-orquestator                                                                                 | 03/05/2026                  | 04/05/2026                        | `feat/dining-session-service`             |
 | Jonathan N. Lubo        | Mejora de UI para ingreso de cliente anónimo y acceso desde login                                                                                                         | 06/05/2026                  | 06/05/2026                        | `feat/anonymous-login-ui`                 |
+| Leandro E. Guia         | Chat y consultas del cliente y mozo                                                                                                                                       | 26/05/2026                  | 30/05/2026                        | `feat/chat`                               |
 
 Si alguna funcionalidad cambia de responsable o de plazo, este bloque se debe actualizar para que el README siga reflejando el estado real del trabajo del equipo.
 
@@ -97,11 +98,250 @@ Usarlos solo si el patrón ya se repite entre pantallas o componentes. Si el est
 
 # Splash Screen
 
-[`docs/videos/splash-screen.mp4`](docs/videos/splash-screen.mp4)
+[`docs/videos/splash-screen.mp4`](docs/app-images/splash-screen.mp4)
+
+---
 
 # Login
 
-[`docs/videos/login.mp4`](docs/videos/login.mp4)
+[`docs/videos/login.mp4`](docs/app-images/login.mp4)
+
+---
+
+# Registro de cliente registrado
+
+![`docs/app-images/registro-cliente-registrado.png`](docs/app-images/registro-cliente-registrado.png)
+
+---
+
+# Registro de cliente anónimo
+
+![`docs/app-images/registro-cliente-anonimo.png`](docs/app-images/registro-cliente-anonimo.png)
+
+---
+
+# Home para cada perfil
+
+## Dueño/Supervisor
+
+![`docs/app-images/home-duenio.png`](docs/app-images/home-duenio.png)
+
+## Metre
+
+![`docs/app-images/home-metre.png`](docs/app-images/home-metre.png)
+
+## Mozo (EN CURSO)
+
+![`docs/app-images/home-mozo.png`](docs/app-images/home-mozo.png)
+
+## Cocinero
+
+![`docs/app-images/home-cocinero.png`](docs/app-images/home-cocinero.png)
+
+## Cantinero
+
+![`docs/app-images/home-cantinero.png`](docs/app-images/home-cantinero.png)
+
+---
+
+# Activar Notificaciones
+
+![`docs/app-images/activar-notificaciones.png`](docs/app-images/activar-notificaciones.png)
+
+---
+
+# Gestionar Clientes
+
+![`docs/app-images/listado-clientes-pendientes.png`](docs/app-images/listado-clientes-pendientes.png)
+
+---
+
+# Gestión de Mesas
+
+![`docs/app-images/gestion-de-mesas.png`](docs/app-images/gestion-de-mesas.png)
+
+---
+
+# Alta de Personal
+
+## Paso 1 - IDENTIDAD
+
+![`docs/app-images/alta-personal-identidad.png`](docs/app-images/alta-personal-identidad.png)
+
+## Paso 2 - ACCESO
+
+![`docs/app-images/alta-personal-acceso.png`](docs/app-images/alta-personal-acceso.png)
+
+---
+
+# Encuestas
+
+## Visualizar Encuestas
+
+![`docs/app-images/visualizar-encuestas.png`](docs/app-images/visualizar-encuestas.png)
+
+## Encuesta - Recomendaciones
+
+![`docs/app-images/encuesta-recomendaciones.png`](docs/app-images/encuesta-recomendaciones.png)
+
+## Encuesta - Destacados
+
+![`docs/app-images/encuesta-destacados.png`](docs/app-images/encuesta-destacados.png)
+
+## Encuesta - Evolucion
+
+![`docs/app-images/encuesta-evolucion.png`](docs/app-images/encuesta-evolucion.png)
+
+---
+
+# Cocinero
+
+## Alta de Plato
+
+![`docs/app-images/cocinero-alta-plato-1.png`](docs/app-images/cocinero-alta-plato-1.png)
+![`docs/app-images/cocinero-alta-plato-2.png`](docs/app-images/cocinero-alta-plato-2.png)
+
+## Ver Pedidos
+
+![`docs/app-images/cocinero-pedidos-pendientes.png`](docs/app-images/cocinero-pedidos-pendientes.png)
+![`docs/app-images/cocinero-pedidos-en-curso.png`](docs/app-images/cocinero-pedidos-en-curso.png)
+
+---
+
+# Cantinero
+
+## Alta de Bebida
+
+![docs/app-images/cantinero-alta-de-bebida-1.png](docs/app-images/cantinero-alta-de-bebida-1.png)
+![docs/app-images/cantinero-alta-de-bebida-2.png](docs/app-images/cantinero-alta-de-bebida-2.png)
+
+## Ver Pedidos
+
+![`docs/app-images/cantinero-pedidos-pendientes.png`](docs/app-images/cantinero-pedidos-pendientes.png)
+![`docs/app-images/cantinero-pedidos-en-curso.png`](docs/app-images/cantinero-pedidos-en-curso.png)
+
+---
+
+# Mozo
+
+## Ver/Gestionar Pedidos
+
+![docs/app-images/mozo-pedidos-pendientes.png](docs/app-images/mozo-pedidos-pendientes.png)
+![`docs/app-images/mozo-pedidos-en-curso.png`](docs/app-images/mozo-pedidos-en-curso.png)
+
+---
+
+# Metre
+
+## Ver Lista de Espera
+
+![docs/app-images/metre-ver-lista-de-espera.png](docs/app-images/metre-ver-lista-de-espera.png)
+
+## Asignar Mesa
+
+![docs/app-images/metre-asignar-mesa.png](docs/app-images/metre-asignar-mesa.png)
+
+---
+
+# Chat
+
+## Solicitudes de Chat
+
+![docs/app-images/chat-solicitudes.jpg](docs/app-images/chat-solicitudes.jpg)
+
+## Chats cerrados
+
+![docs/app-images/chat-cerrados.jpg](docs/app-images/chat-cerrados.jpg)
+
+## Conversacion activa
+
+![docs/app-images/chat-conversacion-activa.jpg](docs/app-images/chat-conversacion-activa.jpg)
+
+---
+
+# Cliente Registrado/Anónimo
+
+## Bienvenida
+
+![`docs/app-images/cliente-bienvenido.png`](docs/app-images/cliente-bienvenido.png)
+
+## Ingreso al local
+
+![`docs/app-images/cliente-ingreso-al-local.png`](docs/app-images/cliente-ingreso-al-local.png)
+
+## Cantidad de comensales
+
+![docs/app-images/cliente-cantidad-comensales.png](docs/app-images/cliente-cantidad-comensales.png)
+
+## Confirmacion de espera
+
+![docs/app-images/cliente-confirmacion-espera.png](docs/app-images/cliente-confirmacion-espera.png)
+
+## En lista de espera
+
+![docs/app-images/cliente-en-lista-de-espera.png](docs/app-images/cliente-en-lista-de-espera.png)
+
+## Escanear QR de Mesa
+
+![`docs/app-images/cliente-registrado-escanear-qr-mesa.png`](docs/app-images/cliente-registrado-escanear-qr-mesa.png)
+
+## Ver Carta/Hacer Pedido
+
+![`docs/app-images/cliente-hacer-pedido.gif`](docs/app-images/cliente-hacer-pedido.gif)
+
+## Resumen de Pedido
+
+![`docs/app-images/cliente-resumen-de-pedido.png`](docs/app-images/cliente-resumen-de-pedido.png)
+
+## Confirmar envío de pedido
+
+![`docs/app-images/cliente-enviar-pedido.png`](docs/app-images/cliente-enviar-pedido.png)
+
+## En Mesa
+
+![`docs/app-images/cliente-registrado-en-mesa.png`](docs/app-images/cliente-registrado-en-mesa.png)
+
+## Ver Mi Pedido
+
+![`docs/app-images/cliente-registrado-ver-pedido.png`](docs/app-images/cliente-registrado-ver-pedido.png)
+
+## Hacer Encuesta
+
+![`docs/app-images/cliente-registrado-hacer-encuesta.gif`](docs/app-images/cliente-registrado-hacer-encuesta.gif)
+
+## Juegos
+
+![docs/app-images/cliente-juegos.png](docs/app-images/cliente-juegos.png)
+
+## Juego - Mayor o Menor
+
+![docs/app-images/juego-mayor-menor.png](docs/app-images/juego-mayor-menor.png)
+
+## Juego - Piedra, Papel o Tijera
+
+![docs/app-images/juego-piedra-papel-tijera.png](docs/app-images/juego-piedra-papel-tijera.png)
+
+## Juego - Simon Dice
+
+![docs/app-images/juego-simon-dice.png](docs/app-images/juego-simon-dice.png)
+
+## Solicitar cuenta
+
+![docs/app-images/cliente-solicitar-cuenta.png](docs/app-images/cliente-solicitar-cuenta.png)
+
+## Elegir propina
+
+![docs/app-images/cliente-elegir-propina.png](docs/app-images/cliente-elegir-propina.png)
+
+## Confirmar pago
+
+![docs/app-images/cliente-confirmar-pago.png](docs/app-images/cliente-confirmar-pago.png)
+
+## Pago registrado
+
+![docs/app-images/cliente-pago-registrado.png](docs/app-images/cliente-pago-registrado.png)
+
+---
 
 ## Códigos QR del proyecto
 
@@ -120,10 +360,22 @@ Permite a un cliente registrado aprobado o a un cliente anónimo sumarse a la li
 
 Una vez que el metre asigna mesa, el cliente escanea el QR de su mesa para vincularse y acceder al menú. Los archivos siguientes corresponden a las primeras 5 mesas reales registradas.
 
-| Mesa | Tipo               | Capacidad | Payload                         | Archivo                                        |
-| ---- | ------------------ | --------- | ------------------------------- | ---------------------------------------------- |
-| 2    | Movilidad reducida | 8         | `{"type":"table","tableId":2}`  | [`docs/qr/table-2.png`](docs/qr/table-2.png)   |
-| 4    | Estándar           | 8         | `{"type":"table","tableId":4}`  | [`docs/qr/table-4.png`](docs/qr/table-4.png)   |
-| 11   | Estándar           | 12        | `{"type":"table","tableId":11}` | [`docs/qr/table-11.png`](docs/qr/table-11.png) |
-| 12   | Estándar           | 1         | `{"type":"table","tableId":12}` | [`docs/qr/table-12.png`](docs/qr/table-12.png) |
-| 13   | VIP                | 8         | `{"type":"table","tableId":13}` | [`docs/qr/table-13.png`](docs/qr/table-13.png) |
+| Mesa | Tipo     | Capacidad | Payload                        | Archivo                                      |
+| ---- | -------- | --------- | ------------------------------ | -------------------------------------------- |
+| 1    | Estándar | 4         | `{"type":"table","tableId":1}` | [`docs/qr/mesa_01.png`](docs/qr/mesa_01.png) |
+| 2    | VIP      | 6         | `{"type":"table","tableId":2}` | [`docs/qr/mesa_02.png`](docs/qr/mesa_02.png) |
+| 3    | MOV_RED  | 4         | `{"type":"table","tableId":3}` | [`docs/qr/mesa_03.png`](docs/qr/mesa_03.png) |
+| 4    | Estándar | 8         | `{"type":"table","tableId":4}` | [`docs/qr/mesa_04.png`](docs/qr/mesa_04.png) |
+| 5    | VIP      | 10        | `{"type":"table","tableId":5}` | [`docs/qr/mesa_05.png`](docs/qr/mesa_05.png) |
+
+### QR de propinas
+
+Cuando el cliente pide la cuenta (PDF P21), escanea uno de los 5 QR de propina según su satisfacción. El porcentaje se aplica sobre el neto post-descuento.
+
+| Propina | Payload                   | Archivo                                    |
+| ------- | ------------------------- | ------------------------------------------ |
+| 0 %     | `{"type":"tip","pct":0}`  | [`docs/qr/tip-0.png`](docs/qr/tip-0.png)   |
+| 5 %     | `{"type":"tip","pct":5}`  | [`docs/qr/tip-5.png`](docs/qr/tip-5.png)   |
+| 10 %    | `{"type":"tip","pct":10}` | [`docs/qr/tip-10.png`](docs/qr/tip-10.png) |
+| 15 %    | `{"type":"tip","pct":15}` | [`docs/qr/tip-15.png`](docs/qr/tip-15.png) |
+| 20 %    | `{"type":"tip","pct":20}` | [`docs/qr/tip-20.png`](docs/qr/tip-20.png) |

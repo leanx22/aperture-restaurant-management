@@ -14,7 +14,7 @@ export interface Table {
 }
 
 export interface TableCreateRequest extends Omit<Table, 'photo'> {
-  photo: Blob; 
+  photo: Blob;
 }
 
 @Injectable({
@@ -24,40 +24,43 @@ export class TableService {
   private supabase = inject(SUPABASE_CLIENT);
   private supaStorageService = inject(SupaStorageService);
   private productsTableName = "tables"
-  private uploadedFilePath = "";
-  
-  async createNewTable(request: TableCreateRequest, bucketName: string, photoFileName: string): Promise<{ success: boolean; data: Table | string }> {
-    try {
 
-      const uploadResponse = await this.supaStorageService.uploadImage(bucketName, request.photo, photoFileName);
-      this.uploadedFilePath = uploadResponse.path; 
-    
-    } catch (error) {   
-      try {
-        await this.supaStorageService.deleteImages([this.uploadedFilePath], bucketName);
-        return { success: false, data: "Error al intentar subir la foto" };  
-      } catch (deleteError) {
-        return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };  
-      }
+  async createNewTable(request: TableCreateRequest, bucketName: string, photoFileName: string): Promise<{ success: boolean; data: Table | string }> {
+    // Local al request: el servicio es singleton (providedIn: 'root') y dos altas
+    // concurrentes con un campo de instancia se pisarían el path.
+    let uploadedFilePath = "";
+
+    try {
+      const fileName = `${photoFileName}_${Date.now()}`;
+      const uploadResponse = await this.supaStorageService.uploadImage(bucketName, request.photo, fileName);
+      uploadedFilePath = uploadResponse.path;
+    } catch (error) {
+      return { success: false, data: "Error al intentar subir la foto" };
     }
 
     const tableToInsert: Table = {
-        ...request,
-        photo: this.uploadedFilePath 
-      };
+      ...request,
+      photo: uploadedFilePath
+    };
 
-    
     const { data, error } = await this.supabase
       .from(this.productsTableName)
-      .insert([tableToInsert]) // Supabase espera un array de objetos
+      .insert([tableToInsert])
       .select()
       .single();
-  
+
     if (error) {
-        return { success: false, data : error.message };
+      // Limpieza condicional: solo borramos lo que efectivamente se subió en este request.
+      // deleteImages devuelve { data, error } sin lanzar, hay que chequear .error explícitamente
+      // para no quedar con fotos huérfanas si la limpieza falló silenciosamente.
+      const cleanup = await this.supaStorageService.deleteImages([uploadedFilePath], bucketName);
+      if (cleanup.error) {
+        return { success: false, data: 'Error crítico: No se pudo limpiar la foto huérfana' };
+      }
+      return { success: false, data: error.message };
     }
 
-    return {success: true, data : data }
+    return { success: true, data: data }
   }
 
   //Revisar y alterar dependiendo de la implementación:
@@ -121,7 +124,7 @@ export class TableService {
    * @param type Tipo de mesa buscada.
    * @returns Lista con todas las mesas que cumplan los requisitos, ordenadas por capacidad.
    */
-  async findAvilableTable(party_size:number, type: TableType): Promise<Table[]>{
+  async findAvailableTable(party_size: number, type: TableType): Promise<Table[]> {
     const { data, error } = await this.supabase
       .from(this.productsTableName)
       .select('*')
@@ -129,11 +132,11 @@ export class TableService {
       .gte('capacity', party_size)
       .eq('table_type', type)
       .order('capacity', { ascending: true });
-    
-    if(error){
+
+    if (error) {
       return [];
     }
-    
+
     return data;
   }
 

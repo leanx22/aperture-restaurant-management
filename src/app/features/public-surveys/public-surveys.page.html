@@ -1,0 +1,42 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="public-scene app-safe-top">
+    <div class="public-header px-4 pt-6">
+      <app-brand-back-header backRoute="/login" backAriaLabel="Volver"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Encuestas anteriores
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          ¿Qué dicen quienes vinieron?
+        </h1>
+        <p class="m-0 mt-1 text-[0.92rem] text-[color:var(--app-text-muted)]">
+          Elegí qué gráfico ver.
+        </p>
+      </header>
+    </div>
+
+    <div class="public-grid">
+      <app-action-tile
+        title="Recomendaciones"
+        icon="pie-chart-outline"
+        subtitle="Distribución de quienes nos recomiendan."
+        (pressed)="onRecomendacionesPressed()"
+      ></app-action-tile>
+
+      <app-action-tile
+        title="Destacados"
+        icon="bar-chart-outline"
+        subtitle="Qué destaca la gente de la experiencia."
+        (pressed)="onDestacadosPressed()"
+      ></app-action-tile>
+
+      <app-action-tile
+        title="Evolución"
+        icon="trending-up-outline"
+        subtitle="Promedio diario en los últimos 30 días."
+        (pressed)="onEvolucionPressed()"
+      ></app-action-tile>
+    </div>
+  </div>
+</ion-content>

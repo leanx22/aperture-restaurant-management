@@ -1,0 +1,213 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.incoming-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1rem 1.1rem;
+  border: 1px solid rgba(var(--app-primary-rgb), 0.18);
+  border-radius: 1.1rem;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 12px 28px -22px rgba(20, 35, 50, 0.45);
+  transition: opacity 0.15s ease;
+  min-height: 0;
+
+  &.is-processing { opacity: 0.55; }
+}
+
+.incoming-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.incoming-card__table-label {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--app-text);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.incoming-card__table-photo {
+  width: 100%;
+  height: 8rem;
+  border-radius: 0.95rem;
+  overflow: hidden;
+  background: rgba(var(--app-primary-rgb), 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-primary);
+  font-size: 1.8rem;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.incoming-card__head-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.incoming-card__sent {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+
+  ion-icon { font-size: 0.95rem; }
+}
+
+.incoming-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(var(--app-primary-rgb), 0.14);
+  color: var(--app-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  ion-icon { font-size: 0.95rem; }
+}
+
+.incoming-card__sectors {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  border-top: 1px dashed rgba(20, 35, 50, 0.14);
+  padding-top: 0.55rem;
+}
+
+.incoming-card__sector { display: flex; flex-direction: column; gap: 0.35rem; }
+
+.incoming-card__sector-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--app-primary);
+
+  ion-icon { font-size: 1rem; }
+}
+
+.incoming-card__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.incoming-card__item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(20, 35, 50, 0.08);
+
+  &:last-child { border-bottom: none; }
+}
+
+.incoming-card__item-photo {
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: rgba(var(--app-primary-rgb), 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-text-muted);
+  font-size: 1.2rem;
+
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
+.incoming-card__item-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+}
+
+.incoming-card__item-qty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(var(--app-primary-rgb), 0.14);
+  color: var(--app-primary);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+.incoming-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(20, 35, 50, 0.12);
+  margin-top: auto;
+}
+
+.incoming-card__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.incoming-card__total-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.incoming-card__total-value {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--app-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.incoming-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}

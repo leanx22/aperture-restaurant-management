@@ -1,0 +1,128 @@
+<article
+  class="ip-card"
+  [class.is-ready]="isReady"
+  [class.is-paid]="isPaid"
+  [class.is-bill-requested]="isBillRequested"
+>
+  @if (isReady) {
+  <div
+    class="ip-card__ready-badge"
+    aria-label="Pedido listo para entregar"
+  >
+    Listo para entregar
+  </div>
+  } @else if (isPaid) {
+  <div
+    class="ip-card__ready-badge ip-card__ready-badge--paid"
+    aria-label="Cliente pagó, confirmar"
+  >
+    PAGÓ — Confirmar
+  </div>
+  } @else if (isBillRequested) {
+  <div
+    class="ip-card__ready-badge ip-card__ready-badge--info"
+    aria-label="Cliente pidió la cuenta"
+  >
+    Pidió la cuenta
+  </div>
+  }
+
+  <header class="ip-card__head">
+    <p class="ip-card__table-label">Mesa {{ order.tableLabel }}</p>
+
+    <div
+      class="ip-card__table-photo"
+      aria-hidden="true"
+    >
+      @if (order.tablePhotoUrl) {
+      <img
+        [src]="order.tablePhotoUrl"
+        alt=""
+      />
+      } @else {
+      <ion-icon name="restaurant-outline"></ion-icon>
+      }
+    </div>
+
+    <p class="ip-card__elapsed">
+      <ion-icon
+        name="time-outline"
+        aria-hidden="true"
+      ></ion-icon>
+      {{ order.elapsedLabel }}
+    </p>
+  </header>
+
+  <div class="ip-card__sectors">
+    @for (sector of order.sectors; track sector.label) {
+    <section class="ip-card__sector">
+      <div class="ip-card__sector-title">
+        <span class="ip-card__sector-name">
+          <ion-icon
+            [name]="sector.icon"
+            aria-hidden="true"
+          ></ion-icon>
+          {{ sector.label }}
+        </span>
+        <span
+          class="ip-card__sector-status sector-chip"
+          [attr.data-sector-status]="sector.status"
+        >
+          {{ sector.statusLabel }}
+        </span>
+      </div>
+      <ul
+        class="ip-card__items"
+        role="list"
+      >
+        @for (item of sector.items; track item.name) {
+        <li class="ip-card__item">
+          <div class="ip-card__item-photo">
+            @if (item.imageUrl) {
+            <img
+              [src]="item.imageUrl"
+              [alt]="item.name"
+            />
+            } @else {
+            <ion-icon
+              [name]="sector.icon"
+              aria-hidden="true"
+            ></ion-icon>
+            }
+          </div>
+          <span class="ip-card__item-name">{{ item.name }}</span>
+          <span class="ip-card__item-qty">{{ item.qty }}×</span>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+  </div>
+
+  <div class="ip-card__footer">
+    <div class="ip-card__total">
+      <span class="ip-card__total-label">Total</span>
+      <span class="ip-card__total-value">{{ order.totalLabel }}</span>
+    </div>
+
+    @if (isReady) {
+    <app-primary-button
+      class="ip-card__deliver"
+      expand="block"
+      [disabled]="isProcessing"
+      (click)="onDeliver()"
+    >
+      {{ isProcessing ? 'Entregando…' : 'Marcar entregado' }}
+    </app-primary-button>
+    } @else if (isPaid) {
+    <app-primary-button
+      class="ip-card__deliver"
+      expand="block"
+      [disabled]="isProcessing"
+      (click)="onConfirmPayment()"
+    >
+      {{ isProcessing ? 'Confirmando…' : 'Confirmar pago' }}
+    </app-primary-button>
+    }
+  </div>
+</article>

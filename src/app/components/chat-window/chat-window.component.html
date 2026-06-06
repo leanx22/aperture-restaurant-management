@@ -1,0 +1,62 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="flex items-center gap-2">
+      @if (showBackButton) {
+        <ion-button fill="clear" color="medium" (click)="onBack()">
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
+      }
+      <h3 class="m-0 text-[1.1rem] font-semibold">{{ interlocutorName() }}</h3>
+    </div>
+    <ion-button fill="clear" color="danger" (click)="onCloseChat()">
+      <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      @if (isChatClosed()) {
+        Salir
+      } @else {
+        Cerrar
+      }
+    </ion-button>
+  </div>
+
+  <div class="chat-messages" #messagesContainer>
+    @if (isLoading()) {
+      <div class="loading-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else {
+      @for (msg of messages(); track msg.id) {
+        @if (msg.content.startsWith('[[SYSTEM_CHAT_CLOSED:')) {
+          <div class="system-message">
+            {{ getSystemMessageText(msg.content) }}
+          </div>
+        } @else {
+          <div class="message-wrapper" [class.mine]="msg.sender_id === currentUserId">
+            <div class="message-bubble">
+              <span class="message-content">{{ msg.content }}</span>
+              <span class="message-time">{{ msg.created_at | date:'shortTime' }}</span>
+            </div>
+          </div>
+        }
+      }
+      @if (messages().length === 0) {
+        <div class="empty-state">
+          No hay mensajes. ¡Escribí para comenzar!
+        </div>
+      }
+    }
+  </div>
+
+  <div class="chat-input-area">
+    <ion-input
+      [ngModel]="newMessage()"
+      (ngModelChange)="newMessage.set($event)"
+      placeholder="Escribe un mensaje..."
+      (keyup.enter)="sendMessage()"
+      class="message-input"
+      [disabled]="isChatClosed()"
+    ></ion-input>
+    <ion-button fill="clear" [disabled]="!newMessage().trim() || isChatClosed()" (click)="sendMessage()">
+      <ion-icon slot="icon-only" name="send"></ion-icon>
+    </ion-button>
+  </div>
+</div>

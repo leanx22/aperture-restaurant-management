@@ -1,0 +1,39 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="chart-scene app-safe-top">
+    <div class="chart-header px-4 pt-6">
+      <app-brand-back-header [backRoute]="backRoute" backAriaLabel="Volver a encuestas"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Destacados
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          ¿Qué destacan?
+        </h1>
+      </header>
+    </div>
+
+    @if (!isLoading()) {
+      @if (hasData()) {
+        <div class="chart-stage">
+          <canvas
+            baseChart
+            type="bar"
+            [data]="chartData()"
+            [options]="chartOptions"
+          ></canvas>
+        </div>
+      } @else {
+        <div class="chart-empty">
+          <div class="chart-empty__icon" aria-hidden="true">
+            <ion-icon name="bar-chart-outline"></ion-icon>
+          </div>
+          <p class="chart-empty__title">Todavía no hay encuestas</p>
+          <p class="chart-empty__text">
+            Vamos a mostrar acá qué destacan los clientes una vez que respondan.
+          </p>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

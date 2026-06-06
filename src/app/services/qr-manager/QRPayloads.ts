@@ -1,6 +1,11 @@
+export type TipPercentage = 0 | 5 | 10 | 15 | 20;
+
 export type AppQRPayload =
   | { type: 'restaurant_entry' }
-  | { type: 'table'; tableId: number };
+  | { type: 'table'; tableId: number }
+  | { type: 'tip'; pct: TipPercentage };
+
+const TIP_PERCENTAGES: ReadonlyArray<TipPercentage> = [0, 5, 10, 15, 20];
 
 /**
  * Parsea el texto crudo de un QR generado por la app a un payload tipado.
@@ -29,6 +34,13 @@ export function parseAppQRPayload(rawText: string | null | undefined): AppQRPayl
     const tableId = (parsed as { tableId?: unknown }).tableId;
     if (typeof tableId === 'number' && Number.isFinite(tableId) && tableId > 0) {
       return { type: 'table', tableId };
+    }
+  }
+
+  if (type === 'tip') {
+    const pct = (parsed as { pct?: unknown }).pct;
+    if (typeof pct === 'number' && (TIP_PERCENTAGES as readonly number[]).includes(pct)) {
+      return { type: 'tip', pct: pct as TipPercentage };
     }
   }
 

@@ -1,0 +1,147 @@
+<ion-content [scrollY]="false" [fullscreen]="true">
+  <div class="survey-scene app-safe-top">
+    <div class="survey-header px-4 pt-6">
+      <app-brand-back-header backRoute="/cliente/hub" backAriaLabel="Volver al hub"></app-brand-back-header>
+
+      <header class="text-center mb-1">
+        <p class="app-eyebrow app-text-primary text-[0.85rem] tracking-[0.16em] uppercase font-bold">
+          Encuesta
+        </p>
+        <h1 class="m-0 text-[clamp(1.4rem,5vw,1.8rem)] font-extrabold text-[color:var(--app-text)]">
+          Tu opinión cuenta
+        </h1>
+      </header>
+    </div>
+
+    @if (!isLoading()) {
+    <div class="survey-form">
+      <section
+        class="survey-question"
+        [class.survey-question--error]="shouldShowError(1)"
+      >
+        <p class="survey-question__eyebrow">1 · Calificación general</p>
+        <p class="survey-question__title">¿Cómo calificás la experiencia?</p>
+        <app-star-rating
+          [value]="overallRating()"
+          (valueChange)="onOverallRatingChange($event)"
+        ></app-star-rating>
+        @if (shouldShowError(1)) {
+          <p class="survey-question__error">Es obligatorio responder esta pregunta.</p>
+        }
+      </section>
+
+      <section
+        class="survey-question"
+        [class.survey-question--error]="shouldShowError(2)"
+      >
+        <p class="survey-question__eyebrow">2 · Comida</p>
+        <p class="survey-question__title">¿Cómo calificás la comida?</p>
+        <ion-radio-group
+          [value]="foodQuality()"
+          (ionChange)="onFoodQualityChange($any($event.detail.value))"
+        >
+          <div class="survey-radio-list">
+            @for (opt of foodQualityOptions; track opt.value) {
+              <label class="survey-radio">
+                <ion-radio [value]="opt.value" labelPlacement="end" justify="start">
+                  {{ opt.label }}
+                </ion-radio>
+              </label>
+            }
+          </div>
+        </ion-radio-group>
+        @if (shouldShowError(2)) {
+          <p class="survey-question__error">Es obligatorio responder esta pregunta.</p>
+        }
+      </section>
+
+      <section
+        class="survey-question"
+        [class.survey-question--error]="shouldShowError(3)"
+      >
+        <p class="survey-question__eyebrow">3 · Lo que destacás</p>
+        <p class="survey-question__title">¿Qué destacarías? (elegí uno o varios)</p>
+        <div class="survey-check-list">
+          @for (opt of highlightOptions; track opt.value) {
+            <label class="survey-check">
+              <ion-checkbox
+                labelPlacement="end"
+                justify="start"
+                [checked]="isHighlightChecked(opt.value)"
+                (ionChange)="onHighlightToggle(opt.value, $any($event.detail.checked))"
+              >
+                {{ opt.label }}
+              </ion-checkbox>
+            </label>
+          }
+        </div>
+        @if (shouldShowError(3)) {
+          <p class="survey-question__error">Es obligatorio responder esta pregunta.</p>
+        }
+      </section>
+
+      <section class="survey-question">
+        <p class="survey-question__eyebrow">4 · Satisfacción</p>
+        <p class="survey-question__title">¿Cuán satisfecho/a quedaste?</p>
+        <div class="survey-slider">
+          <ion-range
+            min="0"
+            max="100"
+            step="1"
+            pin="true"
+            [value]="satisfactionScore()"
+            (ionInput)="onSatisfactionChange($event)"
+          ></ion-range>
+          <div class="survey-slider__scale">
+            <span>0</span>
+            <span class="survey-slider__value">{{ satisfactionScore() }}</span>
+            <span>100</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="survey-question"
+        [class.survey-question--error]="shouldShowError(5)"
+      >
+        <p class="survey-question__eyebrow">5 · Recomendación</p>
+        <p class="survey-question__title">¿Recomendarías el lugar?</p>
+        <ion-select
+          interface="action-sheet"
+          placeholder="Elegí una opción"
+          [value]="recommends()"
+          (ionChange)="onRecommendsChange($event)"
+          class="survey-select"
+        >
+          @for (opt of recommendsOptions; track opt.value) {
+            <ion-select-option [value]="opt.value">{{ opt.label }}</ion-select-option>
+          }
+        </ion-select>
+        @if (shouldShowError(5)) {
+          <p class="survey-question__error">Es obligatorio responder esta pregunta.</p>
+        }
+      </section>
+
+      <section class="survey-question">
+        <p class="survey-question__eyebrow">6 · Comentarios (opcional)</p>
+        <p class="survey-question__title">¿Querés dejarnos un comentario?</p>
+        <app-textarea-field
+          inputId="survey-comments"
+          label=""
+          placeholder="Contanos lo que quieras (hasta 280 caracteres)."
+          [rows]="3"
+          [value]="comments()"
+          (valueChange)="onCommentsChange($event)"
+        ></app-textarea-field>
+        <p class="survey-counter">{{ comments().length }} / 280</p>
+      </section>
+    </div>
+
+    <div class="survey-submit">
+      <app-primary-button (click)="onSubmit()">
+        Enviar encuesta
+      </app-primary-button>
+    </div>
+    }
+  </div>
+</ion-content>

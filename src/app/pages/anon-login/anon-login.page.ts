@@ -111,6 +111,12 @@ export class AnonLoginPage implements ViewWillEnter {
       return;
     }
 
+    const isLoggedOnOneSignal = await this.notificationService.isUserLoggedIn();
+      if (isLoggedOnOneSignal) {
+        console.log("Se detectó una sesión previa en OneSignal. Deslogueando...");
+        this.notificationService.unbindUser();
+      }
+
     // Sin este bind, OneSignal no conoce el external_id del invitado y la push
     // que dispara el trigger al asignarle mesa nunca le llegaria.
     this.notificationService.bindUser(signInResult.user.id, 'invitado');
